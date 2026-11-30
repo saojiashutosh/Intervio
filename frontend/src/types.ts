@@ -59,7 +59,6 @@ export interface Level {
   acceptance: string[]
 }
 
-export interface WeekPlan { week: number; title: string; days: string[]; deliverable: string }
 export interface SqlExercise { n: number; prompt: string; hint: string; solution: string }
 export interface Drill { name: string; strong: string }
 
@@ -67,7 +66,6 @@ export interface Content {
   tracks: Track[]
   levels: Level[]
   concepts: Concept[]
-  plan: WeekPlan[]
   exercises: SqlExercise[]
   drills: Drill[]
   general_questions: QA[]
@@ -85,40 +83,6 @@ export interface CardStats { total: number; new: number; due: number; mastered: 
 
 export interface Reference { title: string; url: string; kind: string }
 
-export interface Profile {
-  domain: 'django' | 'backend' | 'student' | 'sde' | 'fullstack' | 'frontend' | 'data' | 'devops' | 'ml'
-  goal: 'interview' | 'learn'
-  experience_years: number
-  weeks: number
-  hours_per_day: number
-  days_per_week: number
-  start_date: string
-}
-
-export interface Session {
-  id: string
-  kind: 'learn' | 'practice' | 'interview' | 'project' | 'capstone' | 'review' | 'mock'
-  title: string
-  minutes: number
-  route: string
-  detail: string
-  concept: string | null
-  part: [number, number]
-}
-export interface RoadmapDay { date: string; weekday: string; minutes: number; buffer: boolean; sessions: Session[] }
-export interface Roadmap {
-  profile: Profile
-  summary: {
-    needed_hours: number; planned_hours: number; budget_hours: number; study_days: number; days_used: number
-    end_date: string | null; feasible: boolean; suggested_hours_per_day: number | null
-  }
-  cuts: string[]
-  notes: string[]
-  weeks: { week: number; days: RoadmapDay[] }[]
-  reading: { slug: string; title: string; priority: number; references: Reference[] }[]
-  skipped: { slug: string; title: string }[]
-}
-
 export interface Source {
   key: string; title: string; url: string; publisher: string
   kind: 'official' | 'survey' | 'book' | 'curriculum' | 'community-guide' | 'prep-guide' | 'job-post'
@@ -134,15 +98,21 @@ export type Tone = 'blue' | 'orange' | 'purple' | 'green' | 'yellow' | 'grey' | 
 export type NodeKind = 'cube' | 'db' | 'crowd' | 'device' | 'dot' | 'zone' | 'ring'
 export interface StageNode {
   id: string; kind: NodeKind; x: number; y: number
+  /** Height above the floor in px, so items can be piled up (a stack). */
+  z?: number
+  /** Where (px offset) the item comes in from when it appears, and where it goes when it leaves. Default for a list tile: from above, and back up. */
+  enter?: [number, number]; exit?: [number, number]
   label?: string; icon?: string; tone?: Tone
   /** First step (0-based) on which the node is visible, and the last. */
   from?: number; until?: number
-  /** zone: width and depth in cells. ring: radius in cells. crowd: number of people drawn. */
+  /** zone: width and depth in cells (icon "well": an open-top box for a stack, r = wall height in px; icon "lane": a tray for a queue, w and h in screen cells, n = 0 none, 1 arrows right, 2 arrows both ways; icon "platform": a raised slab 30 px thick that a pile stands on; icon "tray": a low slab 14 px thick that holds one or more blocks). ring: radius in cells. crowd: number of people drawn. */
   w?: number; h?: number; r?: number; n?: number
+  /** When this node moves between steps it flies in an arc instead of gliding in a straight line. */
+  arc?: boolean
 }
 export interface Pill { text: string; tone?: Tone; icon?: string }
 export interface NodePatch {
-  x?: number; y?: number; label?: string; tone?: Tone
+  x?: number; y?: number; z?: number; label?: string; tone?: Tone
   pill?: Pill | null
   /** 0-100 load meter shown above the node. */
   load?: number | null
@@ -151,7 +121,11 @@ export interface NodePatch {
 }
 export interface StageLink { a: string; b: string; dir?: 'to' | 'both' | 'none'; dash?: boolean; label?: string; from?: number; until?: number }
 /** One kind of packet travelling along a path of node ids, repeating while the step is on screen. */
-export interface Flow { path: string[]; kind: string; n?: number; delay?: number }
+export interface Flow {
+  path: string[]; kind: string; n?: number; delay?: number
+  /** Network scenes: the packet's name and a short detail shown in its box, plus the row it adds to the packet table. */
+  label?: string; sub?: string; info?: string; size?: string; at?: string
+}
 export interface Hud { k: string; v: string; tone?: 'good' | 'warn' | 'bad' }
 export interface StageStep {
   title: string
@@ -160,6 +134,8 @@ export interface StageStep {
   body: string[]
   callout?: { kind: 'tip' | 'warn' | 'insight'; text: string }
   hud?: Hud[]
+  /** The id of the operation this step is doing: it lights up in the scene's operations panel. */
+  op?: string
   set?: Record<string, NodePatch>
   flows?: Flow[]
   card?: { title: string; lines: string[]; hl?: number[] }
@@ -174,6 +150,10 @@ export interface StageScene {
   title: string
   legend: { kind: string; label: string }[]
   learn: { text: string; at: number }[]
+  /** A small panel listing the operations of a structure (push, pop, ...). The one named by a step's `op` is lit. */
+  ops?: { id: string; label: string; icon?: string }[]
+  /** Marks a networking scene: a dark blueprint canvas with line-art devices, labelled packets, a packet table and a sequence view. */
+  net?: { title?: string }
   nodes: StageNode[]
   links: StageLink[]
   steps: StageStep[]
