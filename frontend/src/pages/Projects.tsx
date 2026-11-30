@@ -20,7 +20,7 @@ export default function ProjectsPage() {
       <p className="lead">One project per level. These are your portfolio evidence: reproducible SQL, query plans, concurrency tests and clear trade-offs.</p>
       {content.levels.map((lv) => (
         <section key={lv.level} className="card project">
-          <p className="eyebrow">Level {lv.level} · {lv.weeks}</p>
+          <p className="eyebrow">Level {lv.level}</p>
           <h2>{lv.project}</h2>
           <h4>What to build</h4>
           <ul>{lv.project_goals.map((g) => <li key={g}>{g}</li>)}</ul>
