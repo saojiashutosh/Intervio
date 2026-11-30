@@ -4,12 +4,9 @@ import { Providers, useContent, useProgress } from './context'
 import { SearchPalette, Sidebar, TopBar } from './components/Chrome'
 import Home from './pages/Home'
 import ConceptPage from './pages/Concept'
-import PlanPage from './pages/Plan'
 import { ErrorBoundary } from './components/ErrorBoundary'
-import MyPlanPage from './pages/MyPlan'
 import DomainsPage from './pages/Domains'
 import SourcesPage from './pages/Sources'
-import ProfilePage from './pages/Profile'
 import PracticePage from './pages/Practice'
 import { ProblemPage, ProblemsPage } from './pages/Problems'
 import ProjectsPage from './pages/Projects'
@@ -62,11 +59,8 @@ function Shell() {
         <Routes>
           <Route path="/" element={<Home />} />
           <Route path="/concept/:slug" element={<ConceptPage />} />
-          <Route path="/plan" element={<PlanPage />} />
-          <Route path="/my-plan" element={<MyPlanPage />} />
           <Route path="/domains" element={<DomainsPage />} />
           <Route path="/sources" element={<SourcesPage />} />
-          <Route path="/profile" element={<ProfilePage />} />
           <Route path="/practice" element={<PracticePage />} />
           <Route path="/problems" element={<ProblemsPage />} />
           <Route path="/problems/:slug" element={<ProblemPage />} />
