@@ -1,6 +1,6 @@
 # Intervio
 
-An interview-prep portal for software engineers. It teaches 220 lessons in 12 tracks as short, step-by-step courses with animated diagrams, and adds a personal study roadmap, a coding problem bank, SQL drills and spaced-repetition flashcards.
+An interview-prep portal for software engineers. It teaches 220 lessons in 12 tracks as short, step-by-step courses with animated diagrams, and covers the technical interview topics and the domains behind them, with a coding problem bank, SQL drills and spaced-repetition flashcards.
 
 ## What it does
 
@@ -21,9 +21,9 @@ An interview-prep portal for software engineers. It teaches 220 lessons in 12 tr
 
 - **A lesson is a short course, one screen at a time:** Picture it (a plain-words story and the hard words), Watch it (the animation), Read, Code (only if the lesson has code), Practice, Check yourself (interview questions) and Finish (sources, mark complete, next lesson). The step is in the URL (`/concept/acid?s=read`), so links and reloads keep your place.
 - **Animated diagrams:** every lesson has isometric step-through diagrams with live metrics, packets travelling along links, and prediction questions on selected steps. Keyboard: click the diagram, then `←` `→` to step, `R` to replay, `Space` to pause. Reduced-motion settings are respected.
-- **Personal roadmap** (`/my-plan`): enter your background, goal, experience, weeks, hours per day and days per week, and get a day-by-day schedule that says what it cut and why.
+- **Everything for the technical interview:** the lessons cover the topics interviewers ask about, and the Domains page (`/domains`) lists what to know for each background and experience level, with sources.
 - **Problem bank** (`/problems`): 60 data structures and algorithms problems (easy, medium, hard). You write Python in the page and run the tests. Code runs in your browser (Pyodide in a Web Worker), so nothing you type is sent to the server. Solved marks and drafts stay in your browser.
-- **Practice** (`/practice`): SQL drills and exercises. Signed-in learners also get flashcards with Leitner spaced repetition. Also: a 12-week plan, interview questions, projects, and a sources page listing what each lesson rests on.
+- **Practice** (`/practice`): SQL drills and exercises. Signed-in learners also get flashcards with Leitner spaced repetition. Also: interview questions, projects, and a sources page listing what each lesson rests on.
 - **Comfortable to study with:** a search palette (`Ctrl K`), light and dark themes, an Appearance menu (four colour palettes, four fonts), and a layout that works on phones.
 - **Works without an account:** progress is saved in the browser; signing in syncs it to the server.
 
@@ -112,10 +112,10 @@ bash run.sh deploy-frontend            # builds the app and copies it to /var/ww
 ```
 backend/
   config/        Django settings and URLs
-  learn/         models, API views, roadmap scheduler, tests
-  content/       JSON content: concepts, levels, tracks, plan, drills, exercises, problems, sources
+  learn/         models, API views, tests
+  content/       JSON content: concepts, levels, tracks, drills, exercises, problems, sources
 frontend/src/
-  pages/         one file per route (Home, Concept, MyPlan, Problems, Practice, ...)
+  pages/         one file per route (Home, Concept, Domains, Problems, Practice, ...)
   viz/           animation engine (StageViz, stage shapes, inline visuals)
   components/    app shell, search palette, appearance menu
 deploy/nginx/    nginx template for the production server
@@ -161,26 +161,13 @@ A stage diagram is data, with no React code. It has nodes on an isometric floor,
 - **Accessibility:** a hidden text list gives every visible node and its status, the metrics row is announced, and the step list is a navigation landmark. On phones the diagram scrolls sideways, because its text would be too small if shrunk to fit.
 - **Tests** validate every scene: known node kinds and tones, links and patches pointing at real nodes, flows using a legended kind, prediction answers in range, at least three nodes, and the diagram changing on at least half the steps.
 
-## Roadmap rules
-
-The roadmap (`backend/learn/roadmap.py`) turns a profile into a day-by-day plan.
-
-- **Background decides the tracks.** The profile background (`django`, `backend`, `student`, `sde`, `fullstack`, `frontend`, `data`, `devops`, `ml`) picks which tracks are scheduled (`TRACKS_FOR_DOMAIN`), so a frontend learner gets frontend, data structures and algorithms, behavioral and delivery lessons and no database or Django capstone. Each role also re-weights lessons (`PRIORITY_OVERRIDES`).
-- **Priorities and cuts.** Every lesson has a priority. When the weeks are too few, optional lessons are cut in proportion to each track's size, and core (priority 1) lessons are never cut. The plan lists every cut in its notes.
-- **Tracks are mixed, not stacked.** After the cuts, lessons are interleaved across tracks by taking the next lesson from the track that is furthest behind. The first lesson of every track is kept until everything else is cut, and the capstone and mock interviews stay at the end.
-- **Database share cap.** A cut plan cannot give the database track more than a set share of its minutes (`DB_SHARE_CAP`, `DB_SHARE_CAP_FOR` per role). The cap and the priorities are editorial choices, not published standards.
-- **No deadline.** Set weeks to 0 and nothing is cut: the days are laid out to fit every lesson at your hours per day and days per week, and the plan reports how many weeks that takes.
-- **Too little time.** If the weeks are too few to fit the core lessons for the role, the plan says so.
-
 ## API
 
 | Endpoint | Auth | Purpose |
 |---|---|---|
-| `GET /api/content/` | public | all levels, concepts, plan, exercises, drills, questions |
+| `GET /api/content/` | public | all levels, concepts, exercises, drills, questions |
 | `POST /api/auth/register/`, `/login/` | public (throttled) | returns a token |
-| `POST /api/roadmap/` | public (throttled) | profile in, day-by-day schedule + cuts + reading list out |
-| `GET /api/profile/`, `PUT /api/profile/` | token | saved profile (background, goal, experience, weeks, hours/day, days/week, start date) |
-| `GET /api/progress/`, `POST /api/progress/toggle/` | token | completion keys like `concept:acid`, `plan:3:2` |
+| `GET /api/progress/`, `POST /api/progress/toggle/` | token | completion keys like `concept:acid` |
 | `GET /api/flashcards/`, `POST /api/flashcards/<id>/review/` | token | Leitner spaced repetition |
 
 ## Look and feel

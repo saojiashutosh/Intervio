@@ -7,7 +7,6 @@ from django.utils import timezone
 from rest_framework.test import APIClient
 
 from .models import CardState, Concept, Question
-from .roadmap import TRACKS_FOR_DOMAIN
 
 
 class ApiTests(TestCase):
@@ -33,7 +32,6 @@ class ApiTests(TestCase):
         r = self.client.get("/api/content/")
         self.assertEqual(r.status_code, 200)
         self.assertEqual(len(r.data["concepts"]), Concept.objects.count())
-        self.assertEqual(len(r.data["plan"]), 12)
         self.assertEqual(len(r.data["exercises"]), 15)
         self.assertTrue(r.data["concepts"][0]["interview"])
 
@@ -90,104 +88,6 @@ class ApiTests(TestCase):
         self.assertEqual(self.client.post("/api/flashcards/999999/review/", {"correct": True}, format="json").status_code, 404)
 
 
-class RoadmapTests(TestCase):
-    BASE = {"domain": "django", "goal": "interview", "experience_years": 1.5, "weeks": 52,
-            "hours_per_day": 3, "days_per_week": 6, "start_date": "2026-11-16"}
-
-    @classmethod
-    def setUpTestData(cls):
-        call_command("seed_content", verbosity=0)
-
-    def road(self, **over):
-        r = APIClient().post("/api/roadmap/", {**self.BASE, **over}, format="json")
-        self.assertEqual(r.status_code, 200, r.content)
-        return r.data
-
-    def sessions(self, data):
-        return [s for w in data["weeks"] for d in w["days"] for s in d["sessions"]]
-
-    def test_default_fits_and_covers_every_concept(self):
-        d = self.road()
-        self.assertTrue(d["summary"]["feasible"])
-        self.assertEqual(d["cuts"], [])
-        self.assertEqual(len(d["reading"]), Concept.objects.filter(level__track__slug__in=TRACKS_FOR_DOMAIN["django"]).count())
-        self.assertEqual(d["skipped"], [])
-        self.assertLessEqual(d["summary"]["planned_hours"], d["summary"]["budget_hours"])
-        self.assertTrue(all(r["references"] for r in d["reading"]))
-
-    def test_no_day_exceeds_daily_capacity_and_minutes_add_up(self):
-        d = self.road(hours_per_day=1.5)
-        total = 0
-        for w in d["weeks"]:
-            for day in w["days"]:
-                self.assertLessEqual(day["minutes"], 90)
-                self.assertEqual(day["minutes"], sum(s["minutes"] for s in day["sessions"]))
-                total += day["minutes"]
-        self.assertAlmostEqual(total / 60, d["summary"]["planned_hours"], delta=0.06)  # summary is rounded to 1 decimal
-
-    def test_only_chosen_weekdays_are_study_days(self):
-        d = self.road(days_per_week=3)
-        names = {day["weekday"] for w in d["weeks"] for day in w["days"]}
-        self.assertEqual(names, {"Mon", "Wed", "Sat"})
-
-    def test_experience_shortens_the_plan(self):
-        self.assertGreater(self.road(experience_years=0)["summary"]["needed_hours"],
-                           self.road(experience_years=5)["summary"]["needed_hours"])
-
-    def test_tight_budget_cuts_in_order_and_keeps_core_topics(self):
-        d = self.road(weeks=4, hours_per_day=1.5, days_per_week=5)
-        self.assertTrue(d["cuts"])
-        self.assertTrue(d["cuts"][0].startswith("Skipped the capstone"))
-        self.assertLessEqual(d["summary"]["planned_hours"], d["summary"]["budget_hours"])
-        kept = {r["slug"] for r in d["reading"]}
-        mine = Concept.objects.filter(level__track__slug__in=TRACKS_FOR_DOMAIN["django"])
-        core = set(mine.filter(priority=1).values_list("slug", flat=True))
-        self.assertTrue(core <= kept, f"core topics lost: {core - kept}")
-        skipped = {s["slug"] for s in d["skipped"]}
-        self.assertEqual(kept | skipped, set(mine.values_list("slug", flat=True)))
-        self.assertTrue(d["summary"]["suggested_hours_per_day"] > 1.5)
-
-    def test_impossible_budget_is_reported_not_hidden(self):
-        d = self.road(weeks=1, hours_per_day=0.5, days_per_week=1)
-        self.assertFalse(d["summary"]["feasible"])
-        self.assertTrue(any("short" in n for n in d["notes"]))
-
-    def test_deterministic(self):
-        self.assertEqual(self.road(), self.road())
-
-    def test_learn_goal_has_no_mock_interviews(self):
-        kinds = {s["kind"] for s in self.sessions(self.road(goal="learn", weeks=30))}
-        self.assertNotIn("mock", kinds)
-        kinds = {s["kind"] for s in self.sessions(self.road(goal="interview", weeks=30))}
-        self.assertIn("mock", kinds)
-
-    def test_validation(self):
-        c = APIClient()
-        for bad in ({"hours_per_day": 99}, {"domain": "x"}, {"start_date": "tomorrow"}, {"weeks": 53}, {"days_per_week": "many"}):
-            r = c.post("/api/roadmap/", {**self.BASE, **bad}, format="json")
-            self.assertEqual(r.status_code, 400, bad)
-
-    def test_profile_endpoint(self):
-        c = APIClient()
-        self.assertEqual(c.get("/api/profile/").status_code, 401)
-        t = c.post("/api/auth/register/", {"username": "frank", "password": "correct-horse-9"}, format="json").data["token"]
-        c.credentials(HTTP_AUTHORIZATION=f"Token {t}")
-        self.assertIsNone(c.get("/api/profile/").data["profile"])
-        r = c.put("/api/profile/", self.BASE, format="json")
-        self.assertEqual(r.status_code, 200, r.content)
-        self.assertEqual(c.get("/api/profile/").data["profile"]["hours_per_day"], self.BASE["hours_per_day"])
-        self.assertEqual(c.put("/api/profile/", {**self.BASE, "weeks": 99}, format="json").status_code, 400)
-
-    def test_cuts_are_minimal_not_wholesale(self):
-        # 8 weeks x 2h x 6d = 96h budget vs ~126h needed. Cutting one item at a time must keep
-        # most of the budget in use (the old group-at-a-time logic left ~25h idle).
-        d = self.road(weeks=8)
-        s = d["summary"]
-        self.assertTrue(d["cuts"])
-        self.assertLessEqual(s["planned_hours"], s["budget_hours"])
-        self.assertGreater(s["planned_hours"], s["budget_hours"] - 8)
-
-
 class SourcesAndDomainsTests(TestCase):
     @classmethod
     def setUpTestData(cls):
@@ -236,9 +136,6 @@ class SourcesAndDomainsTests(TestCase):
 
 class DjangoTrackTests(TestCase):
     SLUGS = ["django-orm", "drf-api", "celery-async", "web-security"]
-    BASE = {"domain": "django", "goal": "interview", "experience_years": 1.5, "weeks": 52,
-            "hours_per_day": 3, "days_per_week": 6, "start_date": "2026-11-16"}
-
     @classmethod
     def setUpTestData(cls):
         call_command("seed_content", verbosity=0)
@@ -254,68 +151,11 @@ class DjangoTrackTests(TestCase):
             for ref in c.references:
                 self.assertTrue(ref["url"].startswith("https://"), ref)
 
-    def test_level_5_project_is_the_capstone_and_is_not_duplicated(self):
-        r = APIClient().post("/api/roadmap/", self.BASE, format="json").data
-        titles = [s["title"] for w in r["weeks"] for d in w["days"] for s in d["sessions"] if s["kind"] == "capstone"]
-        self.assertEqual(len(set(titles)), 1, titles)
-        self.assertTrue(titles[0].startswith("Capstone"))
-        self.assertIn("Django", titles[0])
-
-    def test_django_only_lessons_are_optional_on_other_stacks(self):
-        r = APIClient().post("/api/roadmap/", {**self.BASE, "domain": "backend", "weeks": 3, "hours_per_day": 2}, format="json").data
-        self.assertTrue(any("Django-specific" in n for n in r["notes"]))
-        skipped = {x["slug"] for x in r["skipped"]}
-        self.assertIn("django-orm", skipped)
-        self.assertIn("drf-api", skipped)
-        kept = {x["slug"] for x in r["reading"]}
-        self.assertIn("web-security", kept)  # transferable, stays core
-        capstone = [s["title"] for w in r["weeks"] for d in w["days"] for s in d["sessions"] if s["kind"] == "capstone"]
-        self.assertTrue(all("Django" not in t for t in capstone))
-
     def test_backend_domain_links_to_the_new_lessons(self):
         d = APIClient().get("/api/content/").data
         linked = {t["app"] for dom in d["domains"] if dom["slug"] == "backend" for t in dom["topics"] if t["app"]}
         for slug in self.SLUGS:
             self.assertIn(slug, linked)
-
-
-class DeleteRoadmapTests(TestCase):
-    BASE = {"domain": "django", "goal": "interview", "experience_years": 1.5, "weeks": 8,
-            "hours_per_day": 2, "days_per_week": 6, "start_date": "2026-11-16"}
-
-    @classmethod
-    def setUpTestData(cls):
-        call_command("seed_content", verbosity=0)
-
-    def login(self, name):
-        c = APIClient()
-        t = c.post("/api/auth/register/", {"username": name, "password": "correct-horse-9"}, format="json").data["token"]
-        c.credentials(HTTP_AUTHORIZATION=f"Token {t}")
-        return c
-
-    def test_requires_auth(self):
-        self.assertEqual(APIClient().delete("/api/profile/").status_code, 401)
-
-    def test_deletes_profile_and_roadmap_ticks_but_keeps_concept_progress(self):
-        c = self.login("gina")
-        c.put("/api/profile/", self.BASE, format="json")
-        for key in ("rm:django-orm:learn.1", "rm:project:1.1", "concept:acid", "exercise:3"):
-            c.post("/api/progress/toggle/", {"key": key}, format="json")
-        self.assertEqual(c.delete("/api/profile/").status_code, 204)
-        self.assertIsNone(c.get("/api/profile/").data["profile"])
-        self.assertEqual(sorted(c.get("/api/progress/").data["keys"]), ["concept:acid", "exercise:3"])
-
-    def test_only_deletes_my_own_data(self):
-        a, b = self.login("hank"), self.login("iris")
-        for c in (a, b):
-            c.put("/api/profile/", self.BASE, format="json")
-            c.post("/api/progress/toggle/", {"key": "rm:acid:learn.1"}, format="json")
-        a.delete("/api/profile/")
-        self.assertIsNotNone(b.get("/api/profile/").data["profile"])
-        self.assertEqual(b.get("/api/progress/").data["keys"], ["rm:acid:learn.1"])
-
-    def test_delete_with_nothing_saved_is_fine(self):
-        self.assertEqual(self.login("joan").delete("/api/profile/").status_code, 204)
 
 
 class EveryConceptHasAnAnimationTests(TestCase):
@@ -413,24 +253,6 @@ class TrackTests(TestCase):
                                 self.assertEqual(len(row), len(b["cols"]), f"{c.slug}: table '{b['title']}' row width")
                             if b.get("tones"):
                                 self.assertEqual(len(b["tones"]), len(b["rows"]), f"{c.slug}: table '{b['title']}' tones length")
-
-    def test_new_track_lessons_reach_the_roadmap(self):
-        r = APIClient().post("/api/roadmap/", {"domain": "django", "goal": "interview", "experience_years": 1.5, "weeks": 52,
-                                               "hours_per_day": 2, "days_per_week": 6, "start_date": "2026-11-16"}, format="json").data
-        slugs = {x["slug"] for x in r["reading"]}
-        for s in ("python-internals", "coding-patterns", "git-workflow", "ci-cd-deploy"):
-            self.assertIn(s, slugs)
-        sessions = [s for w in r["weeks"] for d in w["days"] for s in d["sessions"] if s["concept"] == "git-workflow" and s["kind"] == "learn"]
-        self.assertTrue(sessions)
-        self.assertNotIn("SQL", sessions[0]["detail"], "non-database lessons must not tell you to type SQL")
-
-    def test_beginner_lessons_in_new_tracks_are_shortened_with_experience(self):
-        def hours(years):
-            r = APIClient().post("/api/roadmap/", {"domain": "django", "goal": "learn", "experience_years": years, "weeks": 40,
-                                                   "hours_per_day": 4, "days_per_week": 6, "start_date": "2026-11-16"}, format="json").data
-            return sum(s["minutes"] for w in r["weeks"] for d in w["days"] for s in d["sessions"] if s["concept"] == "python-internals")
-        self.assertLess(hours(4), hours(0))
-
 
 class StageSceneTests(TestCase):
     """Stage lessons (viz "stage") are data: nodes, links and steps. Bad data would render a broken or empty diagram."""
@@ -563,46 +385,12 @@ class StageSceneTests(TestCase):
         self.assertGreaterEqual(n, 8)
 
 
-class DomainRoadmapTests(TestCase):
-    """Each learner background gets a roadmap made of the tracks that matter for it."""
+class DomainTopicLinkTests(TestCase):
+    """Every domain topic that points at a lesson points at one that exists."""
 
     @classmethod
     def setUpTestData(cls):
         call_command("seed_content", verbosity=0)
-
-    def road(self, domain, **over):
-        body = {"domain": domain, "goal": "learn", "experience_years": 0, "weeks": 52, "hours_per_day": 6, "days_per_week": 6, "start_date": "2026-11-16", **over}
-        r = APIClient().post("/api/roadmap/", body, format="json")
-        self.assertEqual(r.status_code, 200, r.data)
-        return r.data
-
-    def test_every_background_gets_only_its_own_tracks(self):
-        track_of = {c.slug: c.level.track.slug for c in Concept.objects.select_related("level__track")}
-        for domain, tracks in TRACKS_FOR_DOMAIN.items():
-            d = self.road(domain)
-            got = {track_of[r["slug"]] for r in d["reading"]}
-            self.assertTrue(got, f"{domain} roadmap is empty")
-            self.assertLessEqual(got, set(tracks), f"{domain} got lessons from outside its tracks: {got - set(tracks)}")
-            self.assertEqual(got, set(tracks), f"{domain} is missing a track: {set(tracks) - got}")
-
-    def test_frontend_learner_is_not_given_database_lessons_or_a_django_capstone(self):
-        d = self.road("frontend", goal="interview")
-        slugs = {r["slug"] for r in d["reading"]}
-        self.assertIn("react-rendering", slugs)
-        self.assertNotIn("indexing", slugs)
-        kinds = {s["kind"] for w in d["weeks"] for day in w["days"] for s in day["sessions"]}
-        self.assertNotIn("capstone", kinds, "a frontend plan should not contain the Django e-commerce capstone")
-        self.assertTrue(any("Your roadmap covers" in n and "Frontend" in n for n in d["notes"]))
-
-    def test_new_backgrounds_can_be_saved_on_a_profile(self):
-        from django.contrib.auth import get_user_model
-        u = get_user_model().objects.create_user("lena", password="pw-12345-xyz")
-        c = APIClient()
-        c.force_authenticate(u)
-        for domain in TRACKS_FOR_DOMAIN:
-            r = c.put("/api/profile/", {"domain": domain, "goal": "interview", "experience_years": 2, "weeks": 12, "hours_per_day": 2, "days_per_week": 5, "start_date": "2026-11-16"}, format="json")
-            self.assertEqual(r.status_code, 200, (domain, r.data))
-        self.assertEqual(c.get("/api/profile/").data["profile"]["domain"], "ml")
 
     def test_every_domain_topic_that_links_to_a_lesson_links_to_a_real_one(self):
         slugs = set(Concept.objects.values_list("slug", flat=True))
@@ -616,124 +404,12 @@ class DomainRoadmapTests(TestCase):
         self.assertGreater(linked, 60)
 
 
-class TrackBalanceTests(TestCase):
-    """One subject must not use up the first weeks, and a short plan must not silently drop whole tracks."""
+class NewTrackLessonTests(TestCase):
+    """The data structures, low-level design and behavioral tracks have real, runnable, sourced lessons."""
 
     @classmethod
     def setUpTestData(cls):
         call_command("seed_content", verbosity=0)
-        cls.track_of = {c.slug: c.level.track.slug for c in Concept.objects.select_related("level__track")}
-
-    def plan(self, weeks, hours=2, domain="django"):
-        return APIClient().post("/api/roadmap/", {"domain": domain, "goal": "interview", "experience_years": 1.5, "weeks": weeks,
-                                                  "hours_per_day": hours, "days_per_week": 6, "start_date": "2026-11-16"}, format="json").data
-
-    def sessions(self, r, week_limit=None):
-        weeks = r["weeks"][:week_limit] if week_limit else r["weeks"]
-        return [s for w in weeks for d in w["days"] for s in d["sessions"]]
-
-    def test_the_first_week_mixes_several_tracks(self):
-        r = self.plan(12)
-        tracks = {self.track_of[s["concept"]] for s in self.sessions(r, 1) if s["concept"]}
-        self.assertGreaterEqual(len(tracks), 3, f"week 1 only touches {tracks}")
-
-    def test_the_database_track_does_not_take_the_first_two_weeks_alone(self):
-        r = self.plan(12)
-        mins = {}
-        for s in self.sessions(r, 2):
-            if s["concept"]:
-                t = self.track_of[s["concept"]]
-                mins[t] = mins.get(t, 0) + s["minutes"]
-        self.assertLess(mins.get("database", 0), 0.75 * sum(mins.values()), mins)
-
-    def test_a_time_limited_plan_keeps_one_lesson_from_every_track(self):
-        from learn.roadmap import TRACKS_FOR_DOMAIN
-        for domain, weeks in (("django", 10), ("sde", 10)):
-            r = self.plan(weeks, domain=domain)
-            got = {self.track_of[s["concept"]] for s in self.sessions(r) if s["concept"]}
-            # delivery is all nice-to-have for a general SDE (no lesson there is important enough to survive an 8-week plan)
-            expected = set(TRACKS_FOR_DOMAIN[domain]) - ({"delivery"} if domain == "sde" else set())
-            self.assertEqual(got, expected, f"{domain}, {weeks} weeks: tracks missing {expected - got}")
-
-    def test_cuts_do_not_always_fall_on_the_same_tracks(self):
-        r = self.plan(10)
-        kept = {s["concept"] for s in self.sessions(r) if s["concept"]}
-        dropped = [c for c in self.track_of if c not in kept]
-        tracks_hit = {self.track_of[c] for c in dropped}
-        self.assertGreaterEqual(len(tracks_hit), 2, f"all dropped lessons come from {tracks_hit}")
-
-    def test_the_database_share_of_a_tight_plan_is_capped(self):
-        for weeks in (8, 10, 12):
-            mins = {}
-            for s in self.sessions(self.plan(weeks)):
-                if s["concept"]:
-                    t = self.track_of[s["concept"]]
-                    mins[t] = mins.get(t, 0) + s["minutes"]
-            self.assertLessEqual(mins["database"] / sum(mins.values()), 0.6, f"{weeks} weeks: {mins}")
-
-    def test_plans_give_system_design_and_delivery_real_time(self):
-        def mins_of(r):
-            mins = {}
-            for s in self.sessions(r):
-                if s["concept"]:
-                    t = self.track_of[s["concept"]]
-                    mins[t] = mins.get(t, 0) + s["minutes"]
-            return mins
-        sde = mins_of(self.plan(8, domain="sde"))
-        self.assertGreaterEqual(sde.get("system-design", 0), 600, sde)
-        django = mins_of(self.plan(10))
-        self.assertGreaterEqual(django.get("system-design", 0), 120, django)
-        self.assertGreaterEqual(django.get("delivery", 0), 240, django)
-
-    def test_the_plan_says_the_tracks_are_mixed(self):
-        self.assertTrue(any("mixed through the plan" in n for n in self.plan(12)["notes"]))
-
-
-class RoleWeightTests(TestCase):
-    """The roadmap follows the shape of the loops the company pages describe: coding first, design next, databases one topic."""
-
-    @classmethod
-    def setUpTestData(cls):
-        call_command("seed_content", verbosity=0)
-        cls.track_of = {c.slug: c.level.track.slug for c in Concept.objects.select_related("level__track")}
-
-    def minutes(self, domain, weeks, hours=2):
-        r = APIClient().post("/api/roadmap/", {"domain": domain, "goal": "interview", "experience_years": 1.5, "weeks": weeks,
-                                               "hours_per_day": hours, "days_per_week": 6, "start_date": "2026-11-16"}, format="json").data
-        mins = {}
-        for w in r["weeks"]:
-            for d in w["days"]:
-                for s in d["sessions"]:
-                    if s["concept"]:
-                        t = self.track_of[s["concept"]]
-                        mins[t] = mins.get(t, 0) + s["minutes"]
-        return mins, r
-
-    def test_an_sde_plan_is_mostly_coding_and_design_not_database(self):
-        for weeks in (8, 10, 12):
-            mins, _ = self.minutes("sde", weeks)
-            total = sum(mins.values())
-            self.assertEqual(max(mins, key=mins.get), "dsa", f"{weeks} weeks: {mins}")
-            self.assertLessEqual(mins.get("database", 0) / total, 0.20, f"{weeks} weeks: database too large: {mins}")
-            design = mins.get("system-design", 0) + mins.get("lld", 0)
-            self.assertGreaterEqual(design / total, 0.25, f"{weeks} weeks: design too small: {mins}")
-
-    def test_an_sde_plan_includes_low_level_design_and_behavioral(self):
-        mins, r = self.minutes("sde", 8)
-        self.assertGreater(mins.get("lld", 0), 0)
-        self.assertGreater(mins.get("swe-core", 0), 0)
-        self.assertTrue(any("big-company" in n for n in r["notes"]))
-
-    def test_every_role_that_gets_coding_rounds_has_the_dsa_track(self):
-        from learn.roadmap import TRACKS_FOR_DOMAIN
-        for d in ("sde", "django", "backend", "student", "fullstack", "frontend", "ml"):
-            self.assertIn("dsa", TRACKS_FOR_DOMAIN[d], d)
-
-    def test_frontend_and_ml_plans_are_not_swamped_by_dsa(self):
-        for domain, own in (("frontend", "frontend"), ("ml", "ml")):
-            mins, _ = self.minutes(domain, 6)
-            self.assertGreater(mins.get(own, 0), 0, domain)
-            self.assertLessEqual(mins.get("dsa", 0) / sum(mins.values()), 0.70, f"{domain}: {mins}")
 
     def test_new_tracks_have_real_lessons(self):
         counts = {}
@@ -770,33 +446,17 @@ class GapLessonTests(TestCase):
         call_command("seed_content", verbosity=0)
         cls.track_of = {c.slug: c.level.track.slug for c in Concept.objects.select_related("level__track")}
 
-    def slugs(self, domain, weeks=12, hours=2):
-        r = APIClient().post("/api/roadmap/", {"domain": domain, "goal": "interview", "experience_years": 1.5, "weeks": weeks,
-                                               "hours_per_day": hours, "days_per_week": 6, "start_date": "2026-11-16"}, format="json").data
-        return {s["concept"] for w in r["weeks"] for d in w["days"] for s in d["sessions"] if s["concept"]}
-
     def test_frontend_has_the_three_interview_round_lessons(self):
         for slug in ("js-utility-functions", "ui-coding-components", "frontend-system-design"):
             self.assertEqual(self.track_of[slug], "frontend", slug)
         self.assertGreaterEqual(sum(1 for t in self.track_of.values() if t == "frontend"), 6)
 
-    def test_a_frontend_plan_leads_with_its_own_track_and_skips_os_scheduling(self):
-        got = self.slugs("frontend", weeks=8)
-        for slug in ("js-utility-functions", "ui-coding-components"):
-            self.assertIn(slug, got)
-        self.assertNotIn("os-processes-memory", got)
-        self.assertNotIn("concurrency-basics", got)
-        self.assertIn("http-networking-basics", self.slugs("frontend", weeks=12))
-
-    def test_an_ml_plan_has_the_llm_design_lesson(self):
+    def test_the_ml_track_has_the_llm_design_lesson(self):
         self.assertEqual(self.track_of["llm-system-design"], "ml")
-        self.assertIn("llm-system-design", self.slugs("ml", weeks=8))
 
-    def test_an_sde_plan_covers_operating_systems_and_concurrency(self):
-        got = self.slugs("sde", weeks=16)
-        self.assertIn("concurrency-basics", got)
-        self.assertIn("os-processes-memory", got)
+    def test_the_cs_core_track_covers_operating_systems_and_concurrency(self):
         self.assertEqual(self.track_of["concurrency-basics"], "cs-core")
+        self.assertEqual(self.track_of["os-processes-memory"], "cs-core")
 
     def test_every_javascript_sample_runs_in_node(self):
         """JavaScript samples are executed too, when Node is installed. Each sample is self-contained and uses node:assert."""
@@ -862,21 +522,6 @@ class SystemDesignCurriculumTests(TestCase):
         for design in ("design-news-feed", "design-chat-system", "design-key-value-store"):
             for block in ("caching-at-scale", "message-queues", "consistent-hashing"):
                 self.assertLess(i(block), i(design), f"{block} should come before {design}")
-
-    def test_an_sde_plan_gives_system_design_a_real_share(self):
-        r = APIClient().post("/api/roadmap/", {"domain": "sde", "goal": "interview", "experience_years": 1.5, "weeks": 12, "hours_per_day": 2,
-                                               "days_per_week": 6, "start_date": "2026-11-16"}, format="json").data
-        track_of = {c.slug: c.level.track.slug for c in Concept.objects.select_related("level__track")}
-        mins = {}
-        for w in r["weeks"]:
-            for d in w["days"]:
-                for s in d["sessions"]:
-                    if s["concept"]:
-                        t = track_of[s["concept"]]
-                        mins[t] = mins.get(t, 0) + s["minutes"]
-        share = mins["system-design"] / sum(mins.values())
-        self.assertGreaterEqual(share, 0.22, mins)
-        self.assertGreater(mins["system-design"], mins["database"], "system design should outweigh database in an SDE plan")
 
     def test_each_new_design_states_numbers_or_trade_offs_and_cites_a_read_source(self):
         for slug in self.CLASSIC + ["sd-interview-framework", "cap-consistency-patterns", "dns-cdn-reverse-proxy", "microservices-communication"]:
@@ -970,56 +615,6 @@ class ProblemBankTests(TestCase):
         self.assertEqual(c.get("/api/problems/no-such-problem/").status_code, 404)
 
 
-class NoDeadlineTests(TestCase):
-    """weeks = 0 means no deadline: nothing is cut and the plan says how long the whole thing takes."""
-
-    @classmethod
-    def setUpTestData(cls):
-        call_command("seed_content", verbosity=0)
-
-    def plan(self, **over):
-        body = {"domain": "sde", "goal": "interview", "experience_years": 1.5, "weeks": 0, "hours_per_day": 2, "days_per_week": 6, "start_date": "2026-11-23", **over}
-        return APIClient().post("/api/roadmap/", body, format="json")
-
-    def test_nothing_is_cut_and_every_lesson_is_planned(self):
-        for domain in ("sde", "django", "frontend", "ml"):
-            r = self.plan(domain=domain)
-            self.assertEqual(r.status_code, 200, domain)
-            d = r.data
-            self.assertEqual(d["cuts"], [], domain)
-            self.assertEqual(d["skipped"], [], domain)
-            self.assertTrue(d["summary"]["feasible"], domain)
-            self.assertAlmostEqual(d["summary"]["planned_hours"], d["summary"]["needed_hours"], delta=0.2, msg=domain)
-
-    def test_the_plan_reports_how_long_it_takes(self):
-        d = self.plan().data
-        self.assertTrue(d["profile"]["no_deadline"])
-        self.assertGreater(d["profile"]["weeks"], 20)                       # a full SDE plan at 2 h a day is long
-        self.assertTrue(any("No deadline" in n for n in d["notes"]))
-        sessions = [s for w in d["weeks"] for day in w["days"] for s in day["sessions"]]
-        self.assertTrue(sessions and d["summary"]["end_date"])
-
-    def test_more_hours_per_day_shortens_it_and_still_cuts_nothing(self):
-        slow, fast = self.plan(hours_per_day=2).data, self.plan(hours_per_day=6).data
-        self.assertLess(fast["profile"]["weeks"], slow["profile"]["weeks"])
-        self.assertEqual(fast["cuts"], [])
-
-    def test_a_deadline_still_cuts_and_weeks_are_validated(self):
-        self.assertTrue(self.plan(weeks=8).data["cuts"])                    # unchanged behaviour with a deadline
-        self.assertNotIn("no_deadline", self.plan(weeks=8).data["profile"])
-        self.assertEqual(self.plan(weeks=53).status_code, 400)
-        self.assertEqual(self.plan(weeks=-1).status_code, 400)
-
-    def test_a_saved_profile_can_have_no_deadline(self):
-        from django.contrib.auth import get_user_model
-        user = get_user_model().objects.create_user("nd", password="pw-123456")
-        c = APIClient()
-        c.force_authenticate(user)
-        r = c.put("/api/profile/", {"domain": "sde", "goal": "interview", "experience_years": 1.5, "weeks": 0, "hours_per_day": 2, "days_per_week": 6, "start_date": "2026-11-23"}, format="json")
-        self.assertEqual(r.status_code, 200)
-        self.assertEqual(c.get("/api/profile/").data["profile"]["weeks"], 0)
-
-
 class EverydayExampleTests(TestCase):
     """Every lesson opens with a plain-words summary and a real-life story, so a beginner can picture it before the technical text."""
 
@@ -1073,7 +668,7 @@ class BadInputTests(TestCase):
         self.client = APIClient()
 
     def test_a_json_body_that_is_not_an_object_is_a_400(self):
-        for path in ("/api/auth/login/", "/api/auth/register/", "/api/roadmap/"):
+        for path in ("/api/auth/login/", "/api/auth/register/"):
             for body in ("[1, 2]", '"text"', "5", "null"):
                 res = self.client.post(path, body, content_type="application/json")
                 self.assertEqual(res.status_code, 400, f"{path} {body}")
@@ -1082,15 +677,8 @@ class BadInputTests(TestCase):
         self.client.post("/api/auth/register/", {"username": "bodytest", "password": "a-long-password-1"}, format="json")
         token = self.client.post("/api/auth/login/", {"username": "bodytest", "password": "a-long-password-1"}, format="json").data["token"]
         self.client.credentials(HTTP_AUTHORIZATION=f"Token {token}")
-        self.assertEqual(self.client.put("/api/profile/", [1], format="json").status_code, 400)
         self.assertEqual(self.client.post("/api/progress/toggle/", [1], format="json").status_code, 400)
         self.assertEqual(self.client.post("/api/flashcards/1/review/", [1], format="json").status_code, 400)
-
-    def test_a_list_or_object_for_domain_and_goal_is_a_400(self):
-        for field in ("domain", "goal"):
-            for bad in ([], {}, ["django"], 5, None):
-                res = self.client.post("/api/roadmap/", {field: bad}, format="json")
-                self.assertEqual(res.status_code, 400, f"{field}={bad!r}")
 
     def test_login_with_odd_values_is_a_clean_400(self):
         for body in ({"username": {"a": 1}, "password": "x"}, {"username": "a" + chr(0) + "b", "password": "x"}, {"username": "x", "password": ["y"]}, {}):
@@ -1110,7 +698,6 @@ class BadInputTests(TestCase):
         self.client.credentials(HTTP_AUTHORIZATION="Token not-a-real-token")
         self.assertEqual(self.client.get("/api/content/").status_code, 200)
         self.assertEqual(self.client.get("/api/problems/").status_code, 200)
-        self.assertEqual(self.client.post("/api/roadmap/", {}, format="json").status_code, 200)
         self.assertEqual(self.client.post("/api/auth/login/", {"username": "nobody", "password": "x"}, format="json").status_code, 400)
         # a private page still refuses a bad token
         self.assertEqual(self.client.get("/api/progress/").status_code, 401)

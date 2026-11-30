@@ -54,7 +54,7 @@ class Concept(models.Model):
     lab = models.CharField(max_length=30, blank=True)
     # Data-driven animation (used when viz == "scenes"): a list of scenes with predict + steps. See frontend Scenes viz.
     scenes = models.JSONField(default=list, blank=True)
-    # Roadmap inputs: beginner hours, 1 = interview-critical .. 3 = nice-to-have, reading links.
+    # Lesson metadata: beginner hours, 1 = interview-critical .. 3 = nice-to-have, reading links.
     hours = models.DecimalField(max_digits=4, decimal_places=1, default=3)
     priority = models.PositiveSmallIntegerField(default=2)
     references = models.JSONField(default=list)
@@ -88,16 +88,6 @@ class Question(models.Model):
         return self.q[:60]
 
 
-class WeekPlan(models.Model):
-    week = models.PositiveSmallIntegerField(unique=True)
-    title = models.CharField(max_length=200)
-    days = models.JSONField(default=list)
-    deliverable = models.CharField(max_length=300)
-
-    class Meta:
-        ordering = ["week"]
-
-
 class SqlExercise(models.Model):
     n = models.PositiveSmallIntegerField(unique=True)
     prompt = models.TextField()
@@ -114,7 +104,7 @@ class Drill(models.Model):
 
 
 class Progress(models.Model):
-    """One row per completed item, e.g. 'concept:acid', 'plan:3:2', 'exercise:5'."""
+    """One row per completed item, e.g. 'concept:acid', 'exercise:5'."""
 
     user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="progress")
     key = models.CharField(max_length=100)
@@ -122,35 +112,6 @@ class Progress(models.Model):
 
     class Meta:
         constraints = [models.UniqueConstraint(fields=["user", "key"], name="uq_progress_user_key")]
-
-
-class Profile(models.Model):
-    """What the learner told us; the roadmap is computed from it (see roadmap.py)."""
-
-    DOMAINS = [
-        ("django", "Django / Python backend"), ("backend", "Other backend"), ("student", "Student / new to backend"),
-        ("sde", "Software engineer (generalist)"), ("fullstack", "Full-stack"), ("frontend", "Frontend"),
-        ("data", "Data engineering"), ("devops", "DevOps / SRE"), ("ml", "Machine learning"),
-    ]
-    GOALS = [("interview", "Prepare for interviews"), ("learn", "Learn in depth")]
-
-    user = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="profile")
-    domain = models.CharField(max_length=20, choices=DOMAINS, default="django")
-    goal = models.CharField(max_length=20, choices=GOALS, default="interview")
-    experience_years = models.DecimalField(max_digits=3, decimal_places=1, default=0)
-    weeks = models.PositiveSmallIntegerField(default=12)
-    hours_per_day = models.DecimalField(max_digits=3, decimal_places=1, default=2)
-    days_per_week = models.PositiveSmallIntegerField(default=6)
-    start_date = models.DateField()
-    updated_at = models.DateTimeField(auto_now=True)
-
-    class Meta:
-        constraints = [
-            models.CheckConstraint(condition=models.Q(weeks__gte=0, weeks__lte=52), name="profile_weeks_range"),  # 0 = no deadline
-            models.CheckConstraint(condition=models.Q(days_per_week__gte=1, days_per_week__lte=7), name="profile_days_range"),
-            models.CheckConstraint(condition=models.Q(hours_per_day__gte=0.5, hours_per_day__lte=12), name="profile_hours_range"),
-            models.CheckConstraint(condition=models.Q(experience_years__gte=0, experience_years__lte=30), name="profile_exp_range"),
-        ]
 
 
 class CardState(models.Model):

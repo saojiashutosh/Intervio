@@ -6,7 +6,6 @@ import { FONTS, PALETTES, useLook, useTheme } from '../theme'
 
 const TABS = [
   { to: '/', label: 'Learn', icon: 'book', end: true },
-  { to: '/my-plan', label: 'My plan', icon: 'calendar' },
   { to: '/domains', label: 'Domains', icon: 'grid' },
   { to: '/problems', label: 'Problems', icon: 'repeat' },
   { to: '/practice', label: 'SQL', icon: 'terminal' },

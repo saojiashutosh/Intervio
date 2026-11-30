@@ -4,7 +4,7 @@ from django.conf import settings
 from django.core.management.base import BaseCommand, CommandError
 from django.db import models, transaction
 
-from learn.models import Concept, Domain, Problem, DomainTopic, Drill, Level, LevelBand, Note, Question, Source, SqlExercise, Track, WeekPlan
+from learn.models import Concept, Domain, Problem, DomainTopic, Drill, Level, LevelBand, Note, Question, Source, SqlExercise, Track
 
 
 def load(name):
@@ -122,12 +122,6 @@ class Command(BaseCommand):
             )
             n_q += 1
 
-        plan = load("plan.json")
-        for w in plan:
-            WeekPlan.objects.update_or_create(
-                week=w["week"],
-                defaults=dict(title=w["title"], days=w["days"], deliverable=w["deliverable"]),
-            )
         exercises = load("exercises.json")
         for e in exercises:
             SqlExercise.objects.update_or_create(
@@ -145,14 +139,13 @@ class Command(BaseCommand):
         Concept.objects.exclude(slug__in=concept_slugs).delete()   # also removes their questions (and those questions' card states)
         Question.objects.exclude(key__in=question_keys).delete()
         Problem.objects.exclude(slug__in=problem_slugs).delete()
-        WeekPlan.objects.exclude(week__in=[w["week"] for w in plan]).delete()
         SqlExercise.objects.exclude(n__in=[e["n"] for e in exercises]).delete()
         Drill.objects.exclude(name__in=[d["name"] for d in drills]).delete()
 
         self.stdout.write(
             self.style.SUCCESS(
                 f"Seeded {len(levels)} levels, {Concept.objects.count()} concepts, {n_q} questions, "
-                f"{WeekPlan.objects.count()} weeks, {SqlExercise.objects.count()} exercises, "
+                f"{SqlExercise.objects.count()} exercises, "
                 f"{Source.objects.count()} sources, {Domain.objects.count()} domains, {DomainTopic.objects.count()} domain topics."
             )
         )

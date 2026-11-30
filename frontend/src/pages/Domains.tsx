@@ -1,16 +1,14 @@
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { useContent, usePlan } from '../context'
+import { useContent } from '../context'
 import { Cite, Evidence } from '../components/Cite'
 import type { DomainTopic, LevelBand } from '../types'
 
-const bandFor = (years: number): LevelBand['band'] => (years < 2 ? '0-2' : years < 5 ? '2-5' : '5+')
 
 export default function DomainsPage() {
   const { content } = useContent()
-  const { profile } = usePlan()
   const [slug, setSlug] = useState('backend')
-  const [band, setBand] = useState<LevelBand['band']>(profile ? bandFor(profile.experience_years) : '2-5')
+  const [band, setBand] = useState<LevelBand['band']>('2-5')
 
   const domain = content?.domains.find((d) => d.slug === slug)
   const info = content?.level_bands.find((b) => b.band === band)
@@ -36,7 +34,6 @@ export default function DomainsPage() {
       <div className="seg" role="tablist" aria-label="Experience">
         {content.level_bands.map((b) => <button key={b.band} role="tab" aria-selected={b.band === band} className={b.band === band ? 'on' : ''} onClick={() => setBand(b.band)}>{b.label}</button>)}
       </div>
-      {profile && <p className="muted small">Pre-selected from your profile ({profile.experience_years} yrs).</p>}
 
       <section className="card">
         <h2 style={{ marginTop: 0 }}>{domain.title}</h2>

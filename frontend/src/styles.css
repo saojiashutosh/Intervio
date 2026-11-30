@@ -994,3 +994,129 @@ body {
 .stage-top { background: color-mix(in srgb, var(--surface) 80%, transparent); backdrop-filter: blur(8px); }
 .lesson-nav { background: color-mix(in srgb, var(--bg) 78%, transparent); backdrop-filter: blur(10px); }
 .topbar { background: color-mix(in srgb, var(--bg) 80%, transparent); }
+
+/* ---------- Stack well and queue lane: structures drawn the way they work ---------- */
+.well-floor { fill: color-mix(in srgb, var(--st-ink) 10%, var(--surface)); stroke: var(--st-ink); stroke-width: 1.4; stroke-linejoin: round; }
+.well-back-l { fill: color-mix(in srgb, #8da2d8 22%, transparent); stroke: none; }
+.well-back-r { fill: color-mix(in srgb, #8da2d8 34%, transparent); stroke: none; }
+.well-rim { fill: none; stroke: var(--st-ink); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.well-rim.soft { stroke-width: 1; opacity: .3; stroke-dasharray: 4 5; }
+.lane-floor { fill: color-mix(in srgb, var(--st-ink) 9%, var(--surface)); }
+.lane-back { fill: color-mix(in srgb, #8da2d8 30%, transparent); }
+.lane-front { fill: color-mix(in srgb, #8da2d8 45%, transparent); }
+.lane-rim { fill: none; stroke: var(--st-ink); stroke-width: 1.8; stroke-linejoin: round; }
+.lane-chev { fill: color-mix(in srgb, var(--st-ink) 22%, transparent); }
+
+/* ---------- Every step changes the picture: a caption on the diagram, and a soft flash when it moves on ---------- */
+.stage-caption { position: absolute; left: 12px; top: 10px; z-index: 2; display: flex; align-items: center; gap: .5rem; max-width: calc(100% - 24px); padding: .3rem .7rem .3rem .4rem; border-radius: 999px; background: var(--surface); border: 1px solid var(--line-strong, var(--line)); box-shadow: var(--shadow, 0 2px 8px rgba(0,0,0,.08)); font-size: .85rem; animation: capin .45s cubic-bezier(.2, .8, .3, 1) backwards; pointer-events: none; }
+.stage-caption b { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+@keyframes capin { from { opacity: 0; transform: translateY(-10px) scale(.96); } }
+.step-flash { fill: var(--accent); opacity: 0; pointer-events: none; animation: stepflash .7s ease-out; }
+@keyframes stepflash { 0% { opacity: .16; } 100% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { html:not([data-motion="on"]) :is(.stage-caption, .step-flash) { animation: none; } }
+
+/* Stack column and queue pipe, now drawn as plain lists */
+.well-fill { fill: color-mix(in srgb, #8da2d8 12%, var(--surface)); stroke: none; }
+.well-arrow { fill: none; stroke: var(--st-ink); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; opacity: .75; }
+.lane-fill { fill: color-mix(in srgb, #8da2d8 12%, var(--surface)); stroke: none; }
+.lane-arrows path { fill: none; stroke: var(--st-ink); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; opacity: .75; }
+/* a softer container: a light column, not heavy black walls that look like bracket characters */
+.well-rim { stroke: var(--st-link); stroke-width: 2.6; }
+.well-fill { fill: color-mix(in srgb, #8da2d8 16%, var(--surface)); }
+.lane-rim { stroke: var(--st-link); stroke-width: 2.6; }
+.well-rim, .lane-rim { stroke: color-mix(in srgb, #8da2d8 70%, var(--surface)); stroke-width: 3; }
+
+/* ---------- Smooth push and pop: items glide in from a side, glide out the same way, and pulse when they change ---------- */
+.enter { animation: enter .65s cubic-bezier(.2, .8, .3, 1) backwards; }
+@keyframes enter { from { opacity: 0; transform: translate(var(--ex, 0px), var(--ey, -26px)) scale(.92); } }
+.node > .enter { transition: transform .6s cubic-bezier(.4, .1, .2, 1), opacity .5s ease; }
+.node.gone > .enter { transform: translate(var(--lx, 0px), var(--ly, 0px)); transition-delay: var(--ld, 0s); }
+.node { transition: transform .75s cubic-bezier(.4, .1, .2, 1), opacity .5s ease var(--ld, 0s), filter .4s; }
+.node.gone { opacity: 0; transition: transform .75s cubic-bezier(.4, .1, .2, 1), opacity .5s ease var(--ld, 0s), filter .4s; }
+.pulse { animation: pulse .5s ease-out; transform-box: fill-box; transform-origin: 50% 100%; }
+@keyframes pulse { 40% { transform: scale(1.09); } }
+@media (prefers-reduced-motion: reduce) { html:not([data-motion="on"]) .pulse { animation: none; } }
+
+/* a colour change fades; it does not jump */
+.f-top, .f-left, .f-right { transition: fill .45s ease; }
+.ball-body, .ball-light { transition: fill .45s ease; }
+
+/* ---------- Stack system: blocks that fly in an arc, a raised platform and a panel of operations ---------- */
+/* A node marked `arc` jumps to its new place; --hx/--hy put it back where it was, then it flies across (hop-x) and up and over (hop-y) so the path curves. */
+.hop-x { animation: hopx var(--hd, .9s) cubic-bezier(.45, .05, .4, 1) both; }
+@keyframes hopx { from { transform: translateX(var(--hx, 0px)); } to { transform: translateX(0); } }
+.hop-y { animation: hopy var(--hd, .9s) both; }
+@keyframes hopy {
+  0% { transform: translateY(var(--hy, 0px)); animation-timing-function: cubic-bezier(.2, .7, .4, 1); }
+  45% { transform: translateY(calc(min(var(--hy, 0px), 0px) - var(--hl, 50px))); animation-timing-function: cubic-bezier(.55, 0, .8, .45); }
+  100% { transform: translateY(0); }
+}
+/* on landing the block squashes a little, like something heavy set down */
+.land { transform-box: fill-box; transform-origin: 50% 100%; animation: land .34s ease-out calc(var(--hd, .9s) - .08s) backwards; }
+@keyframes land { 0% { transform: scale(1, 1); } 40% { transform: scale(1.05, .9); } 100% { transform: scale(1, 1); } }
+.enter.entered { animation: none; }
+@media (prefers-reduced-motion: reduce) { html:not([data-motion="on"]) :is(.hop-x, .hop-y, .land) { animation: none; } }
+
+.slab-slot { fill: color-mix(in srgb, var(--st-ink) 9%, transparent); stroke: var(--st-ink); stroke-opacity: .35; stroke-width: 1.4; stroke-dasharray: 5 4; }
+.slab-label { pointer-events: none; }
+
+.ops-frame { fill: var(--surface); stroke: color-mix(in srgb, #8da2d8 70%, var(--surface)); stroke-width: 2.2; }
+.ops-title { fill: var(--muted); font: 700 10.5px var(--font); letter-spacing: .1em; }
+.ops-row { color: var(--muted); }
+.ops-row rect { fill: color-mix(in srgb, #8da2d8 10%, var(--surface)); stroke: transparent; stroke-width: 1.6; transition: fill .3s ease, stroke .3s ease; }
+.ops-row text { fill: currentColor; font: 600 12.5px var(--font); }
+.ops-row.is-active { color: var(--text); }
+.ops-row.is-active rect { fill: var(--accent-soft); stroke: var(--accent); }
+
+/* memory strip (arrays): recessed slots, index numbers on the front edge, a striped end */
+.slab-slot.solid { fill: color-mix(in srgb, var(--st-ink) 14%, transparent); stroke-dasharray: none; stroke-opacity: .5; }
+.slab-index { fill: var(--muted); font: 700 9.5px var(--font); }
+.slab-cap { stroke: var(--st-ink); stroke-width: 1.4; stroke-linejoin: round; }
+.cap-bg { fill: color-mix(in srgb, var(--left) 85%, #fff); } .cap-stripe { fill: #e07a5f; opacity: .85; }
+.slab-slot.solid.alt { fill: color-mix(in srgb, var(--st-ink) 24%, transparent); }
+
+/* ---------- Smoother motion: a soft landing for blocks that drop in, and a press that ripples down a pile ---------- */
+.hop-x { animation-timing-function: cubic-bezier(.65, 0, .35, 1); }
+.enter { animation: enter .85s cubic-bezier(.2, .8, .3, 1) backwards; }
+@keyframes enter {
+  0% { opacity: 0; transform: translate(var(--ex, 0px), var(--ey, -26px)) scale(.94); animation-timing-function: cubic-bezier(.5, 0, .8, .5); }
+  52% { opacity: 1; transform: translate(0, 0) scale(1, 1); animation-timing-function: ease-out; }
+  66% { transform: scale(1.035, .93); animation-timing-function: ease-in-out; }
+  82% { transform: scale(.99, 1.02); animation-timing-function: ease-out; }
+  100% { transform: scale(1, 1); }
+}
+.press { transform-box: fill-box; transform-origin: 50% 100%; animation: press .38s ease-out var(--pd, 0s) backwards; }
+@keyframes press { 0% { transform: scale(1, 1); } 40% { transform: scale(1.02, calc(1 - var(--pa, .05))); } 100% { transform: scale(1, 1); } }
+@media (prefers-reduced-motion: reduce) { html:not([data-motion="on"]) :is(.press) { animation: none; } }
+
+/* ---------- Networking scenes: a blueprint canvas, line-art devices, labelled packets, a sequence view and a packet table ---------- */
+.net-panel { --net-line: #7da2ff; --net-dim: #4a5fa8; --net-bg: #0b1020; background: var(--net-bg); color: #c7d6ff; border: 1px solid #1d2a5b; border-radius: 12px; overflow: hidden; font-family: ui-monospace, "JetBrains Mono", Consolas, monospace; margin: .4rem 0 .8rem; }
+.net-tabs { display: flex; align-items: center; gap: 2px; padding: .45rem .55rem; border-bottom: 1px solid #1d2a5b; background: rgba(21, 33, 78, .5); }
+.net-tabs button { all: unset; cursor: pointer; font: 700 .72rem ui-monospace, Consolas, monospace; letter-spacing: .08em; padding: .3rem .7rem; color: #8aa0e6; border: 1px solid transparent; }
+.net-tabs button.on { background: #1646c8; color: #fff; }
+.net-tabs .net-step { margin-left: auto; font-size: .68rem; letter-spacing: .08em; color: #7e92d6; }
+.net-svg { display: block; width: 100%; height: auto; max-height: 520px; background: radial-gradient(ellipse at 50% 40%, #121a3a 0%, #0b1020 75%); }
+.net-gridline { fill: none; stroke: #1b2652; stroke-width: 1; }
+.net-top, .net-left, .net-right { stroke: var(--net-line); stroke-width: 1.5; stroke-linejoin: round; }
+.net-top { fill: rgba(70, 105, 235, .22); } .net-left { fill: rgba(40, 62, 160, .38); } .net-right { fill: rgba(28, 44, 120, .5); }
+.net-screen { fill: rgba(40, 62, 160, .38); stroke: var(--net-line); stroke-width: 1.5; } .net-glass { fill: rgba(110, 150, 255, .14); stroke: var(--net-dim); stroke-width: 1; }
+.net-detail { fill: none; stroke: var(--net-line); stroke-width: 1.2; stroke-linecap: round; opacity: .85; }
+.net-antenna { stroke: var(--net-line); stroke-width: 1.6; } .net-led { fill: #9db6ff; }
+.net-cloud { fill: rgba(70, 105, 235, .2); stroke: var(--net-line); stroke-width: .5; stroke-linejoin: round; }
+.net-shadow { fill: rgba(0, 0, 0, .35); }
+.net-name { fill: #dbe5ff; font: 700 12px ui-monospace, Consolas, monospace; } .net-sub { fill: #8aa0e6; font: 500 11px ui-monospace, Consolas, monospace; }
+.net-node { transition: opacity .4s; } .net-node.idle { opacity: .55; } .net-node.gone { opacity: 0; } .net-node.busy .net-top, .net-node.busy .net-screen { stroke: #bcd0ff; }
+.net-link { stroke: #3a4f9a; stroke-width: 1.4; stroke-dasharray: 5 5; fill: none; }
+.net-link-lit { stroke-width: 2.4; stroke-dasharray: 7 6; animation: netflow .9s linear infinite, netfade .3s ease backwards; filter: drop-shadow(0 0 4px currentColor); }
+@keyframes netflow { to { stroke-dashoffset: -26; } } @keyframes netfade { from { opacity: 0; } }
+.net-packet { fill: #0c1330; stroke-width: 1.4; } .net-pk-label { font: 700 9.5px ui-monospace, Consolas, monospace; letter-spacing: .04em; } .net-pk-sub { fill: #cfe0ff; font: 500 8.5px ui-monospace, Consolas, monospace; }
+.net-ping { fill: none; stroke-width: 1.8; opacity: 0; animation: netping .9s ease-out forwards; } @keyframes netping { 0% { opacity: .9; transform: scale(.4); } 100% { opacity: 0; transform: scale(1.5); } }
+.net-ping { transform-box: fill-box; transform-origin: center; }
+.net-pill rect { fill: #0f1c52; stroke: #4f7bff; } .net-pill text { fill: #dbe5ff; font: 600 11px ui-monospace, Consolas, monospace; }
+.net-lifeline { stroke: #2a3a7a; stroke-width: 1.2; stroke-dasharray: 3 4; } .net-seq-step { fill: #6f84cf; font: 700 9.5px ui-monospace, Consolas, monospace; letter-spacing: .08em; } .net-seq-time { fill: #6f84cf; font: 500 9px ui-monospace, Consolas, monospace; } .net-seq-label { font: 700 9.5px ui-monospace, Consolas, monospace; letter-spacing: .04em; }
+.net-table-wrap { border-top: 1px solid #1d2a5b; } .net-table-head { display: flex; gap: .9rem; align-items: center; padding: .5rem .7rem; font-size: .72rem; color: #8aa0e6; } .net-table-head b { color: #dbe5ff; letter-spacing: .12em; font-size: .82rem; } .net-table-head i { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: .3rem; }
+.net-table { width: 100%; border-collapse: collapse; font-size: .72rem; } .net-table th { text-align: left; padding: .3rem .6rem; color: #6f84cf; font-weight: 700; letter-spacing: .06em; font-size: .64rem; text-transform: uppercase; }
+.net-table td { padding: .32rem .6rem; border-top: 1px solid #172255; color: #c7d6ff; white-space: nowrap; } .net-table tr { cursor: pointer; } .net-table tr.next td { opacity: .42; } .net-table tr.now td { background: rgba(70, 105, 235, .22); color: #fff; }
+.net-no { display: inline-block; min-width: 1.35rem; text-align: center; border-radius: 50%; color: #fff; font-weight: 700; font-size: .65rem; padding: .1rem 0; }
+@media (max-width: 720px) { .net-table td:nth-child(2), .net-table th:nth-child(2), .net-table td:nth-child(7), .net-table th:nth-child(7) { display: none; } }
+@media (prefers-reduced-motion: reduce) { html:not([data-motion="on"]) :is(.net-link-lit, .net-ping) { animation: none; } }

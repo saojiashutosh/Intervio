@@ -47,6 +47,10 @@ const PATHS: Record<string, ReactNode> = {
   chevron: <path d="M9 6l6 6-6 6" />,
   logo: <><path d="M12 3l8 4-8 4-8-4z" /><path d="M4 12l8 4 8-4M4 17l8 4 8-4" /></>,
   split: <><path d="M12 3v6" /><path d="M12 9 6 15v6M12 9l6 6v6" /></>,
+  plus: <path d="M12 5v14M5 12h14" />,
+  minus: <path d="M5 12h14" />,
+  eye: <><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z" /><circle cx="12" cy="12" r="3" /></>,
+  square: <rect x="5" y="5" width="14" height="14" rx="2" />,
 }
 
 export const ICON_NAMES = Object.keys(PATHS)

@@ -2,9 +2,10 @@ import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type Keyb
 import { useMotion } from '../theme'
 import { Predict } from '../components/Predict'
 import type { StageScene, StageStep } from '../types'
-import { IconInline } from './stage/icons'
-import { NodeView, Packet } from './stage/parts'
-import { anchor, foldState, iso, radiusOf, sceneBounds, visibleAt } from './stage/geometry'
+import { Icon, IconInline } from './stage/icons'
+import { NetPanel } from './NetViz'
+import { NodeView, Packet, type Hop, type Press } from './stage/parts'
+import { OPS_W, anchor, foldState, iso, radiusOf, sceneBounds, visibleAt } from './stage/geometry'
 
 const TAGS: Record<StageStep['tag'], string> = { problem: 'Problem', technique: 'Technique', solution: 'Solution', insight: 'Key idea', case: 'Case' }
 const CALLOUTS = { tip: { t: 'Good to know', i: 'check' }, warn: { t: 'Watch out', i: 'alert' }, insight: { t: 'Key idea', i: 'bolt' } } as const
@@ -69,19 +70,77 @@ function Scene({ scene, sceneIndex = 0, startStep = 0 }: { scene: StageScene; sc
     const n = scene.nodes.find((x) => x.id === id)
     if (!n) return null
     const p = patch[id]
-    return { n, x: p?.x ?? n.x, y: p?.y ?? n.y }
+    return { n, x: p?.x ?? n.x, y: p?.y ?? n.y, z: p?.z ?? n.z ?? 0 }
   }
+  // What this step does to each node. A node that appears glides in, one after another (lower ones first); a node that leaves
+  // glides out, top ones first; a node whose label, colour, note or status changes pulses. Everything else stays still.
+  const appearedAt = useRef<Record<string, number>>({})
+  const motion = useMemo(() => {
+    const appear = new Map<string, number>(), leave = new Map<string, number>(), pulse = new Set<string>(), hops = new Map<string, Hop>(), press = new Map<string, Press>()
+    if (i === 0) return { appear, leave, pulse, hops, press }
+    const before = foldState(scene, i - 1).patch
+    const ins: { id: string; y: number; sx: number }[] = [], outs: { id: string; y: number; sx: number; dir: number }[] = []
+    for (const n of scene.nodes) {
+      const a = before[n.id], b = patch[n.id]
+      const was = visibleAt(n, a, i - 1), now = visibleAt(n, b, i)
+      const px = b?.x ?? n.x, py = b?.y ?? n.y
+      const sy = px + py, sx = px - py              // depth (up and down the screen) and across
+      if (now && !was) ins.push({ id: n.id, y: sy, sx })
+      else if (!now && was) outs.push({ id: n.id, y: sy, sx, dir: Math.sign((n.exit ?? [0, 0])[0]) })
+      else if (now && ((a?.label ?? n.label) !== (b?.label ?? n.label) || (b?.pill?.text && a?.pill?.text !== b?.pill?.text))) pulse.add(n.id)
+      // A node marked `arc` that moves a long way flies there in an arc (a short nudge, such as a peek or a slide forward in a queue, just glides).
+      if (now && was && n.arc) {
+        const p0 = iso(a?.x ?? n.x, a?.y ?? n.y, a?.z ?? n.z ?? 0), p1 = iso(px, py, b?.z ?? n.z ?? 0)
+        const dx = p1.x - p0.x, dy = p1.y - p0.y, dist = Math.hypot(dx, dy)
+        if (dist > 100) hops.set(n.id, { dx, dy, lift: Math.round(Math.min(90, 36 + dist * 0.12)), dur: Math.round(Math.min(1.05, 0.62 + dist / 1100) * 100) / 100, key: i })
+        else {
+          // A block whose value changed to a value that another block held a moment ago takes that value's place: it flies in from that block's slot.
+          // Two blocks that trade values cross over (a swap); a row that shifts slides along; a copy flies from the block that keeps its value.
+          const prevLabel = a?.label ?? n.label, newLabel = b?.label ?? n.label
+          if (newLabel && prevLabel !== newLabel) {
+            let best: { x: number; y: number; d: number } | null = null
+            for (const m of scene.nodes) {
+              if (m.id === n.id || !m.arc) continue
+              const am = before[m.id]
+              if (!visibleAt(m, am, i - 1) || (am?.label ?? m.label) !== newLabel) continue
+              const q = iso(am?.x ?? m.x, am?.y ?? m.y, am?.z ?? m.z ?? 0), d = Math.hypot(q.x - p1.x, q.y - p1.y)
+              if (!best || d < best.d) best = { x: q.x, y: q.y, d }
+            }
+            if (best && best.d > 40) hops.set(n.id, { dx: p1.x - best.x, dy: p1.y - best.y, lift: Math.round(Math.min(70, 22 + best.d * 0.2)), dur: Math.round(Math.min(0.95, 0.5 + best.d / 900) * 100) / 100, key: i })
+          }
+        }
+      }
+    }
+    for (const id of hops.keys()) pulse.delete(id)    // a block that flies does not also pulse
+    // When a block lands on a pile, the blocks under it are pressed down a little, one after another, each by less than the one above.
+    for (const [id, h] of hops) {
+      const hn = scene.nodes.find((x) => x.id === id)!, hp = patch[id]
+      const hx = hp?.x ?? hn.x, hy = hp?.y ?? hn.y, hz = hp?.z ?? hn.z ?? 0
+      scene.nodes
+        .filter((m) => m.kind === 'cube' && m.id !== id && !hops.has(m.id) && visibleAt(m, patch[m.id], i))
+        .map((m) => ({ id: m.id, x: patch[m.id]?.x ?? m.x, y: patch[m.id]?.y ?? m.y, z: patch[m.id]?.z ?? m.z ?? 0 }))
+        .filter((o) => Math.abs(o.x - hx) < 0.05 && Math.abs(o.y - hy) < 0.05 && o.z < hz - 1)
+        .sort((u, v) => v.z - u.z)
+        .forEach((o, k) => { if (!press.has(o.id)) press.set(o.id, { amp: 0.055 * 0.7 ** k, delay: Math.max(0, h.dur - 0.08 + k * 0.045), key: i }) })
+    }
+    // up and down a column: the lower ones come first and the top ones leave first; along a row: the ones nearest the exit leave first
+    // (arrivals wait for the departures, and for any block that is still in flight)
+    const wait = outs.length + (hops.size ? 2 : 0)
+    ins.sort((p, q) => q.y - p.y || p.sx - q.sx).forEach((e, k) => appear.set(e.id, k + wait))
+    outs.sort((p, q) => p.y - q.y || (q.sx - p.sx) * (p.dir || 1)).forEach((e, k) => leave.set(e.id, k))
+    return { appear, leave, pulse, hops, press }
+  }, [scene, patch, i])
   const live = scene.nodes.filter((n) => visibleAt(n, patch[n.id], i))
   const ordered = [...scene.nodes].sort((a, b) => {
     const rank = (n: typeof a) => (n.kind === 'zone' ? 0 : n.kind === 'ring' ? 1 : 2)
     const pa = pos(a.id)!, pb = pos(b.id)!
-    return rank(a) - rank(b) || (pa.x + pa.y) - (pb.x + pb.y)
+    return rank(a) - rank(b) || (pa.x + pa.y) - (pb.x + pb.y) || pa.z - pb.z
   })
 
   const linkEnds = (a: string, b: string, trimA = true, trimB = true) => {
     const A = pos(a), B = pos(b)
     if (!A || !B) return null
-    const p = anchor(A.n, A.x, A.y), q = anchor(B.n, B.x, B.y)
+    const p = anchor(A.n, A.x, A.y, A.z), q = anchor(B.n, B.x, B.y, B.z)
     const len = Math.hypot(q.x - p.x, q.y - p.y) || 1
     const ux = (q.x - p.x) / len, uy = (q.y - p.y) / len
     const ra = trimA ? radiusOf(A.n) : 0, rb = trimB ? radiusOf(B.n) : 0
@@ -90,7 +149,7 @@ function Scene({ scene, sceneIndex = 0, startStep = 0 }: { scene: StageScene; sc
 
   /** Points a packet visits: start just outside the first node, pass through the middle ones, stop just outside the last. */
   const pathPoints = (ids: string[]) => {
-    const es = ids.flatMap((id) => { const A = pos(id); return A ? [{ c: anchor(A.n, A.x, A.y), r: radiusOf(A.n) }] : [] })
+    const es = ids.flatMap((id) => { const A = pos(id); return A ? [{ c: anchor(A.n, A.x, A.y, A.z), r: radiusOf(A.n) }] : [] })
     const toward = (from: { x: number; y: number }, to: { x: number; y: number }, r: number) => {
       const len = Math.hypot(to.x - from.x, to.y - from.y) || 1
       return { x: from.x + ((to.x - from.x) / len) * r, y: from.y + ((to.y - from.y) / len) * r }
@@ -136,7 +195,9 @@ function Scene({ scene, sceneIndex = 0, startStep = 0 }: { scene: StageScene; sc
         </p>
       )}
 
-      {diagram && <div className="stage-canvas">
+      {diagram && scene.net && <NetPanel scene={scene} step={step} i={i} patch={patch} svgRef={svgRef} replay={replay} still={still} go={go} />}
+      {diagram && !scene.net && <div className="stage-canvas">
+        <div className="stage-caption"><span className={`stag ${step.tag}`}>{TAGS[step.tag]}</span><b>{step.short ?? step.title}</b></div>
         <svg ref={svgRef} viewBox={`${box.x} ${box.y} ${box.w} ${box.h}`} style={{ aspectRatio: `${box.w} / ${box.h}` }} role="img" aria-label={`${scene.title}, step ${i + 1} of ${scene.steps.length}: ${step.title}`}>
           <defs>
             <marker id={`${uid}-ah`} viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse">
@@ -173,8 +234,24 @@ function Scene({ scene, sceneIndex = 0, startStep = 0 }: { scene: StageScene; sc
 
           {ordered.filter((n) => n.kind !== 'zone' && n.kind !== 'ring').map((n, ord) => {
             const p = pos(n.id)!
-            return <NodeView order={ord} key={`${n.id}-${replay}`} node={n} patch={patch[n.id]} shown={visibleAt(n, patch[n.id], i)} x={p.x} y={p.y} active={traffic.nodes.has(n.id)} />
+            const ap = motion.appear.get(n.id)
+            if (ap !== undefined) appearedAt.current[n.id] = i
+            return <NodeView order={ap !== undefined ? 0 : ord} appearIdx={ap} leaveIdx={motion.leave.get(n.id)} hop={motion.hops.get(n.id)} press={motion.press.get(n.id)} pulseKey={motion.pulse.has(n.id) ? i : undefined} key={`${n.id}-${replay}-${appearedAt.current[n.id] ?? 'first'}`} node={n} patch={patch[n.id]} shown={visibleAt(n, patch[n.id], i)} x={p.x} y={p.y} z={p.z} active={traffic.nodes.has(n.id)} />
           })}
+
+          {scene.ops && (
+            <g className="ops" transform={`translate(${box.x + 10} ${box.y + 56})`} aria-hidden>
+              <rect className="ops-frame" width={OPS_W - 22} height={32 + scene.ops.length * 34} rx={11} />
+              <text className="ops-title" x={14} y={20}>OPERATIONS</text>
+              {scene.ops.map((o, k) => (
+                <g key={o.id} className={`ops-row ${step.op === o.id ? 'is-active' : ''}`} transform={`translate(8 ${34 + k * 34})`}>
+                  <rect width={OPS_W - 38} height={28} rx={7} />
+                  {o.icon && <Icon name={o.icon} size={14} x={15} y={14} />}
+                  <text x={32} y={18.5}>{o.label}</text>
+                </g>
+              ))}
+            </g>
+          )}
 
           <g className="packets" key={`${i}-${replay}`}>
             {(step.flows ?? []).flatMap((f, fi) => {
@@ -196,7 +273,7 @@ function Scene({ scene, sceneIndex = 0, startStep = 0 }: { scene: StageScene; sc
       </div>}
 
       {diagram && <p className="swipe-hint">Swipe the diagram sideways to see all of it. The text below describes every step.</p>}
-      {diagram && (
+      {diagram && !scene.net && (
         <ul className="stage-legend" aria-label="Legend">
           {scene.legend.map((l) => <li key={l.kind}><span className={`swatch pk-${l.kind}`} />{l.label}</li>)}
         </ul>

@@ -15,11 +15,10 @@ from rest_framework.response import Response
 from rest_framework.throttling import ScopedRateThrottle
 from rest_framework.views import APIView
 
-from .models import CardState, Concept, Domain, Drill, Level, LevelBand, Note, Profile, Progress, Question, Source, SqlExercise, Track, WeekPlan
-from .roadmap import build_roadmap, parse_profile
+from .models import CardState, Concept, Domain, Drill, Level, LevelBand, Note, Progress, Question, Source, SqlExercise, Track
 from .serializers import (
     ConceptSerializer, DomainSerializer, DrillSerializer, LevelBandSerializer, LevelSerializer, QuestionSerializer,
-    SourceSerializer, SqlExerciseSerializer, TrackSerializer, WeekPlanSerializer,
+    SourceSerializer, SqlExerciseSerializer, TrackSerializer,
 )
 
 User = get_user_model()
@@ -60,7 +59,6 @@ class ContentView(PublicView):
                 "tracks": TrackSerializer(Track.objects.all(), many=True).data,
                 "levels": LevelSerializer(Level.objects.select_related("track"), many=True).data,
                 "concepts": ConceptSerializer(concepts, many=True).data,
-                "plan": WeekPlanSerializer(WeekPlan.objects.all(), many=True).data,
                 "exercises": SqlExerciseSerializer(SqlExercise.objects.all(), many=True).data,
                 "drills": DrillSerializer(Drill.objects.all(), many=True).data,
                 "general_questions": QuestionSerializer(general, many=True).data,
@@ -116,61 +114,6 @@ class MeView(APIView):
 
     def get(self, request):
         return Response({"username": request.user.get_username()})
-
-
-def _profile_dict(profile):
-    return {
-        "domain": profile.domain, "goal": profile.goal, "experience_years": float(profile.experience_years),
-        "weeks": profile.weeks, "hours_per_day": float(profile.hours_per_day),
-        "days_per_week": profile.days_per_week, "start_date": profile.start_date.isoformat(),
-    }
-
-
-class ProfileView(ObjectBodyView):
-    """The signed-in learner's saved answers. GET returns null if they haven't set any."""
-
-    permission_classes = [IsAuthenticated]
-
-    def get(self, request):
-        profile = Profile.objects.filter(user=request.user).first()
-        return Response({"profile": _profile_dict(profile) if profile else None})
-
-    def put(self, request):
-        try:
-            p = parse_profile(request.data)
-        except ValueError as e:
-            return Response({"error": str(e)}, status=400)
-        profile, _ = Profile.objects.update_or_create(user=request.user, defaults=p)
-        return Response({"profile": _profile_dict(profile)})
-
-    def delete(self, request):
-        """Delete the saved profile and the roadmap session tick-marks ('rm:*'). Concept completion is kept."""
-        with transaction.atomic():
-            Profile.objects.filter(user=request.user).delete()
-            Progress.objects.filter(user=request.user, key__startswith="rm:").delete()
-        return Response(status=status.HTTP_204_NO_CONTENT)
-
-
-class RoadmapView(ObjectBodyView, PublicView):
-    """Stateless: profile in, schedule out. Public so it works before sign-up."""
-
-    throttle_classes = [ScopedRateThrottle]
-    throttle_scope = "roadmap"
-
-    def post(self, request):
-        try:
-            p = parse_profile(request.data)
-        except ValueError as e:
-            return Response({"error": str(e)}, status=400)
-        concepts = [
-            {
-                "slug": c.slug, "n": c.n, "title": c.title, "level": c.level.level, "hours": float(c.hours), "priority": c.priority,
-                "viz": c.viz, "references": c.references, "q_count": len(c.questions.all()), "track": c.level.track.slug,
-            }
-            for c in Concept.objects.select_related("level__track").prefetch_related("questions")
-        ]
-        levels = list(Level.objects.values("level", "project"))
-        return Response(build_roadmap(p, concepts, levels, {t.slug: t.title for t in Track.objects.all()}))
 
 
 class ProgressView(APIView):
