@@ -1,4 +1,4 @@
-import type { Card, CardStats, Content, ProblemFull, ProblemRow, Profile, Roadmap } from './types'
+import type { Card, CardStats, Content, ProblemFull, ProblemRow } from './types'
 
 // Empty in dev (Vite proxies /api). In production set VITE_API_URL=https://api.intervio.co.in at build time.
 const API_BASE = (import.meta.env.VITE_API_URL ?? '').replace(/\/+$/, '')
@@ -53,10 +53,6 @@ export const api = {
   problem: (slug: string) => request<ProblemFull>(`/problems/${slug}/`),
   register: (username: string, password: string) => post<{ token: string; username: string }>('/auth/register/', { username, password }),
   login: (username: string, password: string) => post<{ token: string; username: string }>('/auth/login/', { username, password }),
-  roadmap: (p: Profile) => post<Roadmap>('/roadmap/', p),
-  getProfile: () => request<{ profile: Profile | null }>('/profile/'),
-  deleteProfile: () => request<unknown>('/profile/', { method: 'DELETE' }),
-  saveProfile: (p: Profile) => request<{ profile: Profile }>('/profile/', { method: 'PUT', body: JSON.stringify(p) }),
   progress: () => request<{ keys: string[] }>('/progress/'),
   toggle: (key: string) => post<{ key: string; done: boolean }>('/progress/toggle/', { key }),
   cards: (limit = 20, topic?: string) =>
