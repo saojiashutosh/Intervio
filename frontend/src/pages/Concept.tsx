@@ -91,7 +91,7 @@ export default function ConceptPage() {
 
   return (
     <article className="concept study">
-      <p className="crumbs"><Link to="/">Roadmap</Link> / {track?.title} / {level?.title}</p>
+      <p className="crumbs"><Link to="/">Learn</Link> / {track?.title} / {level?.title}</p>
       <h1><span className="num">{c.n}</span> {c.title}</h1>
       <p className="lead">{c.tagline}</p>
 
@@ -199,7 +199,7 @@ export default function ConceptPage() {
         <div className="lesson-body">
           <section id="refer">
             <h2>Read &amp; refer</h2>
-            <p className="muted small">Official sources, about {c.hours} h for a beginner{c.priority === 1 ? ' · interview-critical topic' : ''}.</p>
+            <p className="muted small">Official sources{c.priority === 1 ? ' · interview-critical topic' : ''}.</p>
             <ul className="refs">
               {c.references.map((r) => <li key={r.url}><a href={r.url} target="_blank" rel="noreferrer noopener">{r.title}</a> <span className="muted small">· {r.kind}</span></li>)}
             </ul>
