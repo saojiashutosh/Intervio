@@ -115,7 +115,7 @@ REST_FRAMEWORK = {
     "DEFAULT_AUTHENTICATION_CLASSES": ["rest_framework.authentication.TokenAuthentication"],
     "DEFAULT_PERMISSION_CLASSES": ["rest_framework.permissions.IsAuthenticatedOrReadOnly"],
     "DEFAULT_RENDERER_CLASSES": ["rest_framework.renderers.JSONRenderer"],
-    "DEFAULT_THROTTLE_RATES": {"auth": "30/hour", "roadmap": "600/hour"},
+    "DEFAULT_THROTTLE_RATES": {"auth": "30/hour"},
     # The rate limits identify a visitor by IP address. Behind nginx (which appends the real client address to X-Forwarded-For)
     # that is the last address in the header: with 0 proxies counted, DRF would trust a header the client can write itself, and
     # anyone could dodge the login limit by sending a different X-Forwarded-For each time. Set NUM_PROXIES to match your hops.
