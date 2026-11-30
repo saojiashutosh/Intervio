@@ -60,9 +60,6 @@ async function visit(path: string, expectText: RegExp) {
 describe('pages render', () => {
   const pages: [string, RegExp][] = [
     ['/', /Learn how it really works/],
-    ['/plan', /12-week study plan/],
-    ['/my-plan', /Your personal roadmap/],
-    ['/profile', /Build my roadmap/],
     ['/domains', /What to know, by domain/],
     ['/sources', /Sources & how much to trust/],
     ['/practice', /SQL practice/],
@@ -86,18 +83,9 @@ describe('every concept page renders', () => {
   })
 })
 
-describe('personal roadmap with a saved profile', () => {
-  it('shows today/next, schedule, cuts and reading list', async () => {
-    const start = new Date().toLocaleDateString('en-CA')
-    localStorage.setItem('intervio.profile', JSON.stringify({ domain: 'django', goal: 'interview', experience_years: 1.5, weeks: 8, hours_per_day: 2, days_per_week: 6, start_date: start }))
-    const c = await visit('/my-plan', /Full schedule/)
-    expect(c.textContent).toMatch(/What I had to cut/)
-    expect(c.textContent).toMatch(/Read & refer/)
-    expect(c.textContent).toMatch(/Django ORM in Depth/)
-  })
-  it('domains page pre-selects the band from the profile and cites sources', async () => {
-    localStorage.setItem('intervio.profile', JSON.stringify({ domain: 'django', goal: 'interview', experience_years: 1.5, weeks: 8, hours_per_day: 2, days_per_week: 6, start_date: new Date().toLocaleDateString('en-CA') }))
-    const c = await visit('/domains', /Pre-selected from your profile/)
+describe('domains page', () => {
+  it('cites sources and links to lessons', async () => {
+    const c = await visit('/domains', /What to know, by domain/)
     expect(c.querySelectorAll('.cite').length).toBeGreaterThan(5)
     expect(c.textContent).toMatch(/Learn in Intervio/)
   })
@@ -174,32 +162,6 @@ describe('error boundary', () => {
     expect(container.querySelector('[role=alert]')?.textContent).toMatch(/Something went wrong/)
     expect(container.textContent).toMatch(/boom/)
     expect(screen.getByRole('button', { name: /reload/i })).toBeTruthy()
-  })
-})
-
-describe('delete my roadmap', () => {
-  const profile = () => JSON.stringify({ domain: 'django', goal: 'interview', experience_years: 1.5, weeks: 8, hours_per_day: 2, days_per_week: 6, start_date: new Date().toLocaleDateString('en-CA') })
-
-  it('removes the profile and roadmap ticks but keeps concept progress', async () => {
-    localStorage.setItem('intervio.profile', profile())
-    localStorage.setItem('intervio.progress', JSON.stringify(['rm:django-orm:learn.1', 'concept:acid']))
-    const confirm = vi.spyOn(window, 'confirm').mockReturnValue(true)
-    const c = await visit('/my-plan', /Full schedule/)
-    fireEvent.click(screen.getByRole('button', { name: /delete my roadmap/i }))
-    await waitFor(() => expect(c.textContent).toMatch(/Your personal roadmap/))
-    expect(localStorage.getItem('intervio.profile')).toBeNull()
-    expect(JSON.parse(localStorage.getItem('intervio.progress') || '[]')).toEqual(['concept:acid'])
-    confirm.mockRestore()
-  })
-
-  it('does nothing when the user cancels the confirmation', async () => {
-    localStorage.setItem('intervio.profile', profile())
-    const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false)
-    const c = await visit('/my-plan', /Full schedule/)
-    fireEvent.click(screen.getByRole('button', { name: /delete my roadmap/i }))
-    expect(c.textContent).toMatch(/Full schedule/)
-    expect(localStorage.getItem('intervio.profile')).not.toBeNull()
-    confirm.mockRestore()
   })
 })
 
@@ -518,11 +480,6 @@ describe('every track has working lessons', () => {
   const click = (name: RegExp | string) => fireEvent.click(pick(name))
   const next = (n: number) => { for (let i = 0; i < n; i++) click(/next step/i) }
 
-  it('the profile page offers every background', async () => {
-    const c = await visit('/profile', /Build my roadmap/)
-    const opts = [...c.querySelectorAll('select option')].map((o) => (o as HTMLOptionElement).value)
-    for (const d of ['django', 'backend', 'student', 'sde', 'fullstack', 'frontend', 'data', 'devops', 'ml']) expect(opts).toContain(d)
-  })
   it('home lists all twelve tracks', async () => {
     const c = await visit('/', /Learn how it really works/)
     const bar = (c.querySelector('nav.trackbar') as HTMLElement).textContent ?? ''
@@ -599,14 +556,6 @@ describe('data structures, low-level design and interview-skills lessons', () =>
       expect(errors).toEqual([])
     } finally { spy.mockRestore() }
   })
-  it('the SDE roadmap leads with data structures and algorithms and explains its weighting', async () => {
-    const start = new Date().toLocaleDateString('en-CA')
-    localStorage.setItem('intervio.profile', JSON.stringify({ domain: 'sde', goal: 'interview', experience_years: 1.5, weeks: 10, hours_per_day: 2, days_per_week: 6, start_date: start }))
-    const c = await visit('/my-plan', /Full schedule/)
-    expect(c.textContent).toMatch(/big-company software engineer loops/)
-    expect(c.textContent).toMatch(/Arrays and Hash Maps/)
-    expect(c.textContent).toMatch(/Design an LRU Cache|The LLD Method/)
-  })
 })
 
 describe('stage lessons: isometric step-through diagrams', () => {
@@ -645,8 +594,9 @@ describe('stage lessons: isometric step-through diagrams', () => {
         if (skip) fireEvent.click(skip)
         await waitFor(() => expect(heading(c).length).toBeGreaterThan(3))
         seen.add(heading(c))
-        expect(c.querySelector('.stage-canvas svg'), `step ${i + 1} has no diagram`).not.toBeNull()
-        expect(c.querySelectorAll('.stage-canvas svg .node:not(.gone)').length, `step ${i + 1} shows no nodes`).toBeGreaterThan(0)
+        // a networking scene draws its diagram in the blueprint panel instead of the usual canvas
+        expect(c.querySelector('.stage-canvas svg, .net-panel svg'), `step ${i + 1} has no diagram`).not.toBeNull()
+        expect(c.querySelectorAll('.stage-canvas svg .node:not(.gone), .net-panel svg .net-node:not(.gone)').length, `step ${i + 1} shows no nodes`).toBeGreaterThan(0)
         expect(c.querySelector('.stage-hud .hud'), `step ${i + 1} has no HUD`).not.toBeNull()
         expect(c.querySelector('.stage-text p:not(.stage-step)'), `step ${i + 1} has no explanation`).not.toBeNull()
         expect(c.querySelector('[role=alert]')).toBeNull()
@@ -675,7 +625,7 @@ describe('stage lessons: isometric step-through diagrams', () => {
         await waitFor(() => expect(heading(c).length).toBeGreaterThan(3))
         seen.add(heading(c))
         expect(c.querySelector('.stage-text p:not(.stage-step)'), `step ${i + 1} has no explanation`).not.toBeNull()
-        if (c.querySelector('.stage-canvas svg')) expect(c.querySelectorAll('.stage-canvas svg .node:not(.gone)').length, `step ${i + 1} shows no nodes`).toBeGreaterThan(0)
+        if (c.querySelector('.stage-canvas svg')) expect(c.querySelectorAll('.stage-canvas svg .node:not(.gone), .net-panel svg .net-node:not(.gone)').length, `step ${i + 1} shows no nodes`).toBeGreaterThan(0)
       }
       expect(seen.size, 'every step should have its own title').toBe(steps.length)
       expect(errors).toEqual([])
@@ -812,27 +762,6 @@ describe('problem bank, step links and problem links', () => {
   })
 })
 
-describe('no deadline', () => {
-  it('the profile form offers it, and by default', async () => {
-    const c = await visit('/profile', /Build my roadmap/)
-    const box = c.querySelector<HTMLInputElement>('label.check input[type=checkbox]')!
-    expect(box.checked).toBe(true)
-    expect((c.querySelector('input[type=number][placeholder="no deadline"]') as HTMLInputElement).disabled).toBe(true)
-    await waitFor(() => expect(c.textContent).toMatch(/Nothing is cut/))
-    fireEvent.click(box)
-    expect((c.querySelector('input[type=number][placeholder="no deadline"]') as HTMLInputElement).disabled).toBe(false)
-  })
-
-  it('a plan with no deadline keeps every lesson and says how long it takes', async () => {
-    const start = new Date().toLocaleDateString('en-CA')
-    localStorage.setItem('intervio.profile', JSON.stringify({ domain: 'sde', goal: 'interview', experience_years: 1.5, weeks: 0, hours_per_day: 2, days_per_week: 6, start_date: start }))
-    const c = await visit('/my-plan', /Full schedule/)
-    expect(c.textContent).toMatch(/no deadline/)
-    expect(c.textContent).not.toMatch(/What I had to cut/)
-    expect(c.textContent).toMatch(/No deadline: this plan keeps every lesson/)
-  })
-})
-
 describe('everyday examples', () => {
   it('every lesson opens with a plain sentence, a story, a table of what each part means, and the hard words', async () => {
     for (const slug of ['caching-at-scale', 'arrays-hashing', 'keys']) {
@@ -932,7 +861,6 @@ describe('bugs that were fixed', () => {
         return key === 'not a key' ? json({ error: 'Invalid key.' }, 400) : json({ key, done: true })
       }
       if (url.includes('/api/progress/')) return json({ keys: ['concept:acid'] })   // the account already has this one
-      if (url.includes('/api/profile/')) return json({ profile: null })
     }, async () => {
       await visit('/', /Learn how it really works/)
       await waitFor(() => expect(localStorage.getItem('intervio.progress')).toBe('[]'))
