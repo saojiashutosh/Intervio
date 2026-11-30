@@ -1,6 +1,6 @@
 from rest_framework import serializers
 
-from .models import Concept, Domain, DomainTopic, Drill, Level, LevelBand, Question, Source, SqlExercise, Track, WeekPlan
+from .models import Concept, Domain, DomainTopic, Drill, Level, LevelBand, Question, Source, SqlExercise, Track
 
 
 class QuestionSerializer(serializers.ModelSerializer):
@@ -34,12 +34,6 @@ class ConceptSerializer(serializers.ModelSerializer):
             "slug", "n", "level", "week", "title", "tagline", "everyday", "explain", "key_points",
             "sql", "django", "exercise", "pitfalls", "viz", "lab", "scenes", "interview", "hours", "priority", "references", "basis", "sources",
         ]
-
-
-class WeekPlanSerializer(serializers.ModelSerializer):
-    class Meta:
-        model = WeekPlan
-        fields = ["week", "title", "days", "deliverable"]
 
 
 class SqlExerciseSerializer(serializers.ModelSerializer):
