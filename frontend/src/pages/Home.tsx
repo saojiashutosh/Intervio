@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { useContent, useProgress, useAuth, usePlan } from '../context'
+import { useContent, useProgress, useAuth } from '../context'
 
 export function Ring({ pct, size = 84 }: { pct: number; size?: number }) {
   const r = size / 2 - 7, c = 2 * Math.PI * r
@@ -18,7 +18,6 @@ export default function Home() {
   const { content } = useContent()
   const { isDone } = useProgress()
   const { user } = useAuth()
-  const { profile } = usePlan()
   if (!content) return null
 
   const concepts = content.concepts
@@ -33,15 +32,14 @@ export default function Home() {
           <p className="eyebrow">Engineering interview prep · {content.tracks.length} tracks</p>
           <h1>Learn how it really works — then explain it under pressure.</h1>
           <p className="lead">
-            {concepts.length} lessons across {content.tracks.map((t) => t.title).join(' · ')}. A roadmap built around your time, and animations that let you <em>break</em> things on purpose.
-            Database lessons include the Django ORM angle interviewers ask about.
+            Everything you need for your technical interview, in one place: {concepts.length} lessons across {content.tracks.map((t) => t.title).join(' · ')}, plus the domains and topics interviewers ask about.
+            Animations let you <em>break</em> things on purpose, and database lessons include the Django ORM angle.
           </p>
           <div className="row">
-            {!profile && <Link className="btn primary" to="/profile">Build my personal roadmap</Link>}
-            {profile && <Link className="btn primary" to="/my-plan">Open my roadmap</Link>}
             {next
-              ? <Link className="btn ghost" to={`/concept/${next.slug}`}>{doneCount ? 'Continue' : 'Start'}: {next.title}</Link>
-              : <Link className="btn ghost" to="/interview">Everything done — drill interviews</Link>}
+              ? <Link className="btn primary" to={`/concept/${next.slug}`}>{doneCount ? 'Continue' : 'Start'}: {next.title}</Link>
+              : <Link className="btn primary" to="/interview">Everything done — drill interviews</Link>}
+            <Link className="btn ghost" to="/domains">Browse domains and topics</Link>
           </div>
           {!user && <p className="muted small">Progress is saved in this browser. <Link to="/login">Sign in</Link> to sync it and unlock spaced-repetition flashcards.</p>}
         </div>
@@ -66,7 +64,7 @@ export default function Home() {
           <section key={lv.level} className="level">
             <header>
               <h2><span className="lvl">Level {lv.level}</span> {lv.title}</h2>
-              <p className="muted">{lv.weeks} · {lv.blurb}</p>
+              <p className="muted">{lv.blurb}</p>
             </header>
             <div className="concept-grid">
               {list.map((c) => (
@@ -74,7 +72,7 @@ export default function Home() {
                   <span className="num">{c.n}</span>
                   <h3>{c.title}</h3>
                   <p>{c.tagline}</p>
-                  <span className="meta">{c.viz && <span className="tag">▶ animation</span>}<span className="muted small">{c.week}</span>{isDone(`concept:${c.slug}`) && <span className="tick">✓</span>}</span>
+                  <span className="meta">{c.viz && <span className="tag">▶ animation</span>}{isDone(`concept:${c.slug}`) && <span className="tick">✓</span>}</span>
                 </Link>
               ))}
             </div>
