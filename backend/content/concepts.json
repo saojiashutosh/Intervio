@@ -38957,7 +38957,8 @@
               "hl": []
             }
           }
-        ]
+        ],
+        "net": {}
       }
     ],
     "exercise": "Pick the slowest read endpoint in a project you know. Write down the key, the time limit and what happens on a write. Add cache-aside, then log hits and misses for an hour and compute the hit rate. Finally expire the key during a load test and watch how many requests rebuild it at once.",
@@ -40151,7 +40152,8 @@
               "hl": []
             }
           }
-        ]
+        ],
+        "net": {}
       }
     ],
     "exercise": "Run two gunicorn processes on different ports behind nginx. Log in, then use curl against each port directly to confirm the session works on both (database sessions). Kill one process during a request loop and watch nginx mark it failed. Then change to least_conn and compare CPU on both under a mixed fast and slow load.",
@@ -42642,7 +42644,8 @@
               "hl": []
             }
           }
-        ]
+        ],
+        "net": {}
       }
     ],
     "exercise": "Run Celery with Redis. Write a task that sleeps 5 s and sends an email, then call it from a view with .delay inside transaction.on_commit. Kill the worker mid-task with acks_late on and off and observe whether the task is re-run. Make the task idempotent and prove a double delivery does nothing.",
@@ -43510,7 +43513,8 @@
               "hl": []
             }
           }
-        ]
+        ],
+        "net": {}
       }
     ],
     "exercise": "Add UserRateThrottle at '5/minute' to one DRF view. Hit it with a loop of 10 requests and note the status codes and whether Retry-After is present. Then run two server processes with the default LocMemCache and show how the effective limit changes. Switch to a shared cache and repeat.",
@@ -44552,7 +44556,8 @@
               "hl": []
             }
           }
-        ]
+        ],
+        "net": {}
       }
     ],
     "exercise": "Write a client for a flaky endpoint (return a 500 half the time and sleep 5 s sometimes). First call it with no timeout and note what happens under 20 parallel calls. Add a timeout, then backoff with jitter, then an idempotency key on a POST. Count the calls the server receives per logical request.",
@@ -45802,7 +45807,8 @@
               "hl": []
             }
           }
-        ]
+        ],
+        "net": {}
       }
     ],
     "exercise": "Draw a 5-node cluster and mark which nodes are in each side of a 2 vs 3 partition. Say which side can elect a leader and commit writes and which cannot, and what the isolated side does when the partition heals. Then do the same for a 4-node cluster split 2 and 2.",
@@ -46729,7 +46735,8 @@
               "hl": []
             }
           }
-        ]
+        ],
+        "net": {}
       }
     ],
     "exercise": "Build the two endpoints in Django with SQLite and a counter table. Time 1,000 redirects with and without cache-aside using the local-memory cache, then reason about what changes with several processes. Write one paragraph that justifies 301 or 302 for a product with click analytics.",
@@ -49339,7 +49346,8 @@
               "hl": []
             }
           }
-        ]
+        ],
+        "net": {}
       }
     ],
     "exercise": "Run two gunicorn instances behind nginx with the default round-robin. Log in with database sessions and confirm it works on both. Switch SESSION_ENGINE to the local-memory cache and watch it break. Upload a file with FileSystemStorage and show it is missing on the other instance, then fix it with a shared storage backend.",
@@ -67072,7 +67080,8 @@
               "hl": []
             }
           }
-        ]
+        ],
+        "net": {}
       }
     ],
     "n": 54,
@@ -67692,7 +67701,8 @@
               }
             ]
           }
-        ]
+        ],
+        "net": {}
       }
     ],
     "n": 55,
@@ -68188,7 +68198,8 @@
               "hl": []
             }
           }
-        ]
+        ],
+        "net": {}
       }
     ],
     "n": 56,
@@ -68740,7 +68751,8 @@
               "hl": []
             }
           }
-        ]
+        ],
+        "net": {}
       }
     ],
     "n": 57,
@@ -70188,7 +70200,8 @@
               "hl": []
             }
           }
-        ]
+        ],
+        "net": {}
       }
     ],
     "n": 94,
@@ -71821,7 +71834,8 @@
               "text": "Choose the shard key against the queries you expect, not only the data."
             }
           }
-        ]
+        ],
+        "net": {}
       }
     ],
     "everyday": {
@@ -72512,7 +72526,8 @@
               "text": "Replicas scale reads. Sharding scales writes."
             }
           }
-        ]
+        ],
+        "net": {}
       }
     ],
     "everyday": {
@@ -73150,7 +73165,8 @@
               "text": "A queue forgets. A log remembers until retention says stop."
             }
           }
-        ]
+        ],
+        "net": {}
       }
     ],
     "everyday": {
@@ -74545,7 +74561,8 @@
               "text": "At-least-once publishing means consumers must be idempotent."
             }
           }
-        ]
+        ],
+        "net": {}
       }
     ],
     "everyday": {
@@ -75209,7 +75226,8 @@
               "+ Caching headers"
             ]
           }
-        ]
+        ],
+        "net": {}
       }
     ],
     "everyday": {
@@ -75864,7 +75882,8 @@
               "text": "State the requirements before picking a scheme."
             }
           }
-        ]
+        ],
+        "net": {}
       }
     ],
     "everyday": {
@@ -76488,7 +76507,8 @@
               "text": "If a wrong answer would be costly, do not rely on timing."
             }
           }
-        ]
+        ],
+        "net": {}
       }
     ],
     "everyday": {
@@ -77119,7 +77139,8 @@
               "hl": []
             }
           }
-        ]
+        ],
+        "net": {}
       }
     ],
     "n": 106,
@@ -77747,7 +77768,8 @@
               "hl": []
             }
           }
-        ]
+        ],
+        "net": {}
       }
     ],
     "n": 109,
@@ -78405,7 +78427,8 @@
               "hl": []
             }
           }
-        ]
+        ],
+        "net": {}
       }
     ],
     "n": 110,
@@ -78996,7 +79019,8 @@
               "hl": []
             }
           }
-        ]
+        ],
+        "net": {}
       }
     ],
     "n": 107,
@@ -79631,7 +79655,8 @@
               "hl": []
             }
           }
-        ]
+        ],
+        "net": {}
       }
     ],
     "n": 108,
@@ -80147,7 +80172,8 @@
               "hl": []
             }
           }
-        ]
+        ],
+        "net": {}
       }
     ],
     "n": 111,
@@ -80714,7 +80740,8 @@
               "hl": []
             }
           }
-        ]
+        ],
+        "net": {}
       }
     ],
     "n": 112,
@@ -81290,7 +81317,8 @@
               "hl": []
             }
           }
-        ]
+        ],
+        "net": {}
       }
     ],
     "n": 113,
@@ -81858,7 +81886,8 @@
               "hl": []
             }
           }
-        ]
+        ],
+        "net": {}
       }
     ],
     "n": 114,
@@ -82479,7 +82508,8 @@
               "hl": []
             }
           }
-        ]
+        ],
+        "net": {}
       }
     ],
     "n": 115,
@@ -89294,7 +89324,8 @@
               }
             }
           }
-        ]
+        ],
+        "net": {}
       }
     ],
     "everyday": {
@@ -90024,7 +90055,8 @@
               }
             ]
           }
-        ]
+        ],
+        "net": {}
       }
     ],
     "everyday": {
@@ -94527,7 +94559,8 @@
               }
             ]
           }
-        ]
+        ],
+        "net": {}
       }
     ],
     "everyday": {
@@ -95204,7 +95237,8 @@
               }
             ]
           }
-        ]
+        ],
+        "net": {}
       }
     ],
     "everyday": {
