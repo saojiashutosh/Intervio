@@ -122464,13 +122464,33 @@
         ],
         "nodes": [
           {
+            "id": "pf",
+            "kind": "zone",
+            "icon": "platform",
+            "x": 0,
+            "y": 0,
+            "w": 9.0,
+            "h": 9.0,
+            "label": "ring buffer",
+            "tone": "grey"
+          },
+          {
             "id": "b0",
             "kind": "cube",
             "x": 0.0,
             "y": -3.4,
             "label": "·",
-            "icon": "cell",
-            "tone": "grey"
+            "icon": "crate",
+            "tone": "grey",
+            "z": 30,
+            "enter": [
+              0,
+              -110
+            ],
+            "exit": [
+              0,
+              -70
+            ]
           },
           {
             "id": "b1",
@@ -122478,8 +122498,17 @@
             "x": 2.944,
             "y": -1.7,
             "label": "·",
-            "icon": "cell",
-            "tone": "grey"
+            "icon": "crate",
+            "tone": "grey",
+            "z": 30,
+            "enter": [
+              0,
+              -110
+            ],
+            "exit": [
+              0,
+              -70
+            ]
           },
           {
             "id": "b2",
@@ -122487,8 +122516,17 @@
             "x": 2.944,
             "y": 1.7,
             "label": "·",
-            "icon": "cell",
-            "tone": "grey"
+            "icon": "crate",
+            "tone": "grey",
+            "z": 30,
+            "enter": [
+              0,
+              -110
+            ],
+            "exit": [
+              0,
+              -70
+            ]
           },
           {
             "id": "b3",
@@ -122496,8 +122534,17 @@
             "x": 0.0,
             "y": 3.4,
             "label": "·",
-            "icon": "cell",
-            "tone": "grey"
+            "icon": "crate",
+            "tone": "grey",
+            "z": 30,
+            "enter": [
+              0,
+              -110
+            ],
+            "exit": [
+              0,
+              -70
+            ]
           },
           {
             "id": "b4",
@@ -122505,8 +122552,17 @@
             "x": -2.944,
             "y": 1.7,
             "label": "·",
-            "icon": "cell",
-            "tone": "grey"
+            "icon": "crate",
+            "tone": "grey",
+            "z": 30,
+            "enter": [
+              0,
+              -110
+            ],
+            "exit": [
+              0,
+              -70
+            ]
           },
           {
             "id": "b5",
@@ -122514,8 +122570,17 @@
             "x": -2.944,
             "y": -1.7,
             "label": "·",
-            "icon": "cell",
-            "tone": "grey"
+            "icon": "crate",
+            "tone": "grey",
+            "z": 30,
+            "enter": [
+              0,
+              -110
+            ],
+            "exit": [
+              0,
+              -70
+            ]
           }
         ],
         "links": [
