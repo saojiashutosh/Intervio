@@ -692,7 +692,7 @@ describe('stage lessons: isometric step-through diagrams', () => {
     const c = await visit('/concept/load-balancing', /Interactive/)
     await waitFor(() => expect(c.querySelector('.stage')).not.toBeNull())
     fireEvent.click(rail(c).find((b) => /Health checks/.test(b.textContent ?? ''))!)
-    const list = c.querySelector('.stage-canvas .sr-only')?.textContent ?? ''
+    const list = c.querySelector('.stage-canvas .sr-only, .net-panel .sr-only')?.textContent ?? ''
     expect(list).toMatch(/down/)
   })
 })
