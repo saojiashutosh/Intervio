@@ -24066,8 +24066,123 @@
                 "label": "DNS QUERY",
                 "sub": "A shop.example.com",
                 "at": "0.000s",
-                "size": "75 B",
-                "info": "Standard query A shop.example.com"
+                "size": "76 B",
+                "info": "Standard query A shop.example.com",
+                "hex": "9c3dcf4e00013c22fb8a100108004500003e1c01400040114cecc0a8010a08080808cf840035002ac8ef4a7c010000010000000000000473686f70076578616d706c6503636f6d0000010001",
+                "layers": [
+                  {
+                    "name": "Ethernet II",
+                    "start": 0,
+                    "len": 14,
+                    "fields": [
+                      [
+                        "Destination",
+                        "9c:3d:cf:4e:00:01"
+                      ],
+                      [
+                        "Source",
+                        "3c:22:fb:8a:10:01"
+                      ],
+                      [
+                        "Type",
+                        "IPv4 (0x0800)"
+                      ]
+                    ]
+                  },
+                  {
+                    "name": "IPv4",
+                    "start": 14,
+                    "len": 20,
+                    "fields": [
+                      [
+                        "Version / header length",
+                        "4 / 20 bytes"
+                      ],
+                      [
+                        "Total length",
+                        "62"
+                      ],
+                      [
+                        "Identification",
+                        "0x1c01"
+                      ],
+                      [
+                        "Flags",
+                        "Don't fragment"
+                      ],
+                      [
+                        "Time to live",
+                        "64"
+                      ],
+                      [
+                        "Protocol",
+                        "UDP (17)"
+                      ],
+                      [
+                        "Header checksum",
+                        "0x4cec (correct)"
+                      ],
+                      [
+                        "Source",
+                        "192.168.1.10"
+                      ],
+                      [
+                        "Destination",
+                        "8.8.8.8"
+                      ]
+                    ]
+                  },
+                  {
+                    "name": "UDP",
+                    "start": 34,
+                    "len": 8,
+                    "fields": [
+                      [
+                        "Source port",
+                        "53124"
+                      ],
+                      [
+                        "Destination port",
+                        "53 (DNS)"
+                      ],
+                      [
+                        "Length",
+                        "42"
+                      ],
+                      [
+                        "Checksum",
+                        "0xc8ef (correct)"
+                      ]
+                    ]
+                  },
+                  {
+                    "name": "DNS",
+                    "start": 42,
+                    "len": 34,
+                    "fields": [
+                      [
+                        "Transaction ID",
+                        "0x4a7c"
+                      ],
+                      [
+                        "Flags",
+                        "0x0100 (standard query, recursion desired)"
+                      ],
+                      [
+                        "Questions",
+                        "1"
+                      ],
+                      [
+                        "Answer records",
+                        "0"
+                      ],
+                      [
+                        "Query",
+                        "shop.example.com  type A  class IN"
+                      ]
+                    ]
+                  }
+                ]
               },
               {
                 "path": [
@@ -24080,8 +24195,127 @@
                 "label": "DNS REPLY",
                 "sub": "203.0.113.10",
                 "at": "0.012s",
-                "size": "91 B",
-                "info": "Standard query response A 203.0.113.10"
+                "size": "92 B",
+                "info": "Standard query response A 203.0.113.10",
+                "hex": "3c22fb8a10019c3dcf4e000108004500004e1c02400040114cdb08080808c0a8010a0035cf84003a4b044a7c818000010001000000000473686f70076578616d706c6503636f6d0000010001c00c000100010000012c0004cb00710a",
+                "layers": [
+                  {
+                    "name": "Ethernet II",
+                    "start": 0,
+                    "len": 14,
+                    "fields": [
+                      [
+                        "Destination",
+                        "3c:22:fb:8a:10:01"
+                      ],
+                      [
+                        "Source",
+                        "9c:3d:cf:4e:00:01"
+                      ],
+                      [
+                        "Type",
+                        "IPv4 (0x0800)"
+                      ]
+                    ]
+                  },
+                  {
+                    "name": "IPv4",
+                    "start": 14,
+                    "len": 20,
+                    "fields": [
+                      [
+                        "Version / header length",
+                        "4 / 20 bytes"
+                      ],
+                      [
+                        "Total length",
+                        "78"
+                      ],
+                      [
+                        "Identification",
+                        "0x1c02"
+                      ],
+                      [
+                        "Flags",
+                        "Don't fragment"
+                      ],
+                      [
+                        "Time to live",
+                        "64"
+                      ],
+                      [
+                        "Protocol",
+                        "UDP (17)"
+                      ],
+                      [
+                        "Header checksum",
+                        "0x4cdb (correct)"
+                      ],
+                      [
+                        "Source",
+                        "8.8.8.8"
+                      ],
+                      [
+                        "Destination",
+                        "192.168.1.10"
+                      ]
+                    ]
+                  },
+                  {
+                    "name": "UDP",
+                    "start": 34,
+                    "len": 8,
+                    "fields": [
+                      [
+                        "Source port",
+                        "53"
+                      ],
+                      [
+                        "Destination port",
+                        "53124"
+                      ],
+                      [
+                        "Length",
+                        "58"
+                      ],
+                      [
+                        "Checksum",
+                        "0x4b04 (correct)"
+                      ]
+                    ]
+                  },
+                  {
+                    "name": "DNS",
+                    "start": 42,
+                    "len": 50,
+                    "fields": [
+                      [
+                        "Transaction ID",
+                        "0x4a7c"
+                      ],
+                      [
+                        "Flags",
+                        "0x8180 (response, recursion available, no error)"
+                      ],
+                      [
+                        "Questions",
+                        "1"
+                      ],
+                      [
+                        "Answer records",
+                        "1"
+                      ],
+                      [
+                        "Query",
+                        "shop.example.com  type A  class IN"
+                      ],
+                      [
+                        "Answer",
+                        "shop.example.com  A  TTL 300  203.0.113.10"
+                      ]
+                    ]
+                  }
+                ]
               }
             ],
             "card": {
@@ -24121,7 +24355,115 @@
                 "sub": "seq=0",
                 "at": "0.024s",
                 "size": "66 B",
-                "info": "52344 → 443 [SYN] Seq=0"
+                "info": "52344 → 443 [SYN] Seq=0",
+                "hex": "9c3dcf4e00013c22fb8a10010800450000341c03400040062104c0a8010acb00710acc7801bb2f8a1c40000000008002faf05c650000020405b40103030701010402",
+                "layers": [
+                  {
+                    "name": "Ethernet II",
+                    "start": 0,
+                    "len": 14,
+                    "fields": [
+                      [
+                        "Destination",
+                        "9c:3d:cf:4e:00:01"
+                      ],
+                      [
+                        "Source",
+                        "3c:22:fb:8a:10:01"
+                      ],
+                      [
+                        "Type",
+                        "IPv4 (0x0800)"
+                      ]
+                    ]
+                  },
+                  {
+                    "name": "IPv4",
+                    "start": 14,
+                    "len": 20,
+                    "fields": [
+                      [
+                        "Version / header length",
+                        "4 / 20 bytes"
+                      ],
+                      [
+                        "Total length",
+                        "52"
+                      ],
+                      [
+                        "Identification",
+                        "0x1c03"
+                      ],
+                      [
+                        "Flags",
+                        "Don't fragment"
+                      ],
+                      [
+                        "Time to live",
+                        "64"
+                      ],
+                      [
+                        "Protocol",
+                        "TCP (6)"
+                      ],
+                      [
+                        "Header checksum",
+                        "0x2104 (correct)"
+                      ],
+                      [
+                        "Source",
+                        "192.168.1.10"
+                      ],
+                      [
+                        "Destination",
+                        "203.0.113.10"
+                      ]
+                    ]
+                  },
+                  {
+                    "name": "TCP",
+                    "start": 34,
+                    "len": 32,
+                    "fields": [
+                      [
+                        "Source port",
+                        "52344"
+                      ],
+                      [
+                        "Destination port",
+                        "443 (HTTPS)"
+                      ],
+                      [
+                        "Sequence number",
+                        "0x2f8a1c40"
+                      ],
+                      [
+                        "Acknowledgment number",
+                        "0 (not used)"
+                      ],
+                      [
+                        "Header length",
+                        "32 bytes"
+                      ],
+                      [
+                        "Flags",
+                        "SYN"
+                      ],
+                      [
+                        "Window",
+                        "64240"
+                      ],
+                      [
+                        "Checksum",
+                        "0x5c65 (correct)"
+                      ],
+                      [
+                        "Options",
+                        "MSS 1460, window scale 7, SACK permitted"
+                      ]
+                    ]
+                  }
+                ]
               },
               {
                 "path": [
@@ -24135,7 +24477,115 @@
                 "sub": "ack=1",
                 "at": "0.041s",
                 "size": "66 B",
-                "info": "443 → 52344 [SYN, ACK] Seq=0 Ack=1"
+                "info": "443 → 52344 [SYN, ACK] Seq=0 Ack=1",
+                "hex": "3c22fb8a10019c3dcf4e00010800450000341c04400040062103cb00710ac0a8010a01bbcc787c3e9b102f8a1c418012fe88416d0000020405b40103030701010402",
+                "layers": [
+                  {
+                    "name": "Ethernet II",
+                    "start": 0,
+                    "len": 14,
+                    "fields": [
+                      [
+                        "Destination",
+                        "3c:22:fb:8a:10:01"
+                      ],
+                      [
+                        "Source",
+                        "9c:3d:cf:4e:00:01"
+                      ],
+                      [
+                        "Type",
+                        "IPv4 (0x0800)"
+                      ]
+                    ]
+                  },
+                  {
+                    "name": "IPv4",
+                    "start": 14,
+                    "len": 20,
+                    "fields": [
+                      [
+                        "Version / header length",
+                        "4 / 20 bytes"
+                      ],
+                      [
+                        "Total length",
+                        "52"
+                      ],
+                      [
+                        "Identification",
+                        "0x1c04"
+                      ],
+                      [
+                        "Flags",
+                        "Don't fragment"
+                      ],
+                      [
+                        "Time to live",
+                        "64"
+                      ],
+                      [
+                        "Protocol",
+                        "TCP (6)"
+                      ],
+                      [
+                        "Header checksum",
+                        "0x2103 (correct)"
+                      ],
+                      [
+                        "Source",
+                        "203.0.113.10"
+                      ],
+                      [
+                        "Destination",
+                        "192.168.1.10"
+                      ]
+                    ]
+                  },
+                  {
+                    "name": "TCP",
+                    "start": 34,
+                    "len": 32,
+                    "fields": [
+                      [
+                        "Source port",
+                        "443"
+                      ],
+                      [
+                        "Destination port",
+                        "52344"
+                      ],
+                      [
+                        "Sequence number",
+                        "0x7c3e9b10"
+                      ],
+                      [
+                        "Acknowledgment number",
+                        "0x2f8a1c41"
+                      ],
+                      [
+                        "Header length",
+                        "32 bytes"
+                      ],
+                      [
+                        "Flags",
+                        "SYN, ACK"
+                      ],
+                      [
+                        "Window",
+                        "65160"
+                      ],
+                      [
+                        "Checksum",
+                        "0x416d (correct)"
+                      ],
+                      [
+                        "Options",
+                        "MSS 1460, window scale 7, SACK permitted"
+                      ]
+                    ]
+                  }
+                ]
               },
               {
                 "path": [
@@ -24149,7 +24599,122 @@
                 "sub": "ack=1",
                 "at": "0.058s",
                 "size": "60 B",
-                "info": "52344 → 443 [ACK] Seq=1 Ack=1"
+                "info": "52344 → 443 [ACK] Seq=1 Ack=1",
+                "hex": "9c3dcf4e00013c22fb8a10010800450000281c0540004006210ec0a8010acb00710acc7801bb2f8a1c417c3e9b11501001f67ed20000000000000000",
+                "layers": [
+                  {
+                    "name": "Ethernet II",
+                    "start": 0,
+                    "len": 14,
+                    "fields": [
+                      [
+                        "Destination",
+                        "9c:3d:cf:4e:00:01"
+                      ],
+                      [
+                        "Source",
+                        "3c:22:fb:8a:10:01"
+                      ],
+                      [
+                        "Type",
+                        "IPv4 (0x0800)"
+                      ]
+                    ]
+                  },
+                  {
+                    "name": "IPv4",
+                    "start": 14,
+                    "len": 20,
+                    "fields": [
+                      [
+                        "Version / header length",
+                        "4 / 20 bytes"
+                      ],
+                      [
+                        "Total length",
+                        "40"
+                      ],
+                      [
+                        "Identification",
+                        "0x1c05"
+                      ],
+                      [
+                        "Flags",
+                        "Don't fragment"
+                      ],
+                      [
+                        "Time to live",
+                        "64"
+                      ],
+                      [
+                        "Protocol",
+                        "TCP (6)"
+                      ],
+                      [
+                        "Header checksum",
+                        "0x210e (correct)"
+                      ],
+                      [
+                        "Source",
+                        "192.168.1.10"
+                      ],
+                      [
+                        "Destination",
+                        "203.0.113.10"
+                      ]
+                    ]
+                  },
+                  {
+                    "name": "TCP",
+                    "start": 34,
+                    "len": 20,
+                    "fields": [
+                      [
+                        "Source port",
+                        "52344"
+                      ],
+                      [
+                        "Destination port",
+                        "443 (HTTPS)"
+                      ],
+                      [
+                        "Sequence number",
+                        "0x2f8a1c41"
+                      ],
+                      [
+                        "Acknowledgment number",
+                        "0x7c3e9b11"
+                      ],
+                      [
+                        "Header length",
+                        "20 bytes"
+                      ],
+                      [
+                        "Flags",
+                        "ACK"
+                      ],
+                      [
+                        "Window",
+                        "502"
+                      ],
+                      [
+                        "Checksum",
+                        "0x7ed2 (correct)"
+                      ]
+                    ]
+                  },
+                  {
+                    "name": "Padding",
+                    "start": 54,
+                    "len": 6,
+                    "fields": [
+                      [
+                        "Why",
+                        "Ethernet frames are at least 60 bytes"
+                      ]
+                    ]
+                  }
+                ]
               }
             ]
           },
@@ -25401,8 +25966,123 @@
                 "label": "DNS QUERY",
                 "sub": "A example.com",
                 "at": "0.000s",
-                "size": "75 B",
-                "info": "Standard query A example.com"
+                "size": "71 B",
+                "info": "Standard query A example.com",
+                "hex": "9c3dcf4e00013c22fb8a10010800450000391c01400040114cf1c0a8010a08080808cf8400350025443e4a7c01000001000000000000076578616d706c6503636f6d0000010001",
+                "layers": [
+                  {
+                    "name": "Ethernet II",
+                    "start": 0,
+                    "len": 14,
+                    "fields": [
+                      [
+                        "Destination",
+                        "9c:3d:cf:4e:00:01"
+                      ],
+                      [
+                        "Source",
+                        "3c:22:fb:8a:10:01"
+                      ],
+                      [
+                        "Type",
+                        "IPv4 (0x0800)"
+                      ]
+                    ]
+                  },
+                  {
+                    "name": "IPv4",
+                    "start": 14,
+                    "len": 20,
+                    "fields": [
+                      [
+                        "Version / header length",
+                        "4 / 20 bytes"
+                      ],
+                      [
+                        "Total length",
+                        "57"
+                      ],
+                      [
+                        "Identification",
+                        "0x1c01"
+                      ],
+                      [
+                        "Flags",
+                        "Don't fragment"
+                      ],
+                      [
+                        "Time to live",
+                        "64"
+                      ],
+                      [
+                        "Protocol",
+                        "UDP (17)"
+                      ],
+                      [
+                        "Header checksum",
+                        "0x4cf1 (correct)"
+                      ],
+                      [
+                        "Source",
+                        "192.168.1.10"
+                      ],
+                      [
+                        "Destination",
+                        "8.8.8.8"
+                      ]
+                    ]
+                  },
+                  {
+                    "name": "UDP",
+                    "start": 34,
+                    "len": 8,
+                    "fields": [
+                      [
+                        "Source port",
+                        "53124"
+                      ],
+                      [
+                        "Destination port",
+                        "53 (DNS)"
+                      ],
+                      [
+                        "Length",
+                        "37"
+                      ],
+                      [
+                        "Checksum",
+                        "0x443e (correct)"
+                      ]
+                    ]
+                  },
+                  {
+                    "name": "DNS",
+                    "start": 42,
+                    "len": 29,
+                    "fields": [
+                      [
+                        "Transaction ID",
+                        "0x4a7c"
+                      ],
+                      [
+                        "Flags",
+                        "0x0100 (standard query, recursion desired)"
+                      ],
+                      [
+                        "Questions",
+                        "1"
+                      ],
+                      [
+                        "Answer records",
+                        "0"
+                      ],
+                      [
+                        "Query",
+                        "example.com  type A  class IN"
+                      ]
+                    ]
+                  }
+                ]
               },
               {
                 "path": [
@@ -25413,8 +26093,127 @@
                 "label": "DNS REPLY",
                 "sub": "203.0.113.10",
                 "at": "0.012s",
-                "size": "91 B",
-                "info": "Standard query response A 203.0.113.10"
+                "size": "87 B",
+                "info": "Standard query response A 203.0.113.10",
+                "hex": "3c22fb8a10019c3dcf4e00010800450000491c02400040114ce008080808c0a8010a0035cf840035799f4a7c81800001000100000000076578616d706c6503636f6d0000010001c00c000100010000012c0004cb00710a",
+                "layers": [
+                  {
+                    "name": "Ethernet II",
+                    "start": 0,
+                    "len": 14,
+                    "fields": [
+                      [
+                        "Destination",
+                        "3c:22:fb:8a:10:01"
+                      ],
+                      [
+                        "Source",
+                        "9c:3d:cf:4e:00:01"
+                      ],
+                      [
+                        "Type",
+                        "IPv4 (0x0800)"
+                      ]
+                    ]
+                  },
+                  {
+                    "name": "IPv4",
+                    "start": 14,
+                    "len": 20,
+                    "fields": [
+                      [
+                        "Version / header length",
+                        "4 / 20 bytes"
+                      ],
+                      [
+                        "Total length",
+                        "73"
+                      ],
+                      [
+                        "Identification",
+                        "0x1c02"
+                      ],
+                      [
+                        "Flags",
+                        "Don't fragment"
+                      ],
+                      [
+                        "Time to live",
+                        "64"
+                      ],
+                      [
+                        "Protocol",
+                        "UDP (17)"
+                      ],
+                      [
+                        "Header checksum",
+                        "0x4ce0 (correct)"
+                      ],
+                      [
+                        "Source",
+                        "8.8.8.8"
+                      ],
+                      [
+                        "Destination",
+                        "192.168.1.10"
+                      ]
+                    ]
+                  },
+                  {
+                    "name": "UDP",
+                    "start": 34,
+                    "len": 8,
+                    "fields": [
+                      [
+                        "Source port",
+                        "53"
+                      ],
+                      [
+                        "Destination port",
+                        "53124"
+                      ],
+                      [
+                        "Length",
+                        "53"
+                      ],
+                      [
+                        "Checksum",
+                        "0x799f (correct)"
+                      ]
+                    ]
+                  },
+                  {
+                    "name": "DNS",
+                    "start": 42,
+                    "len": 45,
+                    "fields": [
+                      [
+                        "Transaction ID",
+                        "0x4a7c"
+                      ],
+                      [
+                        "Flags",
+                        "0x8180 (response, recursion available, no error)"
+                      ],
+                      [
+                        "Questions",
+                        "1"
+                      ],
+                      [
+                        "Answer records",
+                        "1"
+                      ],
+                      [
+                        "Query",
+                        "example.com  type A  class IN"
+                      ],
+                      [
+                        "Answer",
+                        "example.com  A  TTL 300  203.0.113.10"
+                      ]
+                    ]
+                  }
+                ]
               }
             ],
             "changes": [
@@ -25460,7 +26259,115 @@
                 "sub": "seq=0",
                 "at": "0.024s",
                 "size": "66 B",
-                "info": "52344 → 443 [SYN] Seq=0"
+                "info": "52344 → 443 [SYN] Seq=0",
+                "hex": "9c3dcf4e00013c22fb8a10010800450000341c03400040062104c0a8010acb00710acc7801bb2f8a1c40000000008002faf05c650000020405b40103030701010402",
+                "layers": [
+                  {
+                    "name": "Ethernet II",
+                    "start": 0,
+                    "len": 14,
+                    "fields": [
+                      [
+                        "Destination",
+                        "9c:3d:cf:4e:00:01"
+                      ],
+                      [
+                        "Source",
+                        "3c:22:fb:8a:10:01"
+                      ],
+                      [
+                        "Type",
+                        "IPv4 (0x0800)"
+                      ]
+                    ]
+                  },
+                  {
+                    "name": "IPv4",
+                    "start": 14,
+                    "len": 20,
+                    "fields": [
+                      [
+                        "Version / header length",
+                        "4 / 20 bytes"
+                      ],
+                      [
+                        "Total length",
+                        "52"
+                      ],
+                      [
+                        "Identification",
+                        "0x1c03"
+                      ],
+                      [
+                        "Flags",
+                        "Don't fragment"
+                      ],
+                      [
+                        "Time to live",
+                        "64"
+                      ],
+                      [
+                        "Protocol",
+                        "TCP (6)"
+                      ],
+                      [
+                        "Header checksum",
+                        "0x2104 (correct)"
+                      ],
+                      [
+                        "Source",
+                        "192.168.1.10"
+                      ],
+                      [
+                        "Destination",
+                        "203.0.113.10"
+                      ]
+                    ]
+                  },
+                  {
+                    "name": "TCP",
+                    "start": 34,
+                    "len": 32,
+                    "fields": [
+                      [
+                        "Source port",
+                        "52344"
+                      ],
+                      [
+                        "Destination port",
+                        "443 (HTTPS)"
+                      ],
+                      [
+                        "Sequence number",
+                        "0x2f8a1c40"
+                      ],
+                      [
+                        "Acknowledgment number",
+                        "0 (not used)"
+                      ],
+                      [
+                        "Header length",
+                        "32 bytes"
+                      ],
+                      [
+                        "Flags",
+                        "SYN"
+                      ],
+                      [
+                        "Window",
+                        "64240"
+                      ],
+                      [
+                        "Checksum",
+                        "0x5c65 (correct)"
+                      ],
+                      [
+                        "Options",
+                        "MSS 1460, window scale 7, SACK permitted"
+                      ]
+                    ]
+                  }
+                ]
               },
               {
                 "path": [
@@ -25472,7 +26379,115 @@
                 "sub": "ack=1",
                 "at": "0.041s",
                 "size": "66 B",
-                "info": "443 → 52344 [SYN, ACK] Seq=0 Ack=1"
+                "info": "443 → 52344 [SYN, ACK] Seq=0 Ack=1",
+                "hex": "3c22fb8a10019c3dcf4e00010800450000341c04400040062103cb00710ac0a8010a01bbcc787c3e9b102f8a1c418012fe88416d0000020405b40103030701010402",
+                "layers": [
+                  {
+                    "name": "Ethernet II",
+                    "start": 0,
+                    "len": 14,
+                    "fields": [
+                      [
+                        "Destination",
+                        "3c:22:fb:8a:10:01"
+                      ],
+                      [
+                        "Source",
+                        "9c:3d:cf:4e:00:01"
+                      ],
+                      [
+                        "Type",
+                        "IPv4 (0x0800)"
+                      ]
+                    ]
+                  },
+                  {
+                    "name": "IPv4",
+                    "start": 14,
+                    "len": 20,
+                    "fields": [
+                      [
+                        "Version / header length",
+                        "4 / 20 bytes"
+                      ],
+                      [
+                        "Total length",
+                        "52"
+                      ],
+                      [
+                        "Identification",
+                        "0x1c04"
+                      ],
+                      [
+                        "Flags",
+                        "Don't fragment"
+                      ],
+                      [
+                        "Time to live",
+                        "64"
+                      ],
+                      [
+                        "Protocol",
+                        "TCP (6)"
+                      ],
+                      [
+                        "Header checksum",
+                        "0x2103 (correct)"
+                      ],
+                      [
+                        "Source",
+                        "203.0.113.10"
+                      ],
+                      [
+                        "Destination",
+                        "192.168.1.10"
+                      ]
+                    ]
+                  },
+                  {
+                    "name": "TCP",
+                    "start": 34,
+                    "len": 32,
+                    "fields": [
+                      [
+                        "Source port",
+                        "443"
+                      ],
+                      [
+                        "Destination port",
+                        "52344"
+                      ],
+                      [
+                        "Sequence number",
+                        "0x7c3e9b10"
+                      ],
+                      [
+                        "Acknowledgment number",
+                        "0x2f8a1c41"
+                      ],
+                      [
+                        "Header length",
+                        "32 bytes"
+                      ],
+                      [
+                        "Flags",
+                        "SYN, ACK"
+                      ],
+                      [
+                        "Window",
+                        "65160"
+                      ],
+                      [
+                        "Checksum",
+                        "0x416d (correct)"
+                      ],
+                      [
+                        "Options",
+                        "MSS 1460, window scale 7, SACK permitted"
+                      ]
+                    ]
+                  }
+                ]
               },
               {
                 "path": [
@@ -25484,7 +26499,122 @@
                 "sub": "ack=1",
                 "at": "0.058s",
                 "size": "60 B",
-                "info": "52344 → 443 [ACK] Seq=1 Ack=1"
+                "info": "52344 → 443 [ACK] Seq=1 Ack=1",
+                "hex": "9c3dcf4e00013c22fb8a10010800450000281c0540004006210ec0a8010acb00710acc7801bb2f8a1c417c3e9b11501001f67ed20000000000000000",
+                "layers": [
+                  {
+                    "name": "Ethernet II",
+                    "start": 0,
+                    "len": 14,
+                    "fields": [
+                      [
+                        "Destination",
+                        "9c:3d:cf:4e:00:01"
+                      ],
+                      [
+                        "Source",
+                        "3c:22:fb:8a:10:01"
+                      ],
+                      [
+                        "Type",
+                        "IPv4 (0x0800)"
+                      ]
+                    ]
+                  },
+                  {
+                    "name": "IPv4",
+                    "start": 14,
+                    "len": 20,
+                    "fields": [
+                      [
+                        "Version / header length",
+                        "4 / 20 bytes"
+                      ],
+                      [
+                        "Total length",
+                        "40"
+                      ],
+                      [
+                        "Identification",
+                        "0x1c05"
+                      ],
+                      [
+                        "Flags",
+                        "Don't fragment"
+                      ],
+                      [
+                        "Time to live",
+                        "64"
+                      ],
+                      [
+                        "Protocol",
+                        "TCP (6)"
+                      ],
+                      [
+                        "Header checksum",
+                        "0x210e (correct)"
+                      ],
+                      [
+                        "Source",
+                        "192.168.1.10"
+                      ],
+                      [
+                        "Destination",
+                        "203.0.113.10"
+                      ]
+                    ]
+                  },
+                  {
+                    "name": "TCP",
+                    "start": 34,
+                    "len": 20,
+                    "fields": [
+                      [
+                        "Source port",
+                        "52344"
+                      ],
+                      [
+                        "Destination port",
+                        "443 (HTTPS)"
+                      ],
+                      [
+                        "Sequence number",
+                        "0x2f8a1c41"
+                      ],
+                      [
+                        "Acknowledgment number",
+                        "0x7c3e9b11"
+                      ],
+                      [
+                        "Header length",
+                        "20 bytes"
+                      ],
+                      [
+                        "Flags",
+                        "ACK"
+                      ],
+                      [
+                        "Window",
+                        "502"
+                      ],
+                      [
+                        "Checksum",
+                        "0x7ed2 (correct)"
+                      ]
+                    ]
+                  },
+                  {
+                    "name": "Padding",
+                    "start": 54,
+                    "len": 6,
+                    "fields": [
+                      [
+                        "Why",
+                        "Ethernet frames are at least 60 bytes"
+                      ]
+                    ]
+                  }
+                ]
               }
             ],
             "changes": [
@@ -45943,8 +47073,123 @@
                 "label": "DNS QUERY",
                 "sub": "A shop.example",
                 "at": "0.000s",
-                "size": "75 B",
-                "info": "Standard query A shop.example"
+                "size": "72 B",
+                "info": "Standard query A shop.example",
+                "hex": "9c3dcf4e00013c22fb8a100108004500003a1c01400040114cf0c0a8010a08080808cf8400350026996a4a7c010000010000000000000473686f70076578616d706c650000010001",
+                "layers": [
+                  {
+                    "name": "Ethernet II",
+                    "start": 0,
+                    "len": 14,
+                    "fields": [
+                      [
+                        "Destination",
+                        "9c:3d:cf:4e:00:01"
+                      ],
+                      [
+                        "Source",
+                        "3c:22:fb:8a:10:01"
+                      ],
+                      [
+                        "Type",
+                        "IPv4 (0x0800)"
+                      ]
+                    ]
+                  },
+                  {
+                    "name": "IPv4",
+                    "start": 14,
+                    "len": 20,
+                    "fields": [
+                      [
+                        "Version / header length",
+                        "4 / 20 bytes"
+                      ],
+                      [
+                        "Total length",
+                        "58"
+                      ],
+                      [
+                        "Identification",
+                        "0x1c01"
+                      ],
+                      [
+                        "Flags",
+                        "Don't fragment"
+                      ],
+                      [
+                        "Time to live",
+                        "64"
+                      ],
+                      [
+                        "Protocol",
+                        "UDP (17)"
+                      ],
+                      [
+                        "Header checksum",
+                        "0x4cf0 (correct)"
+                      ],
+                      [
+                        "Source",
+                        "192.168.1.10"
+                      ],
+                      [
+                        "Destination",
+                        "8.8.8.8"
+                      ]
+                    ]
+                  },
+                  {
+                    "name": "UDP",
+                    "start": 34,
+                    "len": 8,
+                    "fields": [
+                      [
+                        "Source port",
+                        "53124"
+                      ],
+                      [
+                        "Destination port",
+                        "53 (DNS)"
+                      ],
+                      [
+                        "Length",
+                        "38"
+                      ],
+                      [
+                        "Checksum",
+                        "0x996a (correct)"
+                      ]
+                    ]
+                  },
+                  {
+                    "name": "DNS",
+                    "start": 42,
+                    "len": 30,
+                    "fields": [
+                      [
+                        "Transaction ID",
+                        "0x4a7c"
+                      ],
+                      [
+                        "Flags",
+                        "0x0100 (standard query, recursion desired)"
+                      ],
+                      [
+                        "Questions",
+                        "1"
+                      ],
+                      [
+                        "Answer records",
+                        "0"
+                      ],
+                      [
+                        "Query",
+                        "shop.example  type A  class IN"
+                      ]
+                    ]
+                  }
+                ]
               },
               {
                 "path": [
@@ -45955,8 +47200,127 @@
                 "label": "DNS REPLY",
                 "sub": "192.0.2.172",
                 "at": "0.012s",
-                "size": "91 B",
-                "info": "Standard query response A 192.0.2.172"
+                "size": "88 B",
+                "info": "Standard query response A 192.0.2.172",
+                "hex": "3c22fb8a10019c3dcf4e000108004500004a1c02400040114cdf08080808c0a8010a0035cf84003694dd4a7c818000010001000000000473686f70076578616d706c650000010001c00c000100010000012c0004c00002ac",
+                "layers": [
+                  {
+                    "name": "Ethernet II",
+                    "start": 0,
+                    "len": 14,
+                    "fields": [
+                      [
+                        "Destination",
+                        "3c:22:fb:8a:10:01"
+                      ],
+                      [
+                        "Source",
+                        "9c:3d:cf:4e:00:01"
+                      ],
+                      [
+                        "Type",
+                        "IPv4 (0x0800)"
+                      ]
+                    ]
+                  },
+                  {
+                    "name": "IPv4",
+                    "start": 14,
+                    "len": 20,
+                    "fields": [
+                      [
+                        "Version / header length",
+                        "4 / 20 bytes"
+                      ],
+                      [
+                        "Total length",
+                        "74"
+                      ],
+                      [
+                        "Identification",
+                        "0x1c02"
+                      ],
+                      [
+                        "Flags",
+                        "Don't fragment"
+                      ],
+                      [
+                        "Time to live",
+                        "64"
+                      ],
+                      [
+                        "Protocol",
+                        "UDP (17)"
+                      ],
+                      [
+                        "Header checksum",
+                        "0x4cdf (correct)"
+                      ],
+                      [
+                        "Source",
+                        "8.8.8.8"
+                      ],
+                      [
+                        "Destination",
+                        "192.168.1.10"
+                      ]
+                    ]
+                  },
+                  {
+                    "name": "UDP",
+                    "start": 34,
+                    "len": 8,
+                    "fields": [
+                      [
+                        "Source port",
+                        "53"
+                      ],
+                      [
+                        "Destination port",
+                        "53124"
+                      ],
+                      [
+                        "Length",
+                        "54"
+                      ],
+                      [
+                        "Checksum",
+                        "0x94dd (correct)"
+                      ]
+                    ]
+                  },
+                  {
+                    "name": "DNS",
+                    "start": 42,
+                    "len": 46,
+                    "fields": [
+                      [
+                        "Transaction ID",
+                        "0x4a7c"
+                      ],
+                      [
+                        "Flags",
+                        "0x8180 (response, recursion available, no error)"
+                      ],
+                      [
+                        "Questions",
+                        "1"
+                      ],
+                      [
+                        "Answer records",
+                        "1"
+                      ],
+                      [
+                        "Query",
+                        "shop.example  type A  class IN"
+                      ],
+                      [
+                        "Answer",
+                        "shop.example  A  TTL 300  192.0.2.172"
+                      ]
+                    ]
+                  }
+                ]
               }
             ]
           },
@@ -46014,7 +47378,115 @@
                 "sub": "seq=0",
                 "at": "0.024s",
                 "size": "66 B",
-                "info": "52344 → 443 [SYN] Seq=0"
+                "info": "52344 → 443 [SYN] Seq=0",
+                "hex": "9c3dcf4e00013c22fb8a10010800450000341c03400040062104c0a8010acb00710acc7801bb2f8a1c40000000008002faf05c650000020405b40103030701010402",
+                "layers": [
+                  {
+                    "name": "Ethernet II",
+                    "start": 0,
+                    "len": 14,
+                    "fields": [
+                      [
+                        "Destination",
+                        "9c:3d:cf:4e:00:01"
+                      ],
+                      [
+                        "Source",
+                        "3c:22:fb:8a:10:01"
+                      ],
+                      [
+                        "Type",
+                        "IPv4 (0x0800)"
+                      ]
+                    ]
+                  },
+                  {
+                    "name": "IPv4",
+                    "start": 14,
+                    "len": 20,
+                    "fields": [
+                      [
+                        "Version / header length",
+                        "4 / 20 bytes"
+                      ],
+                      [
+                        "Total length",
+                        "52"
+                      ],
+                      [
+                        "Identification",
+                        "0x1c03"
+                      ],
+                      [
+                        "Flags",
+                        "Don't fragment"
+                      ],
+                      [
+                        "Time to live",
+                        "64"
+                      ],
+                      [
+                        "Protocol",
+                        "TCP (6)"
+                      ],
+                      [
+                        "Header checksum",
+                        "0x2104 (correct)"
+                      ],
+                      [
+                        "Source",
+                        "192.168.1.10"
+                      ],
+                      [
+                        "Destination",
+                        "203.0.113.10"
+                      ]
+                    ]
+                  },
+                  {
+                    "name": "TCP",
+                    "start": 34,
+                    "len": 32,
+                    "fields": [
+                      [
+                        "Source port",
+                        "52344"
+                      ],
+                      [
+                        "Destination port",
+                        "443 (HTTPS)"
+                      ],
+                      [
+                        "Sequence number",
+                        "0x2f8a1c40"
+                      ],
+                      [
+                        "Acknowledgment number",
+                        "0 (not used)"
+                      ],
+                      [
+                        "Header length",
+                        "32 bytes"
+                      ],
+                      [
+                        "Flags",
+                        "SYN"
+                      ],
+                      [
+                        "Window",
+                        "64240"
+                      ],
+                      [
+                        "Checksum",
+                        "0x5c65 (correct)"
+                      ],
+                      [
+                        "Options",
+                        "MSS 1460, window scale 7, SACK permitted"
+                      ]
+                    ]
+                  }
+                ]
               },
               {
                 "path": [
@@ -46026,7 +47498,115 @@
                 "sub": "ack=1",
                 "at": "0.041s",
                 "size": "66 B",
-                "info": "443 → 52344 [SYN, ACK]"
+                "info": "443 → 52344 [SYN, ACK]",
+                "hex": "3c22fb8a10019c3dcf4e00010800450000341c04400040062103cb00710ac0a8010a01bbcc787c3e9b102f8a1c418012fe88416d0000020405b40103030701010402",
+                "layers": [
+                  {
+                    "name": "Ethernet II",
+                    "start": 0,
+                    "len": 14,
+                    "fields": [
+                      [
+                        "Destination",
+                        "3c:22:fb:8a:10:01"
+                      ],
+                      [
+                        "Source",
+                        "9c:3d:cf:4e:00:01"
+                      ],
+                      [
+                        "Type",
+                        "IPv4 (0x0800)"
+                      ]
+                    ]
+                  },
+                  {
+                    "name": "IPv4",
+                    "start": 14,
+                    "len": 20,
+                    "fields": [
+                      [
+                        "Version / header length",
+                        "4 / 20 bytes"
+                      ],
+                      [
+                        "Total length",
+                        "52"
+                      ],
+                      [
+                        "Identification",
+                        "0x1c04"
+                      ],
+                      [
+                        "Flags",
+                        "Don't fragment"
+                      ],
+                      [
+                        "Time to live",
+                        "64"
+                      ],
+                      [
+                        "Protocol",
+                        "TCP (6)"
+                      ],
+                      [
+                        "Header checksum",
+                        "0x2103 (correct)"
+                      ],
+                      [
+                        "Source",
+                        "203.0.113.10"
+                      ],
+                      [
+                        "Destination",
+                        "192.168.1.10"
+                      ]
+                    ]
+                  },
+                  {
+                    "name": "TCP",
+                    "start": 34,
+                    "len": 32,
+                    "fields": [
+                      [
+                        "Source port",
+                        "443"
+                      ],
+                      [
+                        "Destination port",
+                        "52344"
+                      ],
+                      [
+                        "Sequence number",
+                        "0x7c3e9b10"
+                      ],
+                      [
+                        "Acknowledgment number",
+                        "0x2f8a1c41"
+                      ],
+                      [
+                        "Header length",
+                        "32 bytes"
+                      ],
+                      [
+                        "Flags",
+                        "SYN, ACK"
+                      ],
+                      [
+                        "Window",
+                        "65160"
+                      ],
+                      [
+                        "Checksum",
+                        "0x416d (correct)"
+                      ],
+                      [
+                        "Options",
+                        "MSS 1460, window scale 7, SACK permitted"
+                      ]
+                    ]
+                  }
+                ]
               },
               {
                 "path": [
@@ -46038,7 +47618,122 @@
                 "sub": "ack=1",
                 "at": "0.058s",
                 "size": "60 B",
-                "info": "52344 → 443 [ACK]"
+                "info": "52344 → 443 [ACK]",
+                "hex": "9c3dcf4e00013c22fb8a10010800450000281c0540004006210ec0a8010acb00710acc7801bb2f8a1c417c3e9b11501001f67ed20000000000000000",
+                "layers": [
+                  {
+                    "name": "Ethernet II",
+                    "start": 0,
+                    "len": 14,
+                    "fields": [
+                      [
+                        "Destination",
+                        "9c:3d:cf:4e:00:01"
+                      ],
+                      [
+                        "Source",
+                        "3c:22:fb:8a:10:01"
+                      ],
+                      [
+                        "Type",
+                        "IPv4 (0x0800)"
+                      ]
+                    ]
+                  },
+                  {
+                    "name": "IPv4",
+                    "start": 14,
+                    "len": 20,
+                    "fields": [
+                      [
+                        "Version / header length",
+                        "4 / 20 bytes"
+                      ],
+                      [
+                        "Total length",
+                        "40"
+                      ],
+                      [
+                        "Identification",
+                        "0x1c05"
+                      ],
+                      [
+                        "Flags",
+                        "Don't fragment"
+                      ],
+                      [
+                        "Time to live",
+                        "64"
+                      ],
+                      [
+                        "Protocol",
+                        "TCP (6)"
+                      ],
+                      [
+                        "Header checksum",
+                        "0x210e (correct)"
+                      ],
+                      [
+                        "Source",
+                        "192.168.1.10"
+                      ],
+                      [
+                        "Destination",
+                        "203.0.113.10"
+                      ]
+                    ]
+                  },
+                  {
+                    "name": "TCP",
+                    "start": 34,
+                    "len": 20,
+                    "fields": [
+                      [
+                        "Source port",
+                        "52344"
+                      ],
+                      [
+                        "Destination port",
+                        "443 (HTTPS)"
+                      ],
+                      [
+                        "Sequence number",
+                        "0x2f8a1c41"
+                      ],
+                      [
+                        "Acknowledgment number",
+                        "0x7c3e9b11"
+                      ],
+                      [
+                        "Header length",
+                        "20 bytes"
+                      ],
+                      [
+                        "Flags",
+                        "ACK"
+                      ],
+                      [
+                        "Window",
+                        "502"
+                      ],
+                      [
+                        "Checksum",
+                        "0x7ed2 (correct)"
+                      ]
+                    ]
+                  },
+                  {
+                    "name": "Padding",
+                    "start": 54,
+                    "len": 6,
+                    "fields": [
+                      [
+                        "Why",
+                        "Ethernet frames are at least 60 bytes"
+                      ]
+                    ]
+                  }
+                ]
               }
             ]
           },
@@ -67348,8 +69043,123 @@
                 "label": "DNS QUERY",
                 "sub": "A example.com",
                 "at": "0.000s",
-                "size": "75 B",
-                "info": "Standard query A example.com"
+                "size": "71 B",
+                "info": "Standard query A example.com",
+                "hex": "9c3dcf4e00013c22fb8a10010800450000391c01400040114cf1c0a8010a08080808cf8400350025443e4a7c01000001000000000000076578616d706c6503636f6d0000010001",
+                "layers": [
+                  {
+                    "name": "Ethernet II",
+                    "start": 0,
+                    "len": 14,
+                    "fields": [
+                      [
+                        "Destination",
+                        "9c:3d:cf:4e:00:01"
+                      ],
+                      [
+                        "Source",
+                        "3c:22:fb:8a:10:01"
+                      ],
+                      [
+                        "Type",
+                        "IPv4 (0x0800)"
+                      ]
+                    ]
+                  },
+                  {
+                    "name": "IPv4",
+                    "start": 14,
+                    "len": 20,
+                    "fields": [
+                      [
+                        "Version / header length",
+                        "4 / 20 bytes"
+                      ],
+                      [
+                        "Total length",
+                        "57"
+                      ],
+                      [
+                        "Identification",
+                        "0x1c01"
+                      ],
+                      [
+                        "Flags",
+                        "Don't fragment"
+                      ],
+                      [
+                        "Time to live",
+                        "64"
+                      ],
+                      [
+                        "Protocol",
+                        "UDP (17)"
+                      ],
+                      [
+                        "Header checksum",
+                        "0x4cf1 (correct)"
+                      ],
+                      [
+                        "Source",
+                        "192.168.1.10"
+                      ],
+                      [
+                        "Destination",
+                        "8.8.8.8"
+                      ]
+                    ]
+                  },
+                  {
+                    "name": "UDP",
+                    "start": 34,
+                    "len": 8,
+                    "fields": [
+                      [
+                        "Source port",
+                        "53124"
+                      ],
+                      [
+                        "Destination port",
+                        "53 (DNS)"
+                      ],
+                      [
+                        "Length",
+                        "37"
+                      ],
+                      [
+                        "Checksum",
+                        "0x443e (correct)"
+                      ]
+                    ]
+                  },
+                  {
+                    "name": "DNS",
+                    "start": 42,
+                    "len": 29,
+                    "fields": [
+                      [
+                        "Transaction ID",
+                        "0x4a7c"
+                      ],
+                      [
+                        "Flags",
+                        "0x0100 (standard query, recursion desired)"
+                      ],
+                      [
+                        "Questions",
+                        "1"
+                      ],
+                      [
+                        "Answer records",
+                        "0"
+                      ],
+                      [
+                        "Query",
+                        "example.com  type A  class IN"
+                      ]
+                    ]
+                  }
+                ]
               },
               {
                 "path": [
@@ -67360,8 +69170,127 @@
                 "label": "DNS REPLY",
                 "sub": "198.51.100.7",
                 "at": "0.012s",
-                "size": "91 B",
-                "info": "Standard query response A 198.51.100.7 (TTL 300)"
+                "size": "87 B",
+                "info": "Standard query response A 198.51.100.7 (TTL 300)",
+                "hex": "3c22fb8a10019c3dcf4e00010800450000491c02400040114ce008080808c0a8010a0035cf84003549b14a7c81800001000100000000076578616d706c6503636f6d0000010001c00c000100010000012c0004c6336407",
+                "layers": [
+                  {
+                    "name": "Ethernet II",
+                    "start": 0,
+                    "len": 14,
+                    "fields": [
+                      [
+                        "Destination",
+                        "3c:22:fb:8a:10:01"
+                      ],
+                      [
+                        "Source",
+                        "9c:3d:cf:4e:00:01"
+                      ],
+                      [
+                        "Type",
+                        "IPv4 (0x0800)"
+                      ]
+                    ]
+                  },
+                  {
+                    "name": "IPv4",
+                    "start": 14,
+                    "len": 20,
+                    "fields": [
+                      [
+                        "Version / header length",
+                        "4 / 20 bytes"
+                      ],
+                      [
+                        "Total length",
+                        "73"
+                      ],
+                      [
+                        "Identification",
+                        "0x1c02"
+                      ],
+                      [
+                        "Flags",
+                        "Don't fragment"
+                      ],
+                      [
+                        "Time to live",
+                        "64"
+                      ],
+                      [
+                        "Protocol",
+                        "UDP (17)"
+                      ],
+                      [
+                        "Header checksum",
+                        "0x4ce0 (correct)"
+                      ],
+                      [
+                        "Source",
+                        "8.8.8.8"
+                      ],
+                      [
+                        "Destination",
+                        "192.168.1.10"
+                      ]
+                    ]
+                  },
+                  {
+                    "name": "UDP",
+                    "start": 34,
+                    "len": 8,
+                    "fields": [
+                      [
+                        "Source port",
+                        "53"
+                      ],
+                      [
+                        "Destination port",
+                        "53124"
+                      ],
+                      [
+                        "Length",
+                        "53"
+                      ],
+                      [
+                        "Checksum",
+                        "0x49b1 (correct)"
+                      ]
+                    ]
+                  },
+                  {
+                    "name": "DNS",
+                    "start": 42,
+                    "len": 45,
+                    "fields": [
+                      [
+                        "Transaction ID",
+                        "0x4a7c"
+                      ],
+                      [
+                        "Flags",
+                        "0x8180 (response, recursion available, no error)"
+                      ],
+                      [
+                        "Questions",
+                        "1"
+                      ],
+                      [
+                        "Answer records",
+                        "1"
+                      ],
+                      [
+                        "Query",
+                        "example.com  type A  class IN"
+                      ],
+                      [
+                        "Answer",
+                        "example.com  A  TTL 300  198.51.100.7"
+                      ]
+                    ]
+                  }
+                ]
               }
             ]
           },
