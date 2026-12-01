@@ -92765,8 +92765,16 @@
             "x": 2.7,
             "y": -2.7,
             "label": "A",
-            "icon": "ball",
-            "tone": "blue"
+            "icon": "cubelet",
+            "tone": "blue",
+            "enter": [
+              0,
+              -100
+            ],
+            "exit": [
+              0,
+              -60
+            ]
           },
           {
             "id": "B",
@@ -92774,8 +92782,16 @@
             "x": 2.16,
             "y": 2.16,
             "label": "B(A)",
-            "icon": "ball",
-            "tone": "blue"
+            "icon": "cubelet",
+            "tone": "blue",
+            "enter": [
+              0,
+              -100
+            ],
+            "exit": [
+              0,
+              -60
+            ]
           },
           {
             "id": "C",
@@ -92783,8 +92799,16 @@
             "x": 7.56,
             "y": -3.24,
             "label": "C(A)",
-            "icon": "ball",
-            "tone": "blue"
+            "icon": "cubelet",
+            "tone": "blue",
+            "enter": [
+              0,
+              -100
+            ],
+            "exit": [
+              0,
+              -60
+            ]
           },
           {
             "id": "D",
@@ -92792,8 +92816,16 @@
             "x": 7.02,
             "y": 1.62,
             "label": "D(B, C)",
-            "icon": "ball",
-            "tone": "orange"
+            "icon": "cubelet",
+            "tone": "orange",
+            "enter": [
+              0,
+              -100
+            ],
+            "exit": [
+              0,
+              -60
+            ]
           }
         ],
         "links": [
