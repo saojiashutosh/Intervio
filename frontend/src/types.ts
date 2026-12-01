@@ -125,6 +125,9 @@ export interface Flow {
   path: string[]; kind: string; n?: number; delay?: number
   /** Network scenes: the packet's name and a short detail shown in its box, plus the row it adds to the packet table. */
   label?: string; sub?: string; info?: string; size?: string; at?: string
+  /** The packet's bytes as hex, and the same bytes explained layer by layer (start and len are byte offsets). */
+  hex?: string
+  layers?: { name: string; start: number; len: number; fields: [string, string][] }[]
 }
 export interface Hud { k: string; v: string; tone?: 'good' | 'warn' | 'bad' }
 export interface StageStep {
