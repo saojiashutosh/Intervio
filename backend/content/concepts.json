@@ -93279,40 +93279,87 @@
         ],
         "nodes": [
           {
+            "id": "strip0",
+            "kind": "zone",
+            "icon": "strip",
+            "x": 0.0,
+            "y": 0.0,
+            "w": 5.1,
+            "h": 1.3,
+            "n": 4,
+            "tone": "grey"
+          },
+          {
             "id": "a0",
             "kind": "cube",
-            "x": -3.4,
-            "y": 1.2,
+            "x": -1.725,
+            "y": 0.0,
             "label": "Ana 90",
-            "icon": "cell",
-            "tone": "blue"
+            "icon": "crate",
+            "tone": "blue",
+            "z": 22,
+            "enter": [
+              0,
+              -110
+            ],
+            "exit": [
+              0,
+              -70
+            ]
           },
           {
             "id": "a1",
             "kind": "cube",
-            "x": -1.882,
-            "y": -0.318,
+            "x": -0.575,
+            "y": 0.0,
             "label": "Bo 90",
-            "icon": "cell",
-            "tone": "blue"
+            "icon": "crate",
+            "tone": "blue",
+            "z": 22,
+            "enter": [
+              0,
+              -110
+            ],
+            "exit": [
+              0,
+              -70
+            ]
           },
           {
             "id": "a2",
             "kind": "cube",
-            "x": -0.364,
-            "y": -1.836,
+            "x": 0.575,
+            "y": 0.0,
             "label": "Cy 80",
-            "icon": "cell",
-            "tone": "blue"
+            "icon": "crate",
+            "tone": "blue",
+            "z": 22,
+            "enter": [
+              0,
+              -110
+            ],
+            "exit": [
+              0,
+              -70
+            ]
           },
           {
             "id": "a3",
             "kind": "cube",
-            "x": 1.154,
-            "y": -3.354,
+            "x": 1.725,
+            "y": 0.0,
             "label": "Di 70",
-            "icon": "cell",
-            "tone": "blue"
+            "icon": "crate",
+            "tone": "blue",
+            "z": 22,
+            "enter": [
+              0,
+              -110
+            ],
+            "exit": [
+              0,
+              -70
+            ]
           }
         ],
         "links": [
