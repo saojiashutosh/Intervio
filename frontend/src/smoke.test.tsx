@@ -704,8 +704,12 @@ describe('problem bank, step links and problem links', () => {
     await waitFor(() => expect(c.querySelectorAll('.problem-list li').length).toBeGreaterThanOrEqual(35))
     expect(c.textContent).toMatch(/Two Sum/)
     expect(c.textContent).toMatch(/Edit Distance/)
+    // the bank grows over time, so compare with what the API holds instead of a fixed count
+    const rows: { difficulty: string }[] = await (await fetch(`${API}/api/problems/`)).json()
+    const hard = rows.filter((r) => r.difficulty === 'hard').length
+    expect(hard).toBeGreaterThan(0)
     fireEvent.click(within(c).getByRole('button', { name: 'hard' }))
-    expect(c.querySelectorAll('.problem-list li').length).toBe(1)
+    expect(c.querySelectorAll('.problem-list li').length).toBe(hard)
   })
 
   it('a problem opens with its statement and starter code and marks it solved when every test passes', async () => {
@@ -882,5 +886,216 @@ describe('bugs that were fixed', () => {
     })
     expect(localStorage.getItem('intervio.token')).toBeNull()   // forgotten, so the next request is made as a visitor
     expect(withToken.some((a) => a === undefined)).toBe(true)
+  })
+})
+
+describe('motion and interaction: app shell', () => {
+  /** jsdom has no matchMedia. Report a narrow screen, where the course sidebar becomes a drawer. */
+  const narrowScreen = () => {
+    window.matchMedia = ((q: string) => ({
+      matches: /max-width:\s*1000px/.test(q), media: q, onchange: null,
+      addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {}, dispatchEvent: () => true,
+    })) as unknown as typeof window.matchMedia
+  }
+  afterEach(() => { delete (window as { matchMedia?: unknown }).matchMedia })
+
+  it('drawer: closed it is out of the tab order; open it is a modal that takes focus and keeps Tab inside', async () => {
+    narrowScreen()
+    const c = await visit('/', /Learn how it really works/)
+    const aside = c.querySelector('aside.sidebar') as HTMLElement
+    const menuBtn = within(c).getByRole('button', { name: 'Open the course menu' })
+    expect(aside.hasAttribute('inert')).toBe(true)
+    expect(menuBtn.getAttribute('aria-expanded')).toBe('false')
+
+    menuBtn.focus()
+    fireEvent.click(menuBtn)
+    await waitFor(() => expect(aside.getAttribute('role')).toBe('dialog'))
+    expect(aside.getAttribute('aria-modal')).toBe('true')
+    expect(aside.hasAttribute('inert')).toBe(false)
+    expect(menuBtn.getAttribute('aria-expanded')).toBe('true')
+    const closeBtn = within(aside).getByRole('button', { name: 'Close the course menu' })
+    await waitFor(() => expect(document.activeElement).toBe(closeBtn))
+    expect(document.documentElement.style.overflow).toBe('hidden')   // the page behind does not scroll
+
+    const trackButtons = within(aside).getAllByRole('button', { expanded: false })
+    const last = trackButtons[trackButtons.length - 1]
+    last.focus()
+    fireEvent.keyDown(last, { key: 'Tab' })
+    expect(document.activeElement).toBe(closeBtn)                     // wraps to the first control
+    fireEvent.keyDown(closeBtn, { key: 'Tab', shiftKey: true })
+    expect(document.activeElement).toBe(last)                         // and back to the last
+  })
+
+  it('drawer: Escape and the scrim both close it, and focus goes back to the menu button', async () => {
+    narrowScreen()
+    const c = await visit('/', /Learn how it really works/)
+    const aside = c.querySelector('aside.sidebar') as HTMLElement
+    const menuBtn = within(c).getByRole('button', { name: 'Open the course menu' })
+
+    menuBtn.focus(); fireEvent.click(menuBtn)
+    await waitFor(() => expect(aside.hasAttribute('inert')).toBe(false))
+    fireEvent.keyDown(document, { key: 'Escape' })
+    await waitFor(() => expect(aside.hasAttribute('inert')).toBe(true))
+    await waitFor(() => expect(document.activeElement).toBe(menuBtn))
+    expect(document.documentElement.style.overflow).toBe('')
+
+    fireEvent.click(menuBtn)
+    await waitFor(() => expect(aside.hasAttribute('inert')).toBe(false))
+    fireEvent.click(c.querySelector('.scrim')!)
+    await waitFor(() => expect(aside.hasAttribute('inert')).toBe(true))
+    expect(menuBtn.getAttribute('aria-expanded')).toBe('false')
+  })
+
+  it('drawer: opening a lesson from it closes it and shows that lesson', async () => {
+    narrowScreen()
+    const c = await visit('/', /Learn how it really works/)
+    const aside = c.querySelector('aside.sidebar') as HTMLElement
+    fireEvent.click(within(c).getByRole('button', { name: 'Open the course menu' }))
+    await waitFor(() => expect(aside.hasAttribute('inert')).toBe(false))
+    fireEvent.click(within(aside).getByRole('button', { name: /Database engineering/ }))
+    fireEvent.click(await within(aside).findByRole('link', { name: /Indexing/ }))
+    await waitFor(() => expect(c.textContent).toMatch(/Picture it first/))
+    expect(window.location.pathname).toBe('/concept/indexing')
+    await waitFor(() => expect(aside.hasAttribute('inert')).toBe(true))
+  })
+
+  it('search: Ctrl+K opens it with focus in the box; the arrows move the highlight and stop at both ends', async () => {
+    const c = await visit('/', /Learn how it really works/)
+    fireEvent.keyDown(window, { key: 'k', ctrlKey: true })
+    const dialog = await within(c).findByRole('dialog', { name: 'Search the course' })
+    const box = within(dialog).getByRole('combobox')
+    await waitFor(() => expect(document.activeElement).toBe(box))
+    fireEvent.change(box, { target: { value: 'index' } })
+    const options = () => within(dialog).getAllByRole('option')
+    const selected = () => options().findIndex((o) => o.getAttribute('aria-selected') === 'true')
+    expect(options().length).toBeGreaterThan(2)
+    expect(selected()).toBe(0)
+    expect(box.getAttribute('aria-activedescendant')).toBe(options()[0].id)
+
+    fireEvent.keyDown(box, { key: 'ArrowDown' }); fireEvent.keyDown(box, { key: 'ArrowDown' })
+    expect(selected()).toBe(2)
+    expect(box.getAttribute('aria-activedescendant')).toBe(options()[2].id)
+    for (let i = 0; i < 5; i++) fireEvent.keyDown(box, { key: 'ArrowUp' })
+    expect(selected()).toBe(0)                                         // stops at the top
+    for (let i = 0; i < 40; i++) fireEvent.keyDown(box, { key: 'ArrowDown' })
+    expect(selected()).toBe(options().length - 1)                     // and at the bottom
+    fireEvent.change(box, { target: { value: 'indexing' } })
+    expect(selected()).toBe(0)                                         // a new query starts at the top again
+
+    fireEvent.keyDown(box, { key: 'Tab' })
+    expect(document.activeElement).toBe(box)                          // Tab stays inside the dialog
+  })
+
+  it('search: Enter opens the highlighted lesson, closes the dialog and gives focus back', async () => {
+    const c = await visit('/', /Learn how it really works/)
+    const opener = within(c).getByRole('button', { name: 'Search the course' })
+    opener.focus(); fireEvent.click(opener)
+    const dialog = await within(c).findByRole('dialog', { name: 'Search the course' })
+    const box = within(dialog).getByRole('combobox')
+    fireEvent.change(box, { target: { value: 'indexing' } })
+    fireEvent.keyDown(box, { key: 'ArrowDown' })
+    const chosen = within(dialog).getAllByRole('option')[1].querySelector('.r-title')!.textContent!
+    fireEvent.keyDown(box, { key: 'Enter' })
+    await waitFor(() => expect(within(c).queryByRole('dialog', { name: 'Search the course' })).toBeNull())
+    await waitFor(() => expect(c.querySelector('h1')?.textContent).toContain(chosen))
+    expect(document.activeElement).toBe(opener)
+  })
+
+  it('search: Escape closes it without navigating, and focus returns to where it was', async () => {
+    const c = await visit('/', /Learn how it really works/)
+    const opener = within(c).getByRole('button', { name: 'Search the course' })
+    opener.focus(); fireEvent.click(opener)
+    const dialog = await within(c).findByRole('dialog', { name: 'Search the course' })
+    fireEvent.keyDown(within(dialog).getByRole('combobox'), { key: 'Escape' })
+    await waitFor(() => expect(within(c).queryByRole('dialog', { name: 'Search the course' })).toBeNull())
+    expect(window.location.pathname).toBe('/')
+    expect(document.activeElement).toBe(opener)
+  })
+
+  it('the sidebar progress bar moves when a lesson is completed, and back when it is undone', async () => {
+    const c = await visit('/concept/acid?s=finish', /Why this priority\?/)
+    const bar = within(c).getByRole('progressbar', { name: 'Lessons completed' })
+    expect(bar.getAttribute('aria-valuenow')).toBe('0')
+    fireEvent.click(within(c).getByRole('button', { name: 'Mark concept complete' }))
+    await waitFor(() => expect(bar.getAttribute('aria-valuenow')).toBe('1'))
+    expect(c.querySelector('.side-progress-h')?.textContent).toMatch(/1 \/ \d+/)
+    expect(c.querySelector('.burst'), 'the small completion burst plays').not.toBeNull()
+    fireEvent.click(within(c).getByRole('button', { name: /Completed — undo/ }))
+    await waitFor(() => expect(bar.getAttribute('aria-valuenow')).toBe('0'))
+    expect(c.querySelector('.burst')).toBeNull()
+  })
+
+  it('the sidebar progress bar reports the real count to assistive technology', async () => {
+    localStorage.setItem('intervio.progress', JSON.stringify(['concept:acid', 'concept:keys']))
+    const c = await visit('/', /Learn how it really works/)
+    const bar = within(c).getByRole('progressbar', { name: 'Lessons completed' })
+    expect(bar.getAttribute('aria-valuenow')).toBe('2')
+    expect(Number(bar.getAttribute('aria-valuemax'))).toBeGreaterThan(100)
+    expect(c.querySelector('.side-progress-h')?.textContent).toMatch(/2 \/ \d+/)
+  })
+})
+
+describe('motion and interaction: lessons and drills', () => {
+  /** The stepper, the "Step n of m" line, the bottom bar and the step on screen must always agree. */
+  function expectConsistentStep(c: HTMLElement) {
+    const n = Number(c.querySelector('.lesson-count')!.textContent!.match(/Step (\d+)/)![1])
+    const items = [...c.querySelectorAll('nav.lesson-steps li')]
+    expect(items.indexOf(c.querySelector('nav.lesson-steps li.cur')!)).toBe(n - 1)
+    expect(c.querySelectorAll('nav.lesson-steps li.past')).toHaveLength(n - 1)
+    expect(c.querySelectorAll('nav.lesson-steps [aria-current="step"]')).toHaveLength(1)
+    expect(c.querySelectorAll('nav.lesson-steps .step-ring')).toHaveLength(1)
+    expect(c.querySelector('.lesson-nav-mid')?.textContent).toBe(c.querySelector('nav.lesson-steps li.cur .lname')?.textContent)
+    expect(c.querySelectorAll('.step-view')).toHaveLength(1)
+    return n
+  }
+
+  it('a step change shows one step at a time, keeps the stepper in step, and moves focus to the new heading', async () => {
+    const c = await visit('/concept/acid', /Picture it first/)
+    expect(expectConsistentStep(c)).toBe(1)
+    expect(document.activeElement?.tagName).not.toBe('H2')            // arriving at a lesson does not move focus
+    fireEvent.click(within(c).getByRole('button', { name: /^Continue: Watch it/ }))
+    await waitFor(() => expect(c.querySelector('.stage')).not.toBeNull(), { timeout: 15000 })
+    fireEvent.click(within(c).getByRole('button', { name: /^Continue: Read/ }))
+    await waitFor(() => expect(c.textContent).toMatch(/Understand it/))
+    expect(expectConsistentStep(c)).toBe(3)
+    expect(c.querySelector('.stage'), 'the previous step is gone at once').toBeNull()
+    await waitFor(() => expect(document.activeElement?.textContent).toBe('Understand it'))
+  })
+
+  it('rapid Continue and Back clicks always settle on one consistent step', async () => {
+    const c = await visit('/concept/keys', /Picture it first/)
+    const next = () => within(c).getByRole('button', { name: /^Continue:/ })
+    const back = () => within(c).getByRole('button', { name: /← Back/ })
+    for (let k = 0; k < 4; k++) fireEvent.click(next())
+    fireEvent.click(back()); fireEvent.click(next()); fireEvent.click(back())
+    await waitFor(() => expectConsistentStep(c))
+    // jumping straight to a step from the stepper is consistent too
+    fireEvent.click(within(c.querySelector('nav.lesson-steps') as HTMLElement).getByRole('button', { name: /Finish/ }))
+    await waitFor(() => expect(c.textContent).toMatch(/Why this priority\?/))
+    expectConsistentStep(c)
+  })
+
+  it('flashcards: the bar follows the deck, a double click grades once, focus moves to the next card, and the round ends in a scorecard', async () => {
+    const c = await visit('/interview', /Interview drill/)
+    const deck = c.querySelector('.deck') as HTMLElement
+    const bar = within(deck).getByRole('progressbar', { name: 'Cards done' })
+    expect(bar.getAttribute('aria-valuenow')).toBe('0')
+
+    fireEvent.click(within(deck).getByRole('button', { name: 'Show answer' }))
+    await waitFor(() => expect(document.activeElement?.textContent).toBe('✗ Missed it'))   // focus is not lost when the button goes
+    const got = within(deck).getByRole('button', { name: '✓ Got it' })
+    fireEvent.click(got); fireEvent.click(got)                       // the second click lands on the card that is leaving
+    await waitFor(() => expect(bar.getAttribute('aria-valuenow')).toBe('1'))
+    await waitFor(() => expect(document.activeElement?.textContent).toBe('Show answer'))
+
+    for (let k = 1; k < 10; k++) {
+      fireEvent.click(await within(deck).findByRole('button', { name: 'Show answer' }))
+      await waitFor(() => expect(within(deck).getAllByRole('button', { name: /Got it|Missed it/ })).toHaveLength(2))
+      fireEvent.click(within(deck).getByRole('button', { name: k % 2 ? '✗ Missed it' : '✓ Got it' }))
+      await waitFor(() => expect(bar.getAttribute('aria-valuenow')).toBe(String(k + 1)))
+    }
+    expect(await within(deck).findByRole('img', { name: '5 of 10 correct' })).toBeTruthy()
+    expect(deck.textContent).toMatch(/5 \/ 10 correct/)
+    expect(deck.querySelectorAll('.missed li')).toHaveLength(5)
   })
 })
