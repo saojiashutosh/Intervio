@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useContent, useProgress } from '../context'
 import { CodeBlock } from '../components/CodeBlock'
+import { Collapse } from '../motion'
 
 const SCHEMA = `CREATE TABLE customers (id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY, email TEXT NOT NULL UNIQUE, full_name TEXT NOT NULL, created_at TIMESTAMPTZ NOT NULL DEFAULT now());
 CREATE TABLE categories (id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY, name TEXT NOT NULL UNIQUE);
@@ -33,8 +34,8 @@ function Exercise({ n, prompt, hint, solution }: { n: number; prompt: string; hi
         {step < 2 && <button className="ghost small" onClick={() => setStep(2)}>Reveal solution</button>}
         {step > 0 && <button className="ghost small" onClick={() => setStep(0)}>Hide</button>}
       </div>
-      {step >= 1 && <p className="callout">💡 {hint}</p>}
-      {step >= 2 && <CodeBlock code={solution} lang="sql" title="One valid solution" />}
+      <Collapse open={step >= 1}><p className="callout">💡 {hint}</p></Collapse>
+      <Collapse open={step >= 2}><CodeBlock code={solution} lang="sql" title="One valid solution" /></Collapse>
     </div>
   )
 }
