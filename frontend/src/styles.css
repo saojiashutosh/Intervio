@@ -144,7 +144,7 @@ input[type=text], input:not([type]), input[type=password], .search { background:
 .panel { background: var(--surface2); border-radius: 12px; padding: .8rem 1rem; } .panel h4 { margin-top: 0; }
 .mini { width: 100%; border-collapse: collapse; font-size: .85rem; } .mini th, .mini td { text-align: left; padding: .25rem .4rem; border-bottom: 1px solid var(--line); }
 .repl { display: grid; grid-template-columns: 1fr 70px 1fr; gap: .5rem; align-items: stretch; margin: .8rem 0; }
-.node-box { background: var(--surface2); border: 2px solid var(--line); border-radius: 12px; padding: .6rem; min-height: 150px; display: flex; flex-direction: column; gap: .35rem; transition: all .3s; }
+.node-box { background: var(--surface2); border: 2px solid var(--line); border-radius: 12px; padding: .6rem; min-height: 150px; display: flex; flex-direction: column; gap: .35rem; transition: opacity .3s, border-color .3s; }
 .node-box h4 { margin: 0 0 .3rem; font-size: .85rem; }
 .node-box.down { opacity: .45; border-color: var(--bad); border-style: dashed; }
 .node-box.promoted { border-color: var(--good); }
@@ -374,14 +374,14 @@ section[id] { scroll-margin-top: 7.5rem; }
 .scene-body > * + * { margin-top: .7rem; }
 .flow { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem; margin: .4rem 0; }
 .flow-item { display: inline-flex; align-items: center; gap: .3rem; }
-.flow-node { padding: .35rem .7rem; border: 1.5px solid var(--line); border-radius: 8px; background: var(--surface2); font-size: .85rem; font-weight: 600; transition: all .25s; }
+.flow-node { padding: .35rem .7rem; border: 1.5px solid var(--line); border-radius: 8px; background: var(--surface2); font-size: .85rem; font-weight: 600; transition: border-color .25s, background-color .25s, color .25s; }
 .flow-node.on { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 20%, var(--surface2)); }
 .flow-node.done { border-color: var(--good); color: var(--good); }
 .flow-node.bad { border-color: var(--bad); color: var(--bad); }
 .flow-arrow { color: var(--muted); }
 .acells { display: flex; flex-wrap: wrap; gap: .35rem; margin: .8rem 0 .4rem; }
 .acol { display: flex; flex-direction: column; align-items: center; min-width: 44px; }
-.acell { min-width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; border: 1.5px solid var(--line); border-radius: 8px; background: var(--surface2); font-weight: 700; transition: all .25s; padding: 0 .3rem; }
+.acell { min-width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; border: 1.5px solid var(--line); border-radius: 8px; background: var(--surface2); font-weight: 700; transition: border-color .25s, background-color .25s, opacity .25s; padding: 0 .3rem; }
 .acell.cur { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 28%, var(--surface2)); }
 .acell.lo, .acell.win { border-color: var(--warn); background: color-mix(in srgb, var(--warn) 22%, var(--surface2)); }
 .acell.hi { border-color: var(--accent2); background: color-mix(in srgb, var(--accent2) 22%, var(--surface2)); }
@@ -972,8 +972,11 @@ body { font-family: var(--font); }
 .logo-mark { box-shadow: none; border-radius: 0; background: none; width: 34px; height: 34px; filter: drop-shadow(0 4px 6px color-mix(in srgb, var(--accent) 35%, transparent)); }
 
 /* ---------- A soft background: a colour glow in the corners and a faint dot pattern, tinted by the palette ---------- */
-body {
-  background-color: var(--bg);
+/* It sits on a fixed layer of its own, so scrolling never repaints it (background-attachment: fixed made Chrome repaint on
+   every scroll). It fades in once when the app opens and then stays still. */
+body { background-color: var(--bg); }
+body::before {
+  content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
   background-image:
     radial-gradient(900px 520px at 6% -6%, color-mix(in srgb, var(--accent) 15%, transparent), transparent 62%),
     radial-gradient(820px 500px at 104% 2%, color-mix(in srgb, var(--accent2) 13%, transparent), transparent 58%),
@@ -981,9 +984,10 @@ body {
     radial-gradient(color-mix(in srgb, var(--text) 10%, transparent) 1px, transparent 1.3px);
   background-size: auto, auto, auto, 24px 24px;
   background-repeat: no-repeat, no-repeat, no-repeat, repeat;
-  background-attachment: fixed;
+  animation: glow-in var(--dur-slow, .6s) var(--ease-out, ease-out) both;
 }
-:root[data-theme="dark"] body {
+@keyframes glow-in { from { opacity: 0; } }
+:root[data-theme="dark"] body::before {
   background-image:
     radial-gradient(900px 520px at 6% -6%, color-mix(in srgb, var(--accent) 16%, transparent), transparent 62%),
     radial-gradient(820px 500px at 104% 2%, color-mix(in srgb, var(--accent2) 14%, transparent), transparent 58%),
@@ -1143,3 +1147,169 @@ body {
 .net-load-bg { fill: #172255; stroke: #2a3a7a; stroke-width: 1; }
 .net-glyph { color: #9db6ff; }
 .net-legend { list-style: none; margin: 0; padding: .55rem .8rem; display: flex; flex-wrap: wrap; gap: .4rem 1.1rem; border-top: 1px solid #1d2a5b; font-size: .72rem; color: #8aa0e6; } .net-legend i { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: .4rem; }
+
+/* =====================================================================
+   Motion system. The only durations and easings the app uses; src/motion.tsx holds the same values for Framer Motion.
+   instant: hover, press, colour  ·  fast: popovers, tabs, disclosures, page enter  ·  base: steps, drawer, progress  ·  slow: hero, ring, counters
+   ===================================================================== */
+:root {
+  --dur-instant: 150ms; --dur-fast: 250ms; --dur-base: 400ms; --dur-slow: 600ms; --dur-press: 60ms;   /* press: the give under a finger must be immediate */
+  --ease-out: cubic-bezier(.22, 1, .36, 1); --ease-in: cubic-bezier(.4, 0, 1, 1); --ease-in-out: cubic-bezier(.65, 0, .35, 1);
+}
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+
+/* skeletons: shapes the size of what is coming; a soft sheen sweeps across (transform only), still when motion is reduced */
+.skel { padding: .4rem 0 1rem; animation: skel-in var(--dur-fast) var(--ease-out) .12s backwards; }   /* fast loads never flash a skeleton */
+@keyframes skel-in { from { opacity: 0; } }
+.skel-block { position: relative; display: block; overflow: hidden; border-radius: 12px; background: var(--surface2); }
+.skel-block::after { content: ""; position: absolute; inset: 0; transform: translateX(-100%); background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--surface) 70%, transparent), transparent); animation: skel-sheen 1.5s var(--ease-in-out) infinite; }
+@keyframes skel-sheen { to { transform: translateX(100%); } }
+.skel-line { height: 14px; margin: .7rem 0; border-radius: 8px; }
+.skel-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: .9rem; margin-top: 1.6rem; }
+.skel-card { height: 132px; border-radius: var(--radius); }
+.skel-card.wide { height: 104px; margin: 1rem 0; }
+.skel-editor { height: 260px; border-radius: 14px; }
+.skel-panel { height: clamp(260px, 42vw, 440px); border-radius: 22px; margin: .6rem 0; }
+
+/* Framer Motion owns `transform` for entrances. Hover and press use the separate `translate` and `scale` properties,
+   so the two never overwrite each other. Lifts only happen on devices that can hover (no sticky lift after a tap). */
+:root { --shadow-lift: 0 2px 4px rgba(20, 30, 60, .05), 0 18px 36px -18px rgba(20, 30, 60, .32); }
+:root[data-theme="dark"] { --shadow-lift: 0 2px 4px rgba(0, 0, 0, .35), 0 20px 40px -18px rgba(0, 0, 0, .8); }
+
+/* ---- home: the headline rises word by word out of a mask ---- */
+.hero h1 .hw { display: inline-block; overflow: hidden; vertical-align: top; padding-bottom: .12em; margin-bottom: -.12em; }
+.hero h1 .hw > span { display: inline-block; }
+
+/* ---- home: lesson cards ---- */
+.concept-card { transition: translate var(--dur-fast) var(--ease-out), scale var(--dur-instant) var(--ease-out), border-color var(--dur-instant) var(--ease-out); }
+.concept-card::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: var(--shadow-lift); opacity: 0; pointer-events: none; transition: opacity var(--dur-fast) var(--ease-out); }
+.concept-card:hover { transform: none; }
+@media (hover: hover) {
+  .concept-card:hover { translate: 0 -3px; }
+  .concept-card:hover::after { opacity: 1; }
+}
+.concept-card:active { scale: .985; transition-duration: var(--dur-press); }
+
+/* ---- shell: the active tab is one pill that slides between tabs (Framer layoutId) ---- */
+.tab { position: relative; isolation: isolate; transition: color var(--dur-instant) var(--ease-out), background-color var(--dur-instant) var(--ease-out); }
+.tab.active { background: transparent; }
+.tab-pill { position: absolute; inset: 0; z-index: -1; border-radius: 999px; background: var(--accent-soft); }
+
+/* ---- shell: course tree ---- */
+.tr-head, .lesson { transition: background-color var(--dur-instant) var(--ease-out), color var(--dur-instant) var(--ease-out); }
+.chev { transition: transform var(--dur-fast) var(--ease-out); }
+.lesson-dot { transition: background-color var(--dur-fast) var(--ease-out), border-color var(--dur-fast) var(--ease-out); }
+
+/* ---- shell: progress track. Its own class: the old shared `.bar` capped it at 70px wide. The fill moves by transform. ---- */
+.progress { height: 7px; margin-top: .45rem; border-radius: 999px; background: var(--line); overflow: hidden; }
+.progress > i { display: block; height: 100%; border-radius: 999px; background: var(--accent); }
+
+/* ---- shell: the drawer opens on a soft ease-out and closes quicker; the scrim fades instead of popping ---- */
+@media (max-width: 1000px) {
+  .sidebar { transition: transform var(--dur-fast) var(--ease-in); }
+  .sidebar.open { transition: transform var(--dur-base) var(--ease-out); box-shadow: 0 0 0 1px var(--line), 24px 0 60px -30px rgba(0, 0, 0, .45); }
+  .scrim { opacity: 0; visibility: hidden; transition: opacity var(--dur-fast) var(--ease-in), visibility 0s linear var(--dur-fast); }
+  .scrim.open { opacity: 1; visibility: visible; transition: opacity var(--dur-base) var(--ease-out), visibility 0s; }
+}
+
+/* ---- shell: search palette and appearance popover grow out of where they were opened ---- */
+.palette { transform-origin: 50% 0; }
+.palette-list button { transition: background-color var(--dur-instant) var(--ease-out); }
+.look-pop { transform-origin: calc(100% - 19px) 0; }
+
+/* ---- segmented controls: the selected option is one pill that slides (Framer layoutId) ---- */
+.seg button { position: relative; isolation: isolate; transition: color var(--dur-instant) var(--ease-out); }
+.seg button.on { background: transparent; }
+.seg-pill { position: absolute; inset: 0; z-index: -1; border-radius: 999px; background: var(--accent-soft); }
+
+/* ---- questions that open: the plus turns into a minus as the answer slides open ---- */
+.qa { transition: border-color var(--dur-fast) var(--ease-out); }
+.qa-a { margin: 0; padding: 0 1rem 1rem; color: var(--muted); }
+.qa-icon { position: relative; flex: none; align-self: center; width: 12px; height: 12px; color: var(--muted); transition: color var(--dur-fast) var(--ease-out); }
+.qa-icon::before, .qa-icon::after { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 2px; margin-top: -1px; border-radius: 2px; background: currentColor; transition: transform var(--dur-fast) var(--ease-out); }
+.qa-icon::after { transform: rotate(90deg); }
+.qa.open .qa-icon { color: var(--accent); }
+.qa.open .qa-icon::after { transform: rotate(0deg); }
+
+/* ---- lesson stepper: the lines fill (transform) and one ring slides to the current step ---- */
+.lesson-steps .dotn { position: relative; transition: background-color var(--dur-fast) var(--ease-out), border-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out); }
+.lesson-steps .cur .dotn { box-shadow: none; }
+.step-ring { position: absolute; inset: -2px; border-radius: 50%; box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 18%, transparent); pointer-events: none; animation: ring-in var(--dur-fast) var(--ease-out) var(--dur-instant) backwards; }
+@keyframes ring-in { from { opacity: 0; transform: scale(.6); } }   /* starts as the line fill arrives */
+.step-tick { display: inline-block; }
+.lesson-steps li.past::before, .lesson-steps li.cur::before { background: var(--line); }
+.lesson-steps li::after { content: ""; position: absolute; top: 13px; left: -50%; right: 50%; height: 2px; background: var(--accent); transform: scaleX(0); transform-origin: left center; transition: transform var(--dur-base) var(--ease-out); }
+.lesson-steps li:first-child::after { display: none; }
+.lesson-steps li.past::after, .lesson-steps li.cur::after { transform: scaleX(1); }
+.lesson-steps .lname { transition: color var(--dur-fast) var(--ease-out); }
+.step-view :is(h2, h3):focus { outline: none; }   /* focus is moved here for screen readers and the next Tab; no ring on a heading */
+
+/* ---- "Continue" arrows lean the way they go ---- */
+.nudge { display: inline-block; transition: translate var(--dur-fast) var(--ease-out); }
+@media (hover: hover) { .btn:hover .nudge { translate: 3px 0; } }
+
+/* ---- completing a lesson: eight small dots burst from the button ---- */
+.complete-wrap { position: relative; display: inline-block; }
+.burst { position: absolute; left: 1.6rem; top: 50%; width: 0; height: 0; pointer-events: none; }
+.burst-dot { position: absolute; width: 6px; height: 6px; margin: -3px 0 0 -3px; border-radius: 50%; background: var(--accent); }
+.burst-dot.b1 { background: var(--accent2); } .burst-dot.b2 { background: var(--good); }
+
+/* ---- interview deck ---- */
+.deck { position: relative; }
+.deck.crossing { overflow-y: clip; }   /* only while two cards cross; sideways stays visible so the slide is not cut */
+.deck-progress { margin: .8rem 0 0; height: 5px; }
+.flash { position: relative; }
+.flash::before { content: ""; position: absolute; inset: -1px; border-radius: inherit; opacity: 0; pointer-events: none; }
+.flash.after-ok::before { box-shadow: 0 0 0 2px color-mix(in srgb, var(--good) 55%, transparent); animation: graded var(--dur-slow) var(--ease-out); }
+.flash.after-miss::before { box-shadow: 0 0 0 2px color-mix(in srgb, var(--warn) 55%, transparent); animation: graded var(--dur-slow) var(--ease-out); }
+@keyframes graded { from { opacity: 1; } to { opacity: 0; } }
+.scorecard .ring { display: block; margin: .6rem auto .2rem; }
+.scorecard:focus { outline: none; }
+
+/* ---- feedback: answers, results, busy buttons, copying ---- */
+.opt { transition: border-color var(--dur-fast) var(--ease-out), background-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out); }
+.opt-mark { display: inline-block; margin-right: .35rem; color: var(--good); font-weight: 800; }
+.pass-line { color: var(--good); }
+.drawn-check { vertical-align: -3px; margin-right: .35rem; }
+.spinner { display: inline-block; width: .95em; height: .95em; margin-right: .5em; vertical-align: -.14em; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: spin .7s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.swap { display: inline-grid; }
+.swap > span { grid-area: 1 / 1; text-align: center; transition: opacity var(--dur-instant) var(--ease-out), translate var(--dur-fast) var(--ease-out); }
+.swap-b { opacity: 0; translate: 0 4px; color: var(--good); }
+.is-copied .swap-a { opacity: 0; translate: 0 -4px; }
+.is-copied .swap-b { opacity: 1; translate: 0 0; }
+
+/* =====================================================================
+   Micro-interactions: one set of states for everything you can press.
+   hover: colour only (instant)  ·  press: a small give (scale)  ·  focus: the ring eases in  ·  disabled: quiet, no hover  ·  busy: spinner
+   ===================================================================== */
+:is(.btn, button.primary, button.ghost, button.danger, .iconbtn, .pillbtn, .chipbtn, .linklike, button.search, .trackbar a, .drawer-nav a,
+    .project-strip, .look-colours button, .look-fonts button, .qa > button, .palette-list button, .stage-top button, .stage-nav button, .stage-tools button) {
+  transition: background-color var(--dur-instant) var(--ease-out), border-color var(--dur-instant) var(--ease-out), color var(--dur-instant) var(--ease-out),
+    box-shadow var(--dur-fast) var(--ease-out), filter var(--dur-instant) var(--ease-out), opacity var(--dur-fast) var(--ease-out), scale var(--dur-instant) var(--ease-out);
+}
+:is(.btn, button.primary, button.ghost, button.danger, .iconbtn, .pillbtn, .chipbtn, button.search, .trackbar a, .drawer-nav a, .look-colours button,
+    .look-fonts button, .opt, .seg button, .tab, .stage-top button, .stage-nav button, .stage-tools button):active:not(:disabled) { scale: .97; transition-duration: var(--dur-press); }
+.qa > button:active, .tr-head:active, .lesson:active { scale: .99; transition-duration: var(--dur-press); }
+
+/* hover where there was none, in the same quiet vocabulary */
+.qa:hover:not(.open) { border-color: var(--line-strong); }
+.qa > button:hover .qa-icon { color: var(--text); }
+.chipbtn:hover:not(.on):not(:disabled) { border-color: var(--line-strong); background: var(--surface); }
+.project-strip { transition: border-color var(--dur-instant) var(--ease-out), color var(--dur-instant) var(--ease-out), background-color var(--dur-instant) var(--ease-out); }
+.project-strip:hover { border-color: var(--accent); color: var(--text); background: color-mix(in srgb, var(--accent) 4%, transparent); text-decoration: none; }
+.ex, .card.project, .topic, .source { transition: border-color var(--dur-fast) var(--ease-out); }
+.days label span { transition: color var(--dur-fast) var(--ease-out); }
+
+/* focus: the ring fades in from slightly outside and settles, so keyboard users see where focus landed */
+:focus-visible { animation: focus-in var(--dur-fast) var(--ease-out); }
+input:focus, select:focus, textarea:focus { animation: focus-in var(--dur-fast) var(--ease-out); transition: border-color var(--dur-instant) var(--ease-out); }
+@keyframes focus-in { from { outline-color: transparent; outline-offset: 5px; } }
+
+/* disabled controls stay put: no hover colour, no glow, no press */
+.btn:disabled:hover:not(.primary), button.ghost:disabled:hover { border-color: var(--line-strong); background: transparent; }
+:is(.btn, button).primary:disabled { filter: none; box-shadow: none !important; }
+[aria-busy="true"] { cursor: progress; }
+
+/* the desktop sidebar has nothing scrolling behind it, so its blur only cost a compositing pass; the drawer keeps it */
+@media (min-width: 1001px) { .sidebar { backdrop-filter: none; -webkit-backdrop-filter: none; } }
