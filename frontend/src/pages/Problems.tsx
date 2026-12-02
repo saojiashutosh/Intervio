@@ -1,10 +1,23 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { api } from '../api'
 import { useContent } from '../context'
-import { CodeBlock } from '../components/CodeBlock'
-import { runCases, stopRun, type RunResult, type RunStatus } from '../lib/pyrunner'
+import { Skeleton } from '../components/Skeleton'
+import { prefetch } from '../lib/idle'
+import { LayoutGroup, m } from 'framer-motion'
+import { Collapse, DrawnCheck, Pill, fadeUp, list } from '../motion'
+import type { RunResult, RunStatus } from '../lib/pyrunner'
 import type { ProblemFull, ProblemRow } from '../types'
+
+// Code is only shown inside the closed "tests" box and the hidden solution, so the highlighter loads in the background.
+const loadCode = () => import('../components/CodeBlock')
+const CodeBlock = lazy(() => loadCode().then((x) => ({ default: x.CodeBlock })))
+// The Python runner is only needed when Run is pressed; it loads in the background so it is ready by then.
+let runner: typeof import('../lib/pyrunner') | null = null
+const loadRunner = () => import('../lib/pyrunner').then((m) => (runner = m))
+const stopRun = () => runner?.stopRun()   // nothing can be running before the runner has loaded
+const prefetchWorkspace = prefetch(loadCode, loadRunner)
+const codeFallback = <Skeleton kind="card" label="Loading the code…" />
 
 const SOLVED_KEY = 'intervio.solved'
 const DIFFS = ['easy', 'medium', 'hard'] as const
@@ -39,20 +52,20 @@ export function ProblemsPage() {
   }, [rows, content, level])
 
   if (error) return <p role="alert">{error}</p>
-  if (!rows) return <p className="muted">Loading problems…</p>
+  if (!rows) return <Skeleton kind="list" label="Loading problems…" />
   const done = rows.filter((r) => solved.has(r.slug)).length
   return (
     <>
       <h1>Problem bank</h1>
       <p className="lead">{rows.length} practice problems for the data structures and algorithms track. Write Python in the page and run it against the tests, with nothing to install. The statements are original; they are classic interview problems described in my own words.</p>
-      <p className="muted">{done} of {rows.length} solved on this device. <span className="seg" aria-label="Difficulty">
-        {(['all', ...DIFFS] as const).map((d) => <button key={d} className={level === d ? 'on' : ''} onClick={() => setLevel(d)}>{d}</button>)}
-      </span></p>
-      {groups.map(([slug, list]) => (
+      <p className="muted">{done} of {rows.length} solved on this device. <LayoutGroup id="difficulty"><span className="seg" aria-label="Difficulty">
+        {(['all', ...DIFFS] as const).map((d) => <button key={d} className={level === d ? 'on' : ''} aria-pressed={level === d} onClick={() => setLevel(d)}>{level === d && <Pill id="seg-pill" className="seg-pill" />}{d}</button>)}
+      </span></LayoutGroup></p>
+      {groups.map(([slug, inGroup]) => (
         <section key={slug} className="card">
-          <h3>{list[0].concept_title ?? 'Other'} {slug && <Link className="muted" to={`/concept/${slug}`}>lesson</Link>}</h3>
+          <h3>{inGroup[0].concept_title ?? 'Other'} {slug && <Link className="muted" to={`/concept/${slug}`}>lesson</Link>}</h3>
           <ul className="problem-list">
-            {list.map((r) => (
+            {inGroup.map((r) => (
               <li key={r.slug}>
                 <Link to={`/problems/${r.slug}`}><span className={`dot ${solved.has(r.slug) ? 'solved' : ''}`} aria-hidden>{solved.has(r.slug) ? '✓' : ''}</span>{r.title}</Link>
                 <span className={`diff ${r.difficulty}`}>{r.difficulty}</span>
@@ -77,7 +90,7 @@ export function ProblemPage() {
     return () => { live = false }
   }, [slug])
   if (error) return <p role="alert">{error}</p>
-  if (!p) return <p className="muted">Loading…</p>
+  if (!p) return <Skeleton kind="workspace" label="Loading the problem…" />
   return <Workspace key={p.slug} p={p} />
 }
 
@@ -90,6 +103,7 @@ function Workspace({ p }: { p: ProblemFull }) {
   const [elapsed, setElapsed] = useState(0)
   const [hints, setHints] = useState(0)
   const [showSolution, setShowSolution] = useState(false)
+  const [runs, setRuns] = useState(0)                 // each run's result animates in as a new card
   const { solved, mark } = useSolved()
   const area = useRef<HTMLTextAreaElement>(null)
 
@@ -106,6 +120,7 @@ function Workspace({ p }: { p: ProblemFull }) {
   }
   // Leaving the page must not leave the learner's code running in the background (an infinite loop would keep a CPU core busy).
   useEffect(() => stopRun, [])
+  useEffect(prefetchWorkspace, [])
   // While a run is going, count seconds so a learner can see that it is still working (there is no time limit, only Stop).
   useEffect(() => {
     if (status !== 'running') { setElapsed(0); return }
@@ -116,8 +131,9 @@ function Workspace({ p }: { p: ProblemFull }) {
   const run = async () => {
     setFail(''); setResult(null)
     try {
+      const { runCases } = runner ?? await loadRunner()
       const r = await runCases(p.prelude, code, p.cases, setStatus)
-      setResult(r)
+      setResult(r); setRuns((n) => n + 1)
       if (!r.stopped && !r.error && r.results.length && r.results.every((c) => c.ok)) mark(p.slug)
     } catch (e) { setFail(String((e as Error).message ?? e)) }
     setStatus(null)
@@ -138,36 +154,41 @@ function Workspace({ p }: { p: ProblemFull }) {
       <p className="editor-actions">
         {status === 'running'
           ? <button className="danger" onClick={stopRun}>Stop ({elapsed} s)</button>
-          : <button className="primary" onClick={run} disabled={status !== null}>{status === 'loading' ? 'Loading Python…' : 'Run tests'}</button>}
+          : <button className="primary" onClick={run} disabled={status !== null} aria-busy={status === 'loading'}>{status === 'loading' ? <><span className="spinner" aria-hidden="true" />Loading Python…</> : 'Run tests'}</button>}
         <button className="ghost" onClick={() => save(p.starter)} disabled={status !== null}>Reset</button>
         <button className="ghost" onClick={() => setHints((h) => Math.min(h + 1, p.hints.length))} disabled={hints >= p.hints.length}>Hint {hints}/{p.hints.length}</button>
       </p>
       <p className="muted small">Python runs in your browser (Pyodide, about 10 MB the first time, then cached). Nothing you type is sent to the server. There is no time limit: a run goes on until it finishes, and you can press Stop.</p>
       {status === 'running' && elapsed >= 15 && <p className="muted small" role="status">Still running after {elapsed} s. If this looks like an infinite loop or a very slow solution, press Stop.</p>}
       {fail && <p role="alert" className="alert">{fail}</p>}
-      {hints > 0 && <div className="card"><b>Hints</b><ol>{p.hints.slice(0, hints).map((h, i) => <li key={i}>{h}</li>)}</ol></div>}
+      <Collapse open={hints > 0}>
+        <div className="card"><b>Hints</b><ol>{p.hints.slice(0, hints).map((h, i) => <m.li key={i} variants={fadeUp} initial="hidden" animate="show">{h}</m.li>)}</ol></div>
+      </Collapse>
 
-      {result && (
-        <div className="card results" aria-live="polite">
-          {result.stopped && <p role="alert" className="alert">Stopped. If it was still running, check for an infinite loop or for a solution that is slower than the tests expect (some tests use 100,000 items).</p>}
-          {result.error && <p role="alert" className="alert">Your code did not run: <code>{result.error}</code></p>}
-          {!result.stopped && !result.error && <p><b>{allPassed ? 'All tests passed.' : `${passed} of ${result.results.length} tests passed.`}</b></p>}
-          <ul className="case-list">
-            {result.results.map((c) => <li key={c.name} className={c.ok ? 'ok' : 'bad'}><span aria-hidden>{c.ok ? '✓' : '✗'}</span> {c.name}{!c.ok && c.error && <span className="muted"> — {c.error}</span>}</li>)}
-          </ul>
-        </div>
-      )}
+      {/* the live region stays in the page between runs, so every new result is announced */}
+      <div aria-live="polite">
+        {result && (
+          <m.div key={runs} className="card results" variants={fadeUp} initial="hidden" animate="show">
+            {result.stopped && <p role="alert" className="alert">Stopped. If it was still running, check for an infinite loop or for a solution that is slower than the tests expect (some tests use 100,000 items).</p>}
+            {result.error && <p role="alert" className="alert">Your code did not run: <code>{result.error}</code></p>}
+            {!result.stopped && !result.error && <p className={allPassed ? 'pass-line' : ''}><b>{allPassed && <DrawnCheck />}{allPassed ? 'All tests passed.' : `${passed} of ${result.results.length} tests passed.`}</b></p>}
+            <m.ul className="case-list" variants={list} initial="hidden" animate="show">
+              {result.results.map((c, n) => <m.li key={c.name} variants={fadeUp} custom={n} className={c.ok ? 'ok' : 'bad'}><span aria-hidden>{c.ok ? '✓' : '✗'}</span> {c.name}{!c.ok && c.error && <span className="muted"> — {c.error}</span>}</m.li>)}
+            </m.ul>
+          </m.div>
+        )}
+      </div>
 
       <details className="card"><summary>The tests ({p.cases.length})</summary>
         <p className="muted small">The tests are visible on purpose: read what each one checks. The speed tests are what separate a good solution from a slow one.</p>
-        <CodeBlock code={p.cases.map((c) => `# ${c.name}\n${c.code}`).join('\n')} lang="py" title="tests" /></details>
+        <Suspense fallback={codeFallback}><CodeBlock code={p.cases.map((c) => `# ${c.name}\n${c.code}`).join('\n')} lang="py" title="tests" /></Suspense></details>
 
       <p>{!showSolution ? <button className="ghost" onClick={() => setShowSolution(true)}>Show a reference solution</button> : null}</p>
-      {showSolution && (
+      <Collapse open={showSolution}>
         <div className="card"><b>Reference solution</b>
-          <CodeBlock code={p.solution} lang="py" title="solution" />
+          <Suspense fallback={codeFallback}><CodeBlock code={p.solution} lang="py" title="solution" /></Suspense>
           <p>{p.notes}</p></div>
-      )}
+      </Collapse>
     </>
   )
 }
