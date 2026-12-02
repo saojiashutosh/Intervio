@@ -1,5 +1,6 @@
 import { lazy, Suspense } from 'react'
 import type { Scene, StageScene, VizId } from '../types'
+import { Skeleton } from '../components/Skeleton'
 
 const registry = {
   index: lazy(() => import('./IndexViz')),
@@ -62,7 +63,7 @@ export function Visualizer({ id, scenes = [] }: { id: VizId; scenes?: Scene[] | 
   return (
     <section className="viz card" aria-label={titles[id]}>
       <h3><span className="tag">Interactive</span> {titles[id]}</h3>
-      <Suspense fallback={<p className="muted">Loading animation…</p>}>
+      <Suspense fallback={<Skeleton kind="panel" label="Loading animation…" />}>
         {id === 'stage' ? <Stage scenes={scenes as StageScene[]} /> : id === 'scenes' ? <Scenes scenes={scenes as Scene[]} /> : (() => { const V = registry[id]; return <V /> })()}
       </Suspense>
     </section>
