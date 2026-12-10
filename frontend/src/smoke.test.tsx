@@ -796,6 +796,44 @@ describe('stage lessons: isometric step-through diagrams', () => {
     expect(c.querySelector('[data-node="worker"]')!.classList.contains('as-hot')).toBe(true)
   })
 
+  it('DRF internals: the serializer stops a bad body, the router resolves a URL to an action, and a list never runs the object check', async () => {
+    const c = await visit('/concept/drf-internals', /Interactive/)
+    await waitFor(() => expect(c.querySelector('.arch-svg')).not.toBeNull())
+    fireEvent.click([...c.querySelectorAll<HTMLButtonElement>('button')].find((b) => /Skip, just show me/.test(b.textContent ?? ''))!)
+    fireEvent.click(rail(c)[3])
+    expect(c.querySelector('[data-node="ser"]')!.classList.contains('as-hot')).toBe(true)
+    expect(c.querySelector('[data-node="db"]')!.classList.contains('as-dim')).toBe(true)
+    const tab = (re: RegExp) => [...c.querySelectorAll<HTMLButtonElement>('.seg button')].find((b) => re.test(b.textContent ?? ''))!
+    fireEvent.click(tab(/Router/))
+    expect(c.querySelector('[data-node="det"]')!.classList.contains('gone')).toBe(true)   // the detail route does not exist before step 3
+    fireEvent.click(rail(c)[2])
+    expect(c.querySelector('[data-node="det"]')!.classList.contains('gone')).toBe(false)
+    expect(c.querySelector('[data-node="vs"]')!.textContent).toMatch(/retrieve\(pk=7\)/)
+    fireEvent.click(tab(/Permissions/))
+    expect(c.querySelector('.predict')).not.toBeNull()   // the original predict question is kept
+    fireEvent.click([...c.querySelectorAll<HTMLButtonElement>('.predict .opt')].find((b) => /Every order/.test(b.textContent ?? ''))!)
+    await waitFor(() => expect(c.textContent).toMatch(/Correct\./))
+    fireEvent.click(rail(c)[2])
+    expect(c.querySelector('[data-node="n5"]')!.classList.contains('as-dim')).toBe(true)   // list(): the object check never runs
+    expect(c.querySelector('[data-node="n6"]')!.classList.contains('as-hot')).toBe(true)
+    fireEvent.click(rail(c)[3])
+    expect(c.querySelector('[data-node="n6"]')!.classList.contains('as-hot')).toBe(false)
+  })
+
+  it('on a phone-width screen an architecture diagram stacks into one column instead of scrolling sideways', async () => {
+    const real = window.matchMedia
+    window.matchMedia = ((q: string) => ({ matches: /max-width: 760px/.test(q), media: q, addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {}, onchange: null, dispatchEvent: () => false })) as unknown as typeof window.matchMedia
+    try {
+      const c = await visit('/concept/drf-internals', /Interactive/)
+      await waitFor(() => expect(c.querySelector('.arch-svg')).not.toBeNull())
+      fireEvent.click([...c.querySelectorAll<HTMLButtonElement>('button')].find((b) => /Skip, just show me/.test(b.textContent ?? ''))!)
+      expect(c.querySelector('.arch-svg')!.classList.contains('stack')).toBe(true)
+      const cards = [...c.querySelectorAll<SVGGElement>('.arch-card')].map((g) => g.style.transform)
+      expect(new Set(cards.map((t) => t.match(/translate\(([-\d.]+)px/)?.[1])).size).toBe(1)   // every card shares one column
+      expect(c.querySelector('.swipe-hint')).toBeNull()
+    } finally { window.matchMedia = real }
+  })
+
   it('a predict step hides the explanation until you answer, then reveals it', async () => {
     const c = await visit('/concept/caching-at-scale', /Interactive/)
     await waitFor(() => expect(c.querySelector('.stage')).not.toBeNull())

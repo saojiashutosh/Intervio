@@ -377,12 +377,12 @@
             "predict": {
               "question": "In a one-to-many relationship (one customer, many orders), which table holds the foreign key?",
               "options": [
-                "customers, pointing at the order",
                 "orders, pointing at the customer",
+                "customers, pointing at the order",
                 "A third table always",
                 "Neither: ids are not needed"
               ],
-              "answer": 1,
+              "answer": 0,
               "why": "The foreign key goes on the many side. Each order row stores one customer_id. The customer row cannot hold an open-ended list of orders in a single column."
             }
           },
@@ -1171,11 +1171,11 @@
               "question": "Ana's city is stored in 3 rows and an update changes only 2 of them. What is wrong?",
               "options": [
                 "Nothing, the database merges them",
-                "The data now contradicts itself",
                 "The query is faster",
+                "The data now contradicts itself",
                 "The primary key changes"
               ],
-              "answer": 1,
+              "answer": 2,
               "why": "The same fact is stored in several places and the copies disagree. Normalization removes this by storing each fact once."
             }
           },
@@ -1768,11 +1768,11 @@
               "question": "The summary refreshes nightly. A refund is recorded at noon. What does the dashboard show at 2 pm?",
               "options": [
                 "The refund is already included",
-                "The old total, without the refund",
                 "An error",
-                "A negative total"
+                "A negative total",
+                "The old total, without the refund"
               ],
-              "answer": 1,
+              "answer": 3,
               "why": "The summary was last rebuilt overnight. Until the next refresh the dashboard shows older numbers, so you must decide whether that staleness is acceptable."
             }
           },
@@ -2306,12 +2306,12 @@
             "predict": {
               "question": "What does SELECT NULL = NULL return in PostgreSQL?",
               "options": [
+                "NULL (unknown)",
                 "true",
                 "false",
-                "NULL (unknown)",
                 "An error"
               ],
-              "answer": 2,
+              "answer": 0,
               "why": "Any comparison with NULL yields NULL (unknown). Use IS NULL, or IS NOT DISTINCT FROM when you want NULLs to compare as equal."
             },
             "set": {
@@ -3171,11 +3171,11 @@
               "question": "Your product records have a few varying attributes. You already run PostgreSQL. What is the cheapest first step?",
               "options": [
                 "Add a document database",
-                "A JSONB column with a GIN index",
                 "A graph database",
+                "A JSONB column with a GIN index",
                 "Store the attributes in Redis"
               ],
-              "answer": 1,
+              "answer": 2,
               "why": "JSONB gives flexible attributes without a second system to back up, monitor and keep consistent. Move to a document store only when the access pattern demands it."
             }
           },
@@ -3645,11 +3645,11 @@
               "question": "You run EXPLAIN ANALYZE on a DELETE to see its plan. What happens to the rows?",
               "options": [
                 "Nothing, EXPLAIN never changes data",
-                "They are deleted, because ANALYZE runs the statement",
                 "They are only marked",
-                "The query is rejected"
+                "The query is rejected",
+                "They are deleted, because ANALYZE runs the statement"
               ],
-              "answer": 1,
+              "answer": 3,
               "why": "ANALYZE executes the statement. Wrap writes in a transaction and roll it back: BEGIN; EXPLAIN ANALYZE DELETE ...; ROLLBACK;"
             }
           },
@@ -4067,12 +4067,12 @@
             "predict": {
               "question": "Query: WHERE status = 'paid' AND created_at > '2026-01-01'. Which composite index fits best?",
               "options": [
-                "(created_at, status)",
                 "(status, created_at)",
+                "(created_at, status)",
                 "Two separate single-column indexes always win",
                 "No index helps"
               ],
-              "answer": 1,
+              "answer": 0,
               "why": "Equality column first (status), then the range column (created_at). With the range column first, the database cannot narrow by status inside the range."
             }
           },
@@ -6333,11 +6333,11 @@
               "question": "A user saves a change, then reloads a page that reads from a replica 2 seconds behind. What do they see?",
               "options": [
                 "The new data",
-                "The old data",
                 "An error",
+                "The old data",
                 "Nothing at all"
               ],
-              "answer": 1,
+              "answer": 2,
               "why": "The replica has not applied the write yet, so it still returns the old row. This is replication lag."
             }
           },
@@ -7049,11 +7049,11 @@
               "question": "You shard orders by country, and 70% of orders come from one country. What happens?",
               "options": [
                 "Load spreads evenly",
-                "One shard takes about 70% of the load",
                 "All shards slow down equally",
-                "Nothing changes"
+                "Nothing changes",
+                "One shard takes about 70% of the load"
               ],
-              "answer": 1,
+              "answer": 3,
               "why": "Rows are placed by the key, so the busiest value sends most traffic to a single shard."
             }
           },
@@ -7539,12 +7539,12 @@
             "predict": {
               "question": "You delete the cache key, then COMMIT the update. In between, another request reads and caches the old row. What does the cache hold afterwards?",
               "options": [
-                "The new value",
                 "The old value",
+                "The new value",
                 "Nothing",
                 "An error"
               ],
-              "answer": 1,
+              "answer": 0,
               "why": "The reader saw the pre-commit row and wrote it back. Invalidate after the commit instead."
             }
           },
@@ -8569,7 +8569,7 @@
             "label": "Database",
             "icon": "db",
             "tone": "purple",
-            "w": 160
+            "w": 176
           }
         ],
         "links": [
@@ -9422,11 +9422,11 @@
               "question": "An anonymous request reaches a view that uses IsAuthenticated. The first authentication class is SessionAuthentication. Which status code does DRF send?",
               "options": [
                 "401 with WWW-Authenticate",
-                "403 Forbidden",
                 "404 Not Found",
+                "403 Forbidden",
                 "200 with an empty list"
               ],
-              "answer": 1,
+              "answer": 2,
               "why": "A 401 response must carry a WWW-Authenticate header, and SessionAuthentication does not provide one, so DRF changes NotAuthenticated into 403. If TokenAuthentication or JWTAuthentication is the first class, the same request gets 401."
             },
             "card": {
@@ -10081,7 +10081,7 @@
             "label": "Database",
             "icon": "db",
             "tone": "purple",
-            "w": 160
+            "w": 176
           }
         ],
         "links": [
@@ -10387,7 +10387,7 @@
             "label": "Database\nthe orders table",
             "icon": "db",
             "tone": "purple",
-            "w": 190
+            "w": 176
           }
         ],
         "links": [
@@ -11546,11 +11546,11 @@
               "question": "A worker host loses power while a task is running. The task uses Celery's default settings (acks_late is off). What happens to its message?",
               "options": [
                 "The broker delivers it again to another worker",
-                "It is lost, because it was acknowledged before the task started",
                 "It waits in the broker until the worker comes back",
-                "The result backend retries it"
+                "The result backend retries it",
+                "It is lost, because it was acknowledged before the task started"
               ],
-              "answer": 1,
+              "answer": 3,
               "why": "The default is to acknowledge a message just before the task executes, so the broker considers it done. With acks_late=True it is acknowledged after the task finishes and would be redelivered, which is why such tasks must be safe to run twice."
             },
             "card": {
@@ -11652,7 +11652,7 @@
             "label": "Worker\na Celery process",
             "icon": "cpu",
             "tone": "teal",
-            "w": 176
+            "w": 190
           },
           {
             "id": "mail",
@@ -12118,12 +12118,12 @@
             "predict": {
               "question": "A comment containing <script> is shown with {{ comment|safe }}. What happens in other users' browsers?",
               "options": [
-                "It is displayed as text",
                 "The script can run",
+                "It is displayed as text",
                 "Django blocks it anyway",
                 "Nothing, browsers ignore it"
               ],
-              "answer": 1,
+              "answer": 0,
               "why": "|safe disables auto-escaping, so the browser treats the text as HTML and runs the script. Keep escaping on for user content."
             }
           },
@@ -14420,11 +14420,11 @@
               "question": "In binary search, what can happen if you write lo = mid instead of lo = mid + 1?",
               "options": [
                 "Nothing",
-                "It can loop forever",
                 "It runs faster",
-                "It returns the wrong type"
+                "It returns the wrong type",
+                "It can loop forever"
               ],
-              "answer": 1,
+              "answer": 3,
               "why": "If lo = mid and hi = lo + 1, mid equals lo, so the range never shrinks. Moving past mid (mid + 1 or mid - 1) guarantees progress."
             },
             "set": {
@@ -14913,10 +14913,10 @@
               "question": "Which part of a STAR answer should take the most time?",
               "options": [
                 "Situation",
-                "Action",
-                "Result"
+                "Result",
+                "Action"
               ],
-              "answer": 1,
+              "answer": 2,
               "why": "Action is where you show what YOU did and how you think, so it carries the most weight. Keep the Situation to a sentence or two."
             },
             "set": {
@@ -15627,7 +15627,7 @@
         "steps": [
           {
             "title": "Define the function",
-            "short": "Define the",
+            "short": "Define it",
             "tag": "technique",
             "body": [
               "Python evaluates the default [] once, when 'def' runs, and stores it on the function. It does not create a new list per call."
@@ -15650,11 +15650,11 @@
             "predict": {
               "question": "After f(1) with the buggy 'def f(a, L=[])', what does f(2) return?",
               "options": [
-                "[2]",
                 "[1, 2]",
+                "[2]",
                 "An error"
               ],
-              "answer": 1,
+              "answer": 0,
               "why": "The default list is created once and shared by every call that omits L, so it still holds the 1 from the first call. The Python tutorial calls this out as an important warning."
             },
             "set": {
@@ -16053,7 +16053,7 @@
           },
           {
             "title": "Copy when you need independence",
-            "short": "Copy when you",
+            "short": "Copy it",
             "tag": "insight",
             "body": [
               "A shallow copy makes a new outer list. Use copy.deepcopy when the list holds other mutable objects."
@@ -16225,11 +16225,11 @@
             "predict": {
               "question": "A Python program makes 50 slow HTTP requests one at a time. Which change gives the biggest speed-up with the least rewrite?",
               "options": [
-                "Use 50 threads, so the waiting overlaps",
                 "Use 50 processes",
+                "Use 50 threads, so the waiting overlaps",
                 "Rewrite the loop as a list comprehension"
               ],
-              "answer": 0,
+              "answer": 1,
               "why": "The time is spent waiting on the network, and the GIL is released while waiting, so threads overlap the waits cheaply. Processes also work but cost much more. A list comprehension does not change the waiting."
             }
           },
@@ -16736,10 +16736,10 @@
               "question": "Two coroutines each await a 1 second sleep. About how long in total if you await them one after the other?",
               "options": [
                 "About 1 second",
-                "About 2 seconds",
-                "About 0 seconds"
+                "About 0 seconds",
+                "About 2 seconds"
               ],
-              "answer": 1,
+              "answer": 2,
               "why": "Awaiting runs each to completion first, so the waits add up."
             }
           },
@@ -16816,11 +16816,11 @@
             "predict": {
               "question": "With gather and default settings, one awaitable raises. What happens to the others?",
               "options": [
-                "They are canceled at once",
                 "They keep running",
+                "They are canceled at once",
                 "They are restarted"
               ],
-              "answer": 1,
+              "answer": 0,
               "why": "The first exception propagates, and the other awaitables are not canceled."
             }
           },
@@ -17715,10 +17715,10 @@
               "question": "MIDDLEWARE is [A, B, C]. B returns a response without calling get_response. Which layers handle the response on the way out?",
               "options": [
                 "A, B and C",
-                "Only B",
-                "B and then A"
+                "B and then A",
+                "Only B"
               ],
-              "answer": 2,
+              "answer": 1,
               "why": "C was never reached, so it never sees the response. The response goes back out only through the layers the request passed in through: B, then A."
             },
             "flows": [],
@@ -17730,7 +17730,7 @@
           },
           {
             "title": "Request goes in: A runs",
-            "short": "Request goes in",
+            "short": "A runs",
             "tag": "technique",
             "body": [
               "A does its pre-work and calls get_response, which is B."
@@ -18359,10 +18359,10 @@
               "question": "A text field is blank=True and null=True. How many different 'empty' values can the column now hold?",
               "options": [
                 "One: the empty string",
-                "Two: '' and NULL",
-                "None: blank stops empties"
+                "None: blank stops empties",
+                "Two: '' and NULL"
               ],
-              "answer": 1,
+              "answer": 2,
               "why": "With both switches on, the column can hold an empty string and NULL. Code then has to treat both as empty. That is why text fields usually skip null=True."
             }
           },
@@ -18490,11 +18490,11 @@
             "predict": {
               "question": "You only want a different default ordering and one extra method on Order, with the same rows. Which style fits?",
               "options": [
+                "Proxy model",
                 "Abstract base class",
-                "Multi-table inheritance",
-                "Proxy model"
+                "Multi-table inheritance"
               ],
-              "answer": 2,
+              "answer": 0,
               "why": "A proxy shares the parent's table and changes only Python behavior. The others would add columns or a second table."
             }
           },
@@ -19087,10 +19087,10 @@
               "question": "After a successful POST, what should the view return?",
               "options": [
                 "render() of the same page",
-                "A redirect to another page",
-                "A 405 response"
+                "A 405 response",
+                "A redirect to another page"
               ],
-              "answer": 1,
+              "answer": 2,
               "why": "A redirect. Then a browser refresh repeats the harmless GET, not the POST."
             }
           },
@@ -19585,11 +19585,11 @@
             "predict": {
               "question": "What is the price of a 300 second timeout?",
               "options": [
-                "Nothing: data is always fresh",
                 "Users may see data up to 5 minutes old",
+                "Nothing: data is always fresh",
                 "The database is hit harder"
               ],
-              "answer": 1,
+              "answer": 0,
               "why": "A timeout trades freshness for speed: a value can be old by up to its timeout."
             }
           },
@@ -20254,10 +20254,10 @@
               "question": "Two independent calls take 200 ms each. About how long does one async view take if it awaits them with gather?",
               "options": [
                 "About 400 ms",
-                "About 200 ms",
-                "About 0 ms"
+                "About 0 ms",
+                "About 200 ms"
               ],
-              "answer": 1,
+              "answer": 2,
               "why": "gather runs both waits together, so the view takes about as long as the slowest call."
             }
           },
@@ -20335,11 +20335,11 @@
             "predict": {
               "question": "Which can you NOT do directly in an async view?",
               "options": [
+                "with transaction.atomic(): ...",
                 "await Book.objects.aget(...)",
-                "async for b in Book.objects.all()",
-                "with transaction.atomic(): ..."
+                "async for b in Book.objects.all()"
               ],
-              "answer": 2,
+              "answer": 0,
               "why": "Transactions do not yet work in async mode. Wrap them in a sync function and call it with sync_to_async."
             }
           },
@@ -20950,10 +20950,10 @@
               "question": "You catch IntegrityError inside the same atomic block and run another query. What happens?",
               "options": [
                 "It works normally",
-                "TransactionManagementError",
-                "The row is saved twice"
+                "The row is saved twice",
+                "TransactionManagementError"
               ],
-              "answer": 1,
+              "answer": 2,
               "why": "The transaction is broken after a database error. Use an inner atomic block and catch outside it."
             }
           },
@@ -21462,11 +21462,11 @@
             "predict": {
               "question": "When is it safe to use SECURE_PROXY_SSL_HEADER?",
               "options": [
-                "Always",
                 "Only when your own proxy sets and overwrites the header",
+                "Always",
                 "Never"
               ],
-              "answer": 1,
+              "answer": 0,
               "why": "A client could send the header itself, so only trust it when your proxy always sets it."
             }
           },
@@ -21737,7 +21737,7 @@
             "label": "Browser",
             "icon": "laptop",
             "tone": "grey",
-            "w": 150
+            "w": 176
           },
           {
             "id": "django",
@@ -22809,11 +22809,11 @@
               "question": "The access token expired a few seconds ago, but the refresh token is still valid. What should the client do?",
               "options": [
                 "Ask the user to log in again",
-                "Send the refresh token to the refresh endpoint to get a new access token",
                 "Keep retrying the same request",
+                "Send the refresh token to the refresh endpoint to get a new access token",
                 "Send the refresh token as the Bearer token"
               ],
-              "answer": 1,
+              "answer": 2,
               "why": "The refresh endpoint exists for exactly this. The client sends the refresh token there and gets a new access token. A refresh token cannot be used as a Bearer token on normal endpoints: Simple JWT checks the token type and accepts only access tokens there."
             },
             "card": {
@@ -23657,7 +23657,7 @@
         "steps": [
           {
             "title": "One commit on main",
-            "short": "One commit on",
+            "short": "On main",
             "tag": "technique",
             "body": [
               "Each commit points to its parent. 'main' is a pointer to the latest commit, and HEAD says which branch you are on."
@@ -23989,11 +23989,11 @@
             "predict": {
               "question": "You pushed a branch and a teammate pulled it. You then rebase it and force-push. What happens?",
               "options": [
-                "Everyone's history updates cleanly",
                 "Histories diverge and merging brings duplicate commits",
+                "Everyone's history updates cleanly",
                 "Git refuses to ever do this"
               ],
-              "answer": 1,
+              "answer": 0,
               "why": "Rebasing creates new commits and abandons the old ones, but your teammate still has the old ones. The Pro Git book's rule: do not rebase commits that exist outside your repository and that people may have based work on."
             },
             "set": {
@@ -25192,7 +25192,7 @@
             "icon": "laptop",
             "tone": "grey",
             "from": 2,
-            "w": 160
+            "w": 190
           },
           {
             "id": "net",
@@ -25845,10 +25845,10 @@
               "question": "A pipeline has stages Lint, Test, Build, Deploy. The Test stage fails. What should happen to Deploy?",
               "options": [
                 "It runs anyway",
-                "It does not run",
-                "It runs but warns"
+                "It runs but warns",
+                "It does not run"
               ],
-              "answer": 1,
+              "answer": 2,
               "why": "The point of CI/CD gates is that a failing check blocks the release. Later stages depend on earlier ones, so the broken change never ships."
             },
             "flows": [
@@ -26265,11 +26265,11 @@
             "predict": {
               "question": "Why do the Gunicorn docs recommend running it behind a proxy such as Nginx?",
               "options": [
-                "Gunicorn cannot serve any HTTP",
                 "Slow clients can tie up Gunicorn's workers, and the proxy buffers them",
+                "Gunicorn cannot serve any HTTP",
                 "Nginx makes Python run faster"
               ],
-              "answer": 1,
+              "answer": 0,
               "why": "The docs say that with the default synchronous workers the proxy must buffer slow clients, otherwise Gunicorn is vulnerable to denial-of-service. Nginx holds the slow connection so workers stay free."
             },
             "look": [
@@ -26279,7 +26279,7 @@
           },
           {
             "title": "Nginx to Gunicorn",
-            "short": "Nginx to",
+            "short": "To Gunicorn",
             "tag": "technique",
             "body": [
               "Nginx forwards the complete request and adds headers: Host, X-Forwarded-For, X-Forwarded-Proto."
@@ -26680,57 +26680,73 @@
           {
             "id": "cl",
             "kind": "device",
-            "x": -2.991,
-            "y": 4.866,
-            "label": "Client",
+            "x": 0.7,
+            "y": 1.0,
+            "label": "Client\nweb or mobile app",
             "icon": "laptop",
-            "tone": "grey"
+            "tone": "grey",
+            "w": 170
+          },
+          {
+            "id": "z",
+            "kind": "zone",
+            "x": 3.7,
+            "y": 1.2,
+            "w": 4.0,
+            "h": 1.95,
+            "label": "Django REST framework\nruns in your view",
+            "icon": "layers",
+            "tone": "green"
           },
           {
             "id": "view",
             "kind": "cube",
-            "x": -0.759,
-            "y": 2.634,
-            "label": "ViewSet",
+            "x": 2.7,
+            "y": 1.0,
+            "label": "ViewSet\nhandles the request",
             "icon": "server",
-            "tone": "blue"
+            "tone": "blue",
+            "w": 190
           },
           {
             "id": "ser",
             "kind": "cube",
-            "x": -0.223,
-            "y": -1.652,
-            "label": "Serializer",
+            "x": 4.7,
+            "y": 1.0,
+            "label": "Serializer\nfields and validators",
             "icon": "shield",
-            "tone": "orange"
+            "tone": "orange",
+            "w": 190
           },
           {
             "id": "db",
             "kind": "db",
-            "x": 3.884,
-            "y": -2.009,
-            "label": "Database",
-            "tone": "purple"
+            "x": 4.7,
+            "y": 2.8,
+            "label": "Database\norders table",
+            "icon": "db",
+            "tone": "purple",
+            "w": 190
           }
         ],
         "links": [
           {
             "a": "cl",
-            "b": "view"
+            "b": "view",
+            "dir": "both",
+            "label": "JSON"
           },
           {
             "a": "view",
-            "b": "ser"
-          },
-          {
-            "a": "view",
-            "b": "db",
-            "dash": true
+            "b": "ser",
+            "dir": "to",
+            "label": "data"
           },
           {
             "a": "ser",
             "b": "db",
-            "dir": "to",
+            "dir": "both",
+            "label": "save()",
             "dash": true
           }
         ],
@@ -26760,12 +26776,31 @@
               "why": "Read-only fields are skipped when deserializing input. Never let a client set prices, totals or statuses: compute them on the server."
             },
             "set": {
-              "view": {
+              "cl": {
+                "status": "live",
                 "pill": {
-                  "text": "authenticate, then serializer",
-                  "tone": "blue",
-                  "icon": "shield"
+                  "text": "untrusted JSON",
+                  "tone": "orange",
+                  "icon": "alert"
                 }
+              },
+              "view": {
+                "status": "live",
+                "pill": {
+                  "text": "authenticates first",
+                  "tone": "blue"
+                }
+              },
+              "ser": {
+                "status": "ok",
+                "pill": {
+                  "text": "gets the raw data",
+                  "tone": "orange"
+                }
+              },
+              "db": {
+                "status": "dim",
+                "pill": null
               }
             },
             "flows": [
@@ -26775,7 +26810,8 @@
                   "view",
                   "ser"
                 ],
-                "kind": "request"
+                "kind": "request",
+                "n": 2
               }
             ],
             "hud": [
@@ -26783,6 +26819,10 @@
                 "k": "input",
                 "v": "untrusted JSON"
               }
+            ],
+            "look": [
+              "The client sends JSON. At this point it is untrusted text.",
+              "The ViewSet authenticates the caller, then hands the data to the serializer."
             ]
           },
           {
@@ -26803,12 +26843,28 @@
               ]
             },
             "set": {
-              "ser": {
+              "cl": {
+                "status": "ok",
                 "pill": {
-                  "text": "read_only: id, owner",
+                  "text": "sends total, status",
+                  "tone": "orange"
+                }
+              },
+              "view": {
+                "status": "ok",
+                "pill": null
+              },
+              "ser": {
+                "status": "live",
+                "pill": {
+                  "text": "ignores total, status",
                   "tone": "orange",
                   "icon": "lock"
                 }
+              },
+              "db": {
+                "status": "dim",
+                "pill": null
               }
             },
             "hud": [
@@ -26817,6 +26873,12 @@
                 "v": "explicit, not __all__",
                 "tone": "good"
               }
+            ],
+            "flows": [],
+            "look": [
+              "ModelSerializer built its fields from the model.",
+              "total and status are read-only, so the values the client sent for them are ignored.",
+              "Only items goes on to validation."
             ]
           },
           {
@@ -26842,19 +26904,36 @@
               ]
             },
             "set": {
+              "cl": {
+                "status": "ok",
+                "pill": null
+              },
+              "view": {
+                "status": "ok",
+                "pill": null
+              },
               "ser": {
+                "status": "live",
                 "pill": {
-                  "text": "validate_items: custom rule",
+                  "text": "validate_items() runs",
                   "tone": "orange",
                   "icon": "check"
-                },
-                "status": "live"
+                }
+              },
+              "db": {
+                "status": "dim",
+                "pill": null
               }
-            }
+            },
+            "flows": [],
+            "look": [
+              "The field-level check finds an empty list.",
+              "validate_items raises a ValidationError, so is_valid() is False."
+            ]
           },
           {
             "title": "The response is a 400",
-            "short": "The response is",
+            "short": "The 400",
             "tag": "technique",
             "body": [
               "With is_valid(raise_exception=True), DRF converts the error into HTTP 400 and keys the messages by field name."
@@ -26867,12 +26946,34 @@
               ]
             },
             "set": {
+              "cl": {
+                "status": "hot",
+                "pill": {
+                  "text": "gets 400 + errors",
+                  "tone": "red",
+                  "icon": "alert"
+                }
+              },
+              "view": {
+                "status": "ok",
+                "pill": {
+                  "text": "raise_exception=True",
+                  "tone": "grey"
+                }
+              },
               "ser": {
                 "status": "hot",
                 "pill": {
                   "text": "invalid: stops here",
                   "tone": "red",
                   "icon": "alert"
+                }
+              },
+              "db": {
+                "status": "dim",
+                "pill": {
+                  "text": "not reached",
+                  "tone": "grey"
                 }
               }
             },
@@ -26883,7 +26984,8 @@
                   "view",
                   "cl"
                 ],
-                "kind": "fail"
+                "kind": "fail",
+                "n": 2
               }
             ],
             "hud": [
@@ -26892,6 +26994,11 @@
                 "v": "400 + field errors",
                 "tone": "bad"
               }
+            ],
+            "look": [
+              "With is_valid(raise_exception=True), DRF turns the error into HTTP 400.",
+              "The messages are keyed by field name.",
+              "Nothing is saved: the database is never reached."
             ]
           },
           {
@@ -26917,10 +27024,30 @@
               ]
             },
             "set": {
+              "cl": {
+                "status": "ok",
+                "pill": {
+                  "text": "gets 201 Created",
+                  "tone": "green",
+                  "icon": "check"
+                }
+              },
+              "view": {
+                "status": "ok",
+                "pill": null
+              },
               "ser": {
                 "status": "ok",
                 "pill": {
                   "text": "valid: save()",
+                  "tone": "green",
+                  "icon": "check"
+                }
+              },
+              "db": {
+                "status": "live",
+                "pill": {
+                  "text": "order saved",
                   "tone": "green",
                   "icon": "check"
                 }
@@ -26934,7 +27061,8 @@
                   "ser",
                   "db"
                 ],
-                "kind": "write"
+                "kind": "write",
+                "n": 1
               },
               {
                 "path": [
@@ -26944,7 +27072,8 @@
                   "cl"
                 ],
                 "kind": "response",
-                "delay": 1.4
+                "n": 1,
+                "delay": 2.6
               }
             ],
             "hud": [
@@ -26953,9 +27082,15 @@
                 "v": "201 Created",
                 "tone": "good"
               }
+            ],
+            "look": [
+              "Validation passed, so serializer.save(owner=request.user) calls create().",
+              "The extra keyword argument arrives in validated_data.",
+              "The response is 201 Created."
             ]
           }
-        ]
+        ],
+        "arch": {}
       },
       {
         "kind": "stage",
@@ -26964,7 +27099,11 @@
         "legend": [
           {
             "kind": "request",
-            "label": "route"
+            "label": "request being routed"
+          },
+          {
+            "kind": "write",
+            "label": "registered at startup"
           }
         ],
         "learn": [
@@ -26989,73 +27128,136 @@
           {
             "id": "rt",
             "kind": "cube",
-            "x": -2.991,
-            "y": 4.866,
-            "label": "Router",
+            "x": 7.6,
+            "y": 0.85,
+            "label": "Router\nDefaultRouter",
             "icon": "link",
-            "tone": "orange"
+            "tone": "orange",
+            "w": 200
           },
           {
             "id": "vs",
             "kind": "cube",
-            "x": -0.58,
-            "y": 2.455,
-            "label": "OrderViewSet",
+            "x": 7.6,
+            "y": 2.2,
+            "label": "OrderViewSet\nyour actions",
             "icon": "server",
-            "tone": "blue"
+            "tone": "blue",
+            "w": 200
           },
           {
-            "id": "col",
+            "id": "cl",
+            "kind": "device",
+            "x": 0.7,
+            "y": 2.2,
+            "label": "Client\nweb or mobile app",
+            "icon": "laptop",
+            "tone": "grey",
+            "from": 1,
+            "w": 170
+          },
+          {
+            "id": "urls",
             "kind": "cube",
-            "x": -0.067,
-            "y": -2.746,
-            "label": "list route",
+            "x": 2.75,
+            "y": 2.2,
+            "label": "urls.py\ninclude(router.urls)",
+            "icon": "file",
+            "tone": "purple",
+            "w": 200
+          },
+          {
+            "id": "z",
+            "kind": "zone",
+            "x": 5.25,
+            "y": 2.2,
+            "w": 2.3,
+            "h": 3.6,
+            "label": "Routes the router made\none registration, many URLs",
             "icon": "grid",
             "tone": "teal",
             "from": 1
           },
           {
+            "id": "col",
+            "kind": "cube",
+            "x": 5.25,
+            "y": 1.2,
+            "label": "List route\n/orders/",
+            "icon": "grid",
+            "tone": "teal",
+            "from": 1,
+            "w": 200
+          },
+          {
             "id": "det",
             "kind": "cube",
-            "x": 2.902,
-            "y": 0.223,
-            "label": "detail route",
+            "x": 5.25,
+            "y": 2.2,
+            "label": "Detail route\n/orders/{pk}/",
             "icon": "box",
             "tone": "teal",
-            "from": 2
+            "from": 2,
+            "w": 200
           },
           {
             "id": "act",
             "kind": "cube",
-            "x": 5.871,
-            "y": 3.192,
-            "label": "@action route",
+            "x": 5.25,
+            "y": 3.2,
+            "label": "Extra route\n/orders/{pk}/cancel/",
             "icon": "gear",
             "tone": "green",
-            "from": 3
+            "from": 3,
+            "w": 200
           }
         ],
         "links": [
           {
             "a": "rt",
             "b": "vs",
-            "dir": "to"
+            "dir": "to",
+            "label": "register"
           },
           {
-            "a": "vs",
+            "a": "cl",
+            "b": "urls",
+            "dir": "to",
+            "from": 1
+          },
+          {
+            "a": "urls",
             "b": "col",
             "dir": "to",
             "from": 1
           },
           {
-            "a": "vs",
+            "a": "urls",
             "b": "det",
             "dir": "to",
             "from": 2
           },
           {
-            "a": "vs",
+            "a": "urls",
             "b": "act",
+            "dir": "to",
+            "from": 3
+          },
+          {
+            "a": "col",
+            "b": "vs",
+            "dir": "to",
+            "from": 1
+          },
+          {
+            "a": "det",
+            "b": "vs",
+            "dir": "to",
+            "from": 2
+          },
+          {
+            "a": "act",
+            "b": "vs",
             "dir": "to",
             "from": 3
           }
@@ -27063,7 +27265,7 @@
         "steps": [
           {
             "title": "Register a ViewSet",
-            "short": "Register a",
+            "short": "Register",
             "tag": "technique",
             "body": [
               "One line gives you the whole set of routes."
@@ -27077,10 +27279,25 @@
             },
             "set": {
               "rt": {
+                "status": "live",
                 "pill": {
-                  "text": "router.register('orders', OrderViewSet)",
+                  "text": "register('orders', …)",
                   "tone": "orange",
                   "icon": "link"
+                }
+              },
+              "vs": {
+                "status": "live",
+                "pill": {
+                  "text": "many actions",
+                  "tone": "blue"
+                }
+              },
+              "urls": {
+                "status": "dim",
+                "pill": {
+                  "text": "waits for requests",
+                  "tone": "grey"
                 }
               }
             },
@@ -27090,6 +27307,20 @@
                 "v": "many URLs",
                 "tone": "good"
               }
+            ],
+            "flows": [
+              {
+                "path": [
+                  "rt",
+                  "vs"
+                ],
+                "kind": "write",
+                "n": 2
+              }
+            ],
+            "look": [
+              "One router.register() call names the prefix and the ViewSet.",
+              "The router builds the URL patterns from the ViewSet, so you write none of them by hand."
             ]
           },
           {
@@ -27113,9 +27344,35 @@
               ]
             },
             "set": {
-              "col": {
+              "rt": {
+                "status": "ok",
+                "pill": null
+              },
+              "vs": {
+                "status": "live",
                 "pill": {
-                  "text": "/orders/  GET list, POST create",
+                  "text": "list() or create()",
+                  "tone": "blue"
+                }
+              },
+              "cl": {
+                "status": "live",
+                "pill": {
+                  "text": "GET /orders/",
+                  "tone": "blue"
+                }
+              },
+              "urls": {
+                "status": "live",
+                "pill": {
+                  "text": "matches /orders/",
+                  "tone": "purple"
+                }
+              },
+              "col": {
+                "status": "live",
+                "pill": {
+                  "text": "GET list, POST create",
                   "tone": "teal",
                   "icon": "check"
                 }
@@ -27124,12 +27381,19 @@
             "flows": [
               {
                 "path": [
-                  "rt",
-                  "vs",
-                  "col"
+                  "cl",
+                  "urls",
+                  "col",
+                  "vs"
                 ],
-                "kind": "request"
+                "kind": "request",
+                "n": 2
               }
+            ],
+            "look": [
+              "The request enters urls.py, which includes the router's patterns.",
+              "The prefix alone is the collection route.",
+              "The HTTP method picks the action: GET lists, POST creates."
             ]
           },
           {
@@ -27157,9 +27421,39 @@
               ]
             },
             "set": {
-              "det": {
+              "rt": {
+                "status": "ok",
+                "pill": null
+              },
+              "vs": {
+                "status": "live",
                 "pill": {
-                  "text": "/orders/{id}/  GET, PUT, PATCH, DELETE",
+                  "text": "retrieve(pk=7)",
+                  "tone": "blue"
+                }
+              },
+              "cl": {
+                "status": "live",
+                "pill": {
+                  "text": "GET /orders/7/",
+                  "tone": "blue"
+                }
+              },
+              "urls": {
+                "status": "live",
+                "pill": {
+                  "text": "captures pk = 7",
+                  "tone": "purple"
+                }
+              },
+              "col": {
+                "status": "ok",
+                "pill": null
+              },
+              "det": {
+                "status": "live",
+                "pill": {
+                  "text": "GET PUT PATCH DELETE",
                   "tone": "teal",
                   "icon": "check"
                 }
@@ -27168,12 +27462,18 @@
             "flows": [
               {
                 "path": [
-                  "rt",
-                  "vs",
-                  "det"
+                  "cl",
+                  "urls",
+                  "det",
+                  "vs"
                 ],
-                "kind": "request"
+                "kind": "request",
+                "n": 2
               }
+            ],
+            "look": [
+              "A single object has its own route, with the id captured from the URL.",
+              "The router maps five methods onto four actions: retrieve, update, partial_update, destroy."
             ]
           },
           {
@@ -27196,9 +27496,43 @@
               ]
             },
             "set": {
-              "act": {
+              "rt": {
+                "status": "ok",
+                "pill": null
+              },
+              "vs": {
+                "status": "live",
                 "pill": {
-                  "text": "/orders/{id}/cancel/  POST",
+                  "text": "cancel(pk=7)",
+                  "tone": "blue"
+                }
+              },
+              "cl": {
+                "status": "live",
+                "pill": {
+                  "text": "POST /orders/7/cancel/",
+                  "tone": "blue"
+                }
+              },
+              "urls": {
+                "status": "live",
+                "pill": {
+                  "text": "captures pk = 7",
+                  "tone": "purple"
+                }
+              },
+              "col": {
+                "status": "ok",
+                "pill": null
+              },
+              "det": {
+                "status": "ok",
+                "pill": null
+              },
+              "act": {
+                "status": "live",
+                "pill": {
+                  "text": "POST only",
                   "tone": "green",
                   "icon": "check"
                 }
@@ -27207,11 +27541,13 @@
             "flows": [
               {
                 "path": [
-                  "rt",
-                  "vs",
-                  "act"
+                  "cl",
+                  "urls",
+                  "act",
+                  "vs"
                 ],
-                "kind": "request"
+                "kind": "request",
+                "n": 2
               }
             ],
             "hud": [
@@ -27220,9 +27556,15 @@
                 "v": "with @action",
                 "tone": "good"
               }
+            ],
+            "look": [
+              "@action(detail=True) adds a route on one object.",
+              "@action(detail=False) would add one on the whole collection.",
+              "The method name becomes the last part of the URL."
             ]
           }
-        ]
+        ],
+        "arch": {}
       },
       {
         "kind": "stage",
@@ -27232,6 +27574,10 @@
           {
             "kind": "request",
             "label": "data moves"
+          },
+          {
+            "kind": "response",
+            "label": "response coming out"
           },
           {
             "kind": "fail",
@@ -27259,66 +27605,73 @@
         "nodes": [
           {
             "id": "n0",
-            "kind": "cube",
-            "x": -3.917,
-            "y": 0.636,
-            "label": "Request",
-            "icon": "gear",
-            "tone": "blue"
+            "kind": "device",
+            "x": 0.65,
+            "y": 1.8,
+            "label": "Request\nbob, GET",
+            "icon": "laptop",
+            "tone": "grey",
+            "w": 176
           },
           {
             "id": "n1",
             "kind": "cube",
-            "x": -1.228,
-            "y": 0.29,
-            "label": "Authentication",
-            "icon": "shield",
-            "tone": "blue"
+            "x": 2.3,
+            "y": 1.8,
+            "label": "Authentication\nwho is calling?",
+            "icon": "key",
+            "tone": "purple",
+            "w": 160
           },
           {
             "id": "n2",
             "kind": "cube",
-            "x": -0.882,
-            "y": -2.4,
-            "label": "has_permission",
-            "icon": "gear",
-            "tone": "blue"
-          },
-          {
-            "id": "n3",
-            "kind": "cube",
-            "x": 1.808,
-            "y": -2.746,
-            "label": "get_queryset()",
-            "icon": "gear",
-            "tone": "blue"
+            "x": 3.95,
+            "y": 1.8,
+            "label": "has_permission\nview-level check",
+            "icon": "shield",
+            "tone": "orange",
+            "w": 170
           },
           {
             "id": "n4",
             "kind": "cube",
-            "x": 5.089,
-            "y": 0.536,
-            "label": "get_object()",
-            "icon": "gear",
-            "tone": "blue"
+            "x": 5.55,
+            "y": 0.85,
+            "label": "get_object()\nthe one object",
+            "icon": "box",
+            "tone": "blue",
+            "w": 160
           },
           {
             "id": "n5",
             "kind": "cube",
-            "x": 2.4,
-            "y": 0.882,
-            "label": "has_object_permission",
-            "icon": "gear",
-            "tone": "blue"
+            "x": 7.4,
+            "y": 0.85,
+            "label": "Object check\nhas_object_permission",
+            "icon": "lock",
+            "tone": "orange",
+            "w": 200
+          },
+          {
+            "id": "n3",
+            "kind": "cube",
+            "x": 5.55,
+            "y": 2.75,
+            "label": "get_queryset()\nthe list",
+            "icon": "grid",
+            "tone": "blue",
+            "w": 160
           },
           {
             "id": "n6",
             "kind": "cube",
-            "x": 2.054,
-            "y": 3.571,
-            "label": "Your handler",
-            "icon": "gear",
-            "tone": "blue"
+            "x": 7.4,
+            "y": 2.75,
+            "label": "Your handler\nlist or retrieve",
+            "icon": "terminal",
+            "tone": "green",
+            "w": 200
           }
         ],
         "links": [
@@ -27354,7 +27707,7 @@
           },
           {
             "a": "n3",
-            "b": "n5",
+            "b": "n6",
             "dir": "to"
           }
         ],
@@ -27369,48 +27722,70 @@
             "set": {
               "n0": {
                 "status": "ok",
-                "tone": "green"
+                "pill": null
               },
               "n1": {
                 "status": "ok",
-                "tone": "green"
+                "pill": {
+                  "text": "user = bob",
+                  "tone": "purple",
+                  "icon": "check"
+                }
               },
               "n2": {
                 "status": "live",
-                "tone": "orange"
+                "pill": {
+                  "text": "IsAuthenticated: pass",
+                  "tone": "green",
+                  "icon": "check"
+                }
               },
               "n4": {
                 "status": "dim",
-                "tone": "blue"
+                "pill": null
               },
               "n5": {
                 "status": "dim",
-                "tone": "blue"
+                "pill": null
+              },
+              "n3": {
+                "status": "dim",
+                "pill": null
               },
               "n6": {
                 "status": "dim",
-                "tone": "blue"
+                "pill": {
+                  "text": "not reached yet",
+                  "tone": "grey"
+                }
               }
             },
             "flows": [
               {
                 "path": [
+                  "n0",
                   "n1",
                   "n2"
                 ],
-                "kind": "request"
+                "kind": "request",
+                "n": 1
               }
             ],
             "predict": {
               "question": "A ViewSet protects objects with has_object_permission only. A logged-in user calls GET /orders/ (the list). What do they get?",
               "options": [
                 "Only their own orders",
-                "Every order, because object permissions are not applied to list results",
-                "A 403 error"
+                "A 403 error",
+                "Every order, because object permissions are not applied to list results"
               ],
-              "answer": 1,
+              "answer": 2,
               "why": "The DRF docs say generic views do not automatically apply object-level permissions to each instance in a queryset on a list. Filter get_queryset() instead."
-            }
+            },
+            "look": [
+              "DRF checks permissions at the very start of the view, before your code.",
+              "has_permission is the view-level check.",
+              "It only knows who is calling and which view, not which object."
+            ]
           },
           {
             "title": "Detail view: object permission runs",
@@ -27422,43 +27797,74 @@
             "set": {
               "n0": {
                 "status": "ok",
-                "tone": "green"
+                "pill": {
+                  "text": "GET /orders/7/",
+                  "tone": "grey"
+                }
               },
               "n1": {
                 "status": "ok",
-                "tone": "green"
+                "pill": null
               },
               "n2": {
                 "status": "ok",
-                "tone": "green"
+                "pill": {
+                  "text": "pass",
+                  "tone": "green",
+                  "icon": "check"
+                }
               },
               "n4": {
                 "status": "live",
-                "tone": "orange"
+                "pill": {
+                  "text": "finds order 7",
+                  "tone": "blue"
+                }
               },
               "n5": {
-                "status": "live",
-                "tone": "orange"
+                "status": "hot",
+                "pill": {
+                  "text": "IsOwner: 403",
+                  "tone": "red",
+                  "icon": "alert"
+                }
+              },
+              "n3": {
+                "status": "dim",
+                "pill": {
+                  "text": "not used here",
+                  "tone": "grey"
+                }
               },
               "n6": {
                 "status": "dim",
-                "tone": "blue"
+                "pill": {
+                  "text": "never runs",
+                  "tone": "grey"
+                }
               }
             },
             "flows": [
               {
                 "path": [
+                  "n0",
+                  "n1",
                   "n2",
-                  "n4"
-                ],
-                "kind": "request"
-              },
-              {
-                "path": [
                   "n4",
                   "n5"
                 ],
-                "kind": "request"
+                "kind": "request",
+                "n": 1
+              },
+              {
+                "path": [
+                  "n5",
+                  "n0"
+                ],
+                "kind": "fail",
+                "n": 1,
+                "delay": 2.6,
+                "via": "above"
               }
             ],
             "card": {
@@ -27472,7 +27878,12 @@
               "hl": [
                 2
               ]
-            }
+            },
+            "look": [
+              "retrieve() calls get_object(), and get_object() calls check_object_permissions.",
+              "So has_object_permission runs for that one object.",
+              "Order 7 belongs to alice, so bob is refused with 403."
+            ]
           },
           {
             "title": "List view: no per-object check",
@@ -27483,44 +27894,85 @@
             ],
             "set": {
               "n0": {
-                "status": "ok",
-                "tone": "green"
+                "status": "hot",
+                "pill": {
+                  "text": "sees every order",
+                  "tone": "red",
+                  "icon": "alert"
+                }
               },
               "n1": {
                 "status": "ok",
-                "tone": "green"
+                "pill": null
               },
               "n2": {
                 "status": "ok",
-                "tone": "green"
+                "pill": {
+                  "text": "pass",
+                  "tone": "green",
+                  "icon": "check"
+                }
               },
-              "n3": {
-                "status": "live",
-                "tone": "orange"
+              "n4": {
+                "status": "dim",
+                "pill": {
+                  "text": "not called",
+                  "tone": "grey"
+                }
               },
               "n5": {
+                "status": "dim",
+                "pill": {
+                  "text": "never runs",
+                  "tone": "grey"
+                }
+              },
+              "n3": {
                 "status": "hot",
-                "tone": "red"
+                "pill": {
+                  "text": "no owner filter",
+                  "tone": "red",
+                  "icon": "alert"
+                }
               },
               "n6": {
-                "status": "dim",
-                "tone": "blue"
+                "status": "hot",
+                "pill": {
+                  "text": "returns all orders",
+                  "tone": "red",
+                  "icon": "alert"
+                }
               }
             },
             "flows": [
               {
                 "path": [
+                  "n0",
+                  "n1",
                   "n2",
                   "n3"
                 ],
-                "kind": "request"
+                "kind": "request",
+                "n": 1
               },
               {
                 "path": [
                   "n3",
-                  "n5"
+                  "n6"
                 ],
-                "kind": "fail"
+                "kind": "fail",
+                "n": 1,
+                "delay": 2.2
+              },
+              {
+                "path": [
+                  "n6",
+                  "n0"
+                ],
+                "kind": "fail",
+                "n": 1,
+                "delay": 3.0,
+                "via": "below"
               }
             ],
             "card": {
@@ -27530,7 +27982,12 @@
                 "----------------------------------  -----------------------------------",
                 "alice's, bob's and everyone else's  LEAK: nothing filtered the queryset"
               ]
-            }
+            },
+            "look": [
+              "list() never calls get_object().",
+              "So has_object_permission never runs for any order in the list.",
+              "Nothing filtered the queryset, so alice's, bob's and everyone else's orders come back."
+            ]
           },
           {
             "title": "Fix: filter the queryset",
@@ -27558,9 +28015,92 @@
                   2
                 ]
               }
+            ],
+            "set": {
+              "n0": {
+                "status": "ok",
+                "pill": {
+                  "text": "sees only bob's",
+                  "tone": "green",
+                  "icon": "check"
+                }
+              },
+              "n1": {
+                "status": "ok",
+                "pill": null
+              },
+              "n2": {
+                "status": "ok",
+                "pill": {
+                  "text": "pass",
+                  "tone": "green",
+                  "icon": "check"
+                }
+              },
+              "n4": {
+                "status": "dim",
+                "pill": null
+              },
+              "n5": {
+                "status": "dim",
+                "pill": null
+              },
+              "n3": {
+                "status": "live",
+                "pill": {
+                  "text": "filter(owner=user)",
+                  "tone": "green",
+                  "icon": "check"
+                }
+              },
+              "n6": {
+                "status": "ok",
+                "pill": {
+                  "text": "only bob's orders",
+                  "tone": "green",
+                  "icon": "check"
+                }
+              }
+            },
+            "flows": [
+              {
+                "path": [
+                  "n0",
+                  "n1",
+                  "n2",
+                  "n3"
+                ],
+                "kind": "request",
+                "n": 1
+              },
+              {
+                "path": [
+                  "n3",
+                  "n6"
+                ],
+                "kind": "request",
+                "n": 1,
+                "delay": 2.2
+              },
+              {
+                "path": [
+                  "n6",
+                  "n0"
+                ],
+                "kind": "response",
+                "n": 1,
+                "delay": 3.0,
+                "via": "below"
+              }
+            ],
+            "look": [
+              "get_queryset() now keeps only the user's own objects.",
+              "The list can only ever contain what bob may see.",
+              "The filter does the job the object check cannot do on a list."
             ]
           }
-        ]
+        ],
+        "arch": {}
       }
     ],
     "exercise": "Build an Order API with a ModelViewSet, a DefaultRouter, an owner-only permission and a serializer with a read-only total. Write the two tests above with APITestCase. Then deliberately remove the get_queryset filter and watch the list test fail, which proves that object-level permissions do not protect lists. Finally send a request with a client-supplied total and confirm it is ignored.",
@@ -27857,17 +28397,17 @@
             "predict": {
               "question": "test_a creates a user inside a TestCase. Does test_b in the same class see that user?",
               "options": [
-                "Yes, the data stays until the run ends",
                 "No, each test is rolled back",
+                "Yes, the data stays until the run ends",
                 "Only if test_a ran first"
               ],
-              "answer": 1,
+              "answer": 0,
               "why": "TestCase wraps each test in a transaction and rolls it back, so every test starts from the same clean state regardless of order."
             }
           },
           {
             "title": "Test A: inside a transaction",
-            "short": "Test A",
+            "short": "In a transaction",
             "tag": "technique",
             "body": [
               "TestCase starts a transaction before the test. The test creates a user, and queries see it."
@@ -27896,7 +28436,7 @@
           },
           {
             "title": "Rolled back at the end",
-            "short": "Rolled back at",
+            "short": "Rolled back",
             "tag": "technique",
             "body": [
               "When the test finishes, the transaction is rolled back instead of committed. The row never really existed."
@@ -28167,7 +28707,7 @@
           },
           {
             "title": "Test the failure paths too",
-            "short": "Test the",
+            "short": "Failure paths",
             "tag": "insight",
             "body": [
               "Most bugs live where the input is wrong or the dependency fails."
@@ -29539,7 +30079,7 @@
           },
           {
             "title": "When a proxy is involved",
-            "short": "When a proxy is",
+            "short": "Via a proxy",
             "tag": "technique",
             "body": [
               "In production a gateway such as Nginx sits in front of your app. Its errors tell you where to look."
@@ -29786,10 +30326,10 @@
               "question": "What is the difference between Cache-Control no-cache and no-store?",
               "options": [
                 "They are the same",
-                "no-cache allows storing but forces revalidation before reuse. no-store forbids storing",
-                "no-store allows storing but forces revalidation"
+                "no-store allows storing but forces revalidation",
+                "no-cache allows storing but forces revalidation before reuse. no-store forbids storing"
               ],
-              "answer": 1,
+              "answer": 2,
               "why": "MDN: no-cache does not prevent storing a response but prevents reusing it without revalidation, while no-store means do not store it in any cache."
             },
             "set": {
@@ -31035,11 +31575,11 @@
             "predict": {
               "question": "In the TCP three-way handshake, which message does the browser send first?",
               "options": [
-                "ACK",
                 "SYN",
+                "ACK",
                 "SYN-ACK"
               ],
-              "answer": 1,
+              "answer": 0,
               "why": "The initiator sends SYN, the server replies SYN-ACK, and the initiator sends ACK."
             }
           },
@@ -31646,7 +32186,7 @@
           },
           {
             "title": "Everything in one zone",
-            "short": "Everything in",
+            "short": "One zone",
             "tag": "technique",
             "body": [
               "The app and database all live in AZ a. It works, until something happens to AZ a."
@@ -32011,7 +32551,7 @@
           },
           {
             "title": "Narrow it to the task",
-            "short": "Narrow it to",
+            "short": "Narrowed",
             "tag": "technique",
             "body": [
               "Name the specific actions on the specific resource the app needs."
@@ -32384,10 +32924,10 @@
               "question": "console.log('A'); setTimeout(() => console.log('B'), 0); Promise.resolve().then(() => console.log('C')); console.log('D'). What is the output order?",
               "options": [
                 "A, B, C, D",
-                "A, D, C, B",
-                "A, D, B, C"
+                "A, D, B, C",
+                "A, D, C, B"
               ],
-              "answer": 1,
+              "answer": 2,
               "why": "Synchronous code first (A, D). Then the microtask queue is drained (C). Only then does the loop run the next task, the timer (B). Microtasks have priority over tasks."
             },
             "set": {
@@ -32422,7 +32962,7 @@
           },
           {
             "title": "Run the synchronous code",
-            "short": "Run the",
+            "short": "Sync code",
             "tag": "technique",
             "body": [
               "The main script runs to completion first. A and D print. The timer callback is handed to the task queue and the promise callback to the microtask queue."
@@ -32800,7 +33340,7 @@
           },
           {
             "title": "Cut it into pieces",
-            "short": "Cut it into",
+            "short": "In pieces",
             "tag": "technique",
             "body": [
               "Process 200 items at a time and yield between pieces. Between pieces the loop can paint and handle the click."
@@ -33624,7 +34164,7 @@
           },
           {
             "title": "Delete the first row",
-            "short": "Delete the",
+            "short": "Delete row 1",
             "tag": "technique",
             "body": [
               "The data is now [Call, Pay]. With index keys, React matches by position: key 0 is now 'Call'."
@@ -34336,7 +34876,7 @@
         "steps": [
           {
             "title": "Tab through the page",
-            "short": "Tab through the",
+            "short": "Tab through",
             "tag": "technique",
             "body": [
               "Press Tab. Focus should move through every control in a sensible order, and you should always see where it is."
@@ -34369,7 +34909,7 @@
           },
           {
             "title": "A div that looks like a button",
-            "short": "A div that",
+            "short": "A fake button",
             "tag": "technique",
             "body": [
               "It is not reachable with Tab, does not react to Enter or Space, and a screen reader does not announce it as a button."
@@ -35533,7 +36073,7 @@
           },
           {
             "title": "The job is re-run",
-            "short": "The job is",
+            "short": "Re-run",
             "tag": "technique",
             "body": [
               "A retry, or an operator re-running a failed day. This is normal."
@@ -35913,7 +36453,7 @@
           },
           {
             "title": "The log is durable",
-            "short": "The log is",
+            "short": "Durable log",
             "tag": "technique",
             "body": [
               "Kafka keeps events after they are read. A consumer can go back and re-read, which is how you fix a bug and reprocess history.",
@@ -35937,7 +36477,7 @@
           },
           {
             "title": "Choose from the requirement",
-            "short": "Choose from the",
+            "short": "Pick by need",
             "tag": "insight",
             "body": [
               "Most analytics does not need seconds. Pick the simplest thing that meets the freshness the business needs."
@@ -36683,10 +37223,10 @@
               "question": "An SLO is 99.9% availability over 30 days. About how much downtime does that allow?",
               "options": [
                 "About 4 minutes",
-                "About 43 minutes",
-                "About 7 hours"
+                "About 7 hours",
+                "About 43 minutes"
               ],
-              "answer": 1,
+              "answer": 2,
               "why": "0.1% of 30 days is 0.001 x 43,200 minutes, about 43 minutes. The SRE book also says 100% is unrealistic and undesirable, which is why an error budget exists."
             },
             "set": {
@@ -37369,11 +37909,11 @@
             "predict": {
               "question": "When should you declare an incident?",
               "options": [
-                "Only once the root cause is known",
                 "Early, if customers see it, a second team is needed, or it is unsolved after an hour",
+                "Only once the root cause is known",
                 "Never, until management asks"
               ],
-              "answer": 1,
+              "answer": 0,
               "why": "The SRE book: it is better to declare an incident early and then find a simple fix and close it out. Any of its three conditions means it is an incident."
             }
           },
@@ -37800,7 +38340,7 @@
           },
           {
             "title": "Actions that fix the system",
-            "short": "Actions that",
+            "short": "System fixes",
             "tag": "solution",
             "body": [
               "Good action items change the system and have an owner and a date.",
@@ -38067,7 +38607,7 @@
         "steps": [
           {
             "title": "Write the desired state",
-            "short": "Write the",
+            "short": "Desired state",
             "tag": "technique",
             "body": [
               "A file says what should exist. Nothing is created yet."
@@ -38370,7 +38910,7 @@
           },
           {
             "title": "Reproduce an environment",
-            "short": "Reproduce an",
+            "short": "Reproduce",
             "tag": "technique",
             "body": [
               "The same code with different variables builds staging and production identically."
@@ -38959,10 +39499,10 @@
               "question": "You write df.filter(...).select(...).groupBy(...).sum() in Spark and nothing else. How much data has been processed?",
               "options": [
                 "All of it",
-                "None yet, transformations are lazy",
-                "Only the filtered rows"
+                "Only the filtered rows",
+                "None yet, transformations are lazy"
               ],
-              "answer": 1,
+              "answer": 2,
               "why": "The Spark docs: all transformations are lazy and are only computed when an action requires a result to be returned to the driver."
             },
             "set": {
@@ -39271,7 +39811,7 @@
         "steps": [
           {
             "title": "Data starts in partitions",
-            "short": "Data starts in",
+            "short": "Partitions",
             "tag": "technique",
             "body": [
               "Rows are spread across partitions on different machines, in no useful order."
@@ -39375,7 +39915,7 @@
           },
           {
             "title": "After the shuffle",
-            "short": "After the",
+            "short": "After shuffle",
             "tag": "technique",
             "body": [
               "Rows are regrouped by key. This is the shuffle: the docs call it a complex and costly operation."
@@ -39704,7 +40244,7 @@
           },
           {
             "title": "When not to cache",
-            "short": "When not to",
+            "short": "Skip caching",
             "tag": "insight",
             "body": [
               "If you use a result once, caching only costs memory. Use it when a result is reused, as the docs say, and leave the default level if the data fits."
@@ -39986,11 +40526,11 @@
             "predict": {
               "question": "A model scores 100% on its training data and 71% on held-out data. What is this called?",
               "options": [
-                "Underfitting",
                 "Overfitting",
+                "Underfitting",
                 "Good generalization"
               ],
-              "answer": 1,
+              "answer": 0,
               "why": "scikit-learn calls a model that does well on the data it saw but fails on unseen data overfitting. The large train-test gap is the sign."
             },
             "set": {
@@ -40070,7 +40610,7 @@
           },
           {
             "title": "The gap is the signal",
-            "short": "The gap is the",
+            "short": "The gap",
             "tag": "technique",
             "body": [
               "A big gap between training and test scores is the signature of overfitting."
@@ -40108,7 +40648,7 @@
           },
           {
             "title": "Judge only on held-out data",
-            "short": "Judge only on",
+            "short": "Held-out data",
             "tag": "insight",
             "body": [
               "scikit-learn: testing on the same data you trained on is a methodological mistake, because a model that repeats the labels scores perfectly yet predicts nothing useful.",
@@ -40273,10 +40813,10 @@
               "question": "1% of transactions are fraud. A model predicts 'not fraud' for every one. What is its accuracy?",
               "options": [
                 "About 1%",
-                "About 50%",
-                "About 99%"
+                "About 99%",
+                "About 50%"
               ],
-              "answer": 2,
+              "answer": 1,
               "why": "It is right on the 99% that are not fraud, so accuracy is 99%, yet it catches no fraud (recall 0). That is why accuracy misleads on imbalanced data."
             },
             "set": {
@@ -40377,7 +40917,7 @@
           },
           {
             "title": "Move the threshold",
-            "short": "Move the",
+            "short": "Threshold",
             "tag": "insight",
             "body": [
               "Lowering the threshold flags more emails. Recall rises, and precision can fall as more good mail is flagged."
@@ -40952,10 +41492,10 @@
               "question": "A feature is computed by different code at training time and serving time, and no errors are raised. What is this problem called?",
               "options": [
                 "Overfitting",
-                "Training-serving skew",
-                "Concept drift"
+                "Concept drift",
+                "Training-serving skew"
               ],
-              "answer": 1,
+              "answer": 2,
               "why": "The Rules of ML define training-serving skew as a difference between performance during training and performance during serving, and advise monitoring it explicitly."
             },
             "set": {
@@ -41023,7 +41563,7 @@
           },
           {
             "title": "No error is raised",
-            "short": "No error is",
+            "short": "Silent failure",
             "tag": "technique",
             "body": [
               "Both values are valid numbers. Nothing crashes, so only monitoring can find it."
@@ -41796,7 +42336,7 @@
         "steps": [
           {
             "title": "Frame the decision",
-            "short": "Frame the",
+            "short": "Frame it",
             "tag": "technique",
             "body": [
               "Say what the model decides and what mistakes cost."
@@ -42083,11 +42623,11 @@
             "predict": {
               "question": "Missing a fraudulent payment costs far more than a false alarm. Which way do you usually move the threshold?",
               "options": [
-                "Raise it to block fewer payments",
                 "Lower it to catch more fraud, accepting more false alarms",
+                "Raise it to block fewer payments",
                 "Leave it at 0.5 regardless"
               ],
-              "answer": 1,
+              "answer": 0,
               "why": "Lowering the threshold raises recall (more fraud caught) at the price of precision. Choose it from the relative cost of each kind of mistake."
             }
           },
@@ -42807,12 +43347,12 @@
             "predict": {
               "question": "The hit rate rises from 90% to 99%. How much less traffic does the database receive?",
               "options": [
+                "About 10 times less",
                 "About 9% less",
                 "About half",
-                "About 10 times less",
                 "No change"
               ],
-              "answer": 2,
+              "answer": 0,
               "why": "Misses are what reach the database: 10 in every 100 reads at 90%, but only 1 in every 100 at 99%. That is one tenth as many."
             }
           },
@@ -45244,11 +45784,11 @@
               "question": "With keys assigned by key mod N, going from 3 to 4 servers: how many of the 12 keys keep their server?",
               "options": [
                 "Nearly all, 11 of 12",
-                "About half, 6 of 12",
                 "Only 3 of 12",
+                "About half, 6 of 12",
                 "None"
               ],
-              "answer": 2,
+              "answer": 1,
               "why": "Only keys 0, 1 and 2 have the same owner under mod 3 and mod 4. The other 9 move, which is 75%."
             }
           },
@@ -46802,11 +47342,11 @@
               "question": "A worker sends the receipt email, then crashes before acknowledging the job. What happens to the job?",
               "options": [
                 "It is lost",
-                "It is redelivered and may send the email again",
                 "The queue deletes it",
+                "It is redelivered and may send the email again",
                 "It goes straight to the dead-letter queue"
               ],
-              "answer": 1,
+              "answer": 2,
               "why": "No acknowledgement arrived, so the queue redelivers the job. The email can be sent twice, which is why jobs must be idempotent."
             }
           },
@@ -47619,10 +48159,10 @@
               "options": [
                 "100",
                 "150",
-                "200",
-                "0"
+                "0",
+                "200"
               ],
-              "answer": 2,
+              "answer": 3,
               "why": "100 in the last second of one minute and 100 in the first second of the next: 200 in about 2 seconds."
             }
           },
@@ -50647,10 +51187,10 @@
               "options": [
                 "About 3.5 thousand",
                 "About 3.5 million",
-                "About 3.5 billion",
-                "About 3.5 trillion"
+                "About 3.5 trillion",
+                "About 3.5 billion"
               ],
-              "answer": 3,
+              "answer": 2,
               "why": "62^7 = 3,521,614,606,208, about 3.5 trillion."
             }
           },
@@ -52478,11 +53018,11 @@
               "question": "The database query gets 10 times slower, 35 ms to 350 ms. The total page load was 155 ms. Roughly what is it now?",
               "options": [
                 "About 1,550 ms (10 times)",
-                "About 470 ms (3 times)",
                 "About 190 ms",
-                "Unchanged"
+                "Unchanged",
+                "About 470 ms (3 times)"
               ],
-              "answer": 1,
+              "answer": 3,
               "why": "Only the query got slower: 155 - 35 + 350 = 470 ms, about 3 times. The slow step dominates, but the other steps still count."
             }
           },
@@ -53300,12 +53840,12 @@
             "predict": {
               "question": "Alice logs in on Server 1, which keeps her session in its own memory. Her next request goes to Server 2. What does she see?",
               "options": [
-                "Still logged in",
                 "Logged out",
+                "Still logged in",
                 "A server error",
                 "Nothing different"
               ],
-              "answer": 1,
+              "answer": 0,
               "why": "Server 2 has no record of her session, so she appears logged out. Sessions must live in a shared store."
             }
           },
@@ -54187,11 +54727,11 @@
               "question": "You check 'if x in seen_list' for each of n items. What is the total time?",
               "options": [
                 "O(n)",
-                "O(n log n)",
                 "O(n^2)",
+                "O(n log n)",
                 "O(1)"
               ],
-              "answer": 2,
+              "answer": 1,
               "why": "Each 'in' on a list scans it, O(n), and it runs n times. With a set the check is O(1) on average and the whole loop is O(n)."
             },
             "set": {
@@ -57022,11 +57562,11 @@
               "question": "In a list of 5 nodes, slow moves 1 step and fast moves 2 steps per turn. Where is slow when fast reaches the last node?",
               "options": [
                 "Node 2",
-                "Node 3",
                 "Node 4",
+                "Node 3",
                 "Node 5"
               ],
-              "answer": 1,
+              "answer": 2,
               "why": "After 2 turns fast is on node 5 (1 to 3 to 5) and slow is on node 3, the middle."
             }
           },
@@ -57620,11 +58160,11 @@
               "question": "data = [('red', 1), ('blue', 1), ('red', 2), ('blue', 2)]. After sorting by the color only, which comes first among the two blue items?",
               "options": [
                 "('blue', 2)",
-                "('blue', 1)",
                 "It is random",
-                "Python raises an error"
+                "Python raises an error",
+                "('blue', 1)"
               ],
-              "answer": 1,
+              "answer": 3,
               "why": "Python's sort is stable, so equal keys keep their original order: ('blue', 1) stays before ('blue', 2)."
             },
             "set": {
@@ -58425,12 +58965,12 @@
             "predict": {
               "question": "In-order traversal of a binary search tree prints the values in which order?",
               "options": [
-                "Largest to smallest",
                 "Sorted, smallest to largest",
+                "Largest to smallest",
                 "Level by level",
                 "Random"
               ],
-              "answer": 1,
+              "answer": 0,
               "why": "Left, node, right on a BST always yields ascending order. That is also how you check a tree is a valid BST."
             }
           },
@@ -60445,11 +60985,11 @@
               "question": "In backtracking, why do you append path[:] (a copy) to the results instead of path?",
               "options": [
                 "To save memory",
-                "Because path keeps changing after you record it",
                 "Because lists cannot be appended",
-                "To sort it"
+                "To sort it",
+                "Because path keeps changing after you record it"
               ],
-              "answer": 1,
+              "answer": 3,
               "why": "The same list object is modified as the search continues. Storing it directly means every saved answer ends up pointing at the one final, empty list. Copy it at the moment you record it."
             },
             "set": {
@@ -61679,11 +62219,11 @@
               "question": "You add PushNotifier(Notifier). Which existing class must you edit to support it?",
               "options": [
                 "OrderService",
-                "EmailNotifier",
                 "None of them",
+                "EmailNotifier",
                 "Notifier and OrderService"
               ],
-              "answer": 2,
+              "answer": 1,
               "why": "OrderService only knows the Notifier interface, so a new implementation plugs in without editing any existing class. You pass the new object in where the service is created."
             }
           },
@@ -62691,11 +63231,11 @@
               "question": "A driver unparks twice with the same ticket. What should the second call do?",
               "options": [
                 "Charge again",
-                "Raise an error because the ticket is already used",
                 "Return 0 silently",
-                "Free another spot"
+                "Free another spot",
+                "Raise an error because the ticket is already used"
               ],
-              "answer": 1,
+              "answer": 3,
               "why": "A used ticket must not be accepted again: it could free a spot that now holds a different car. Remove the ticket on the first unpark and raise on an unknown ticket."
             }
           },
@@ -63207,12 +63747,12 @@
             "predict": {
               "question": "After get('b'), which key is the least recently used (next to be evicted)?",
               "options": [
+                "c",
                 "a",
                 "b",
-                "c",
                 "It is random"
               ],
-              "answer": 2,
+              "answer": 0,
               "why": "The order before was a, b, c from most to least recent. Reading b moves it to the front: b, a, c. The back of the list, c, is next to go."
             }
           },
@@ -64673,11 +65213,11 @@
             "predict": {
               "question": "What is the bug in 'read the seat, then write the seat'?",
               "options": [
-                "The read is too slow",
                 "Another request can slip in between the two steps",
+                "The read is too slow",
                 "The database loses data"
               ],
-              "answer": 1,
+              "answer": 0,
               "why": "The check and the change are separate, so two requests can both pass the check."
             }
           },
@@ -65738,10 +66278,10 @@
               "question": "Split 100 cents equally among 3 people with whole cents. What does the first person pay?",
               "options": [
                 "33",
-                "34",
-                "33.33"
+                "33.33",
+                "34"
               ],
-              "answer": 1,
+              "answer": 2,
               "why": "Each gets 33 and the one leftover cent goes to the first person, so 34, 33, 33."
             }
           },
@@ -66121,11 +66661,11 @@
               "question": "Which kind of round appears in every big-company software engineer loop described in this lesson?",
               "options": [
                 "A database design round",
-                "A coding round on data structures and algorithms",
                 "A take-home project",
+                "A coding round on data structures and algorithms",
                 "A trivia quiz"
               ],
-              "answer": 1,
+              "answer": 2,
               "why": "Amazon, Meta, Microsoft and the Google summaries all include coding on data structures and algorithms. Databases appear only as one topic among many."
             },
             "set": {
@@ -66880,11 +67420,11 @@
               "question": "In two-sum the brute force checks every pair. What is the bottleneck a hash map removes?",
               "options": [
                 "Reading the input",
-                "The inner search for the matching value",
                 "The sort",
-                "The output"
+                "The output",
+                "The inner search for the matching value"
               ],
-              "answer": 1,
+              "answer": 3,
               "why": "For each x the inner loop searches for target - x, which costs O(n). A dict gives that lookup in O(1) on average, so the whole thing is O(n)."
             },
             "set": {
@@ -67715,12 +68255,12 @@
             "predict": {
               "question": "throttle(fn, 100) is called five times in a row within 1 ms, with arguments 1 to 5. Which calls reach fn?",
               "options": [
+                "1 immediately, then 5 after about 100 ms",
                 "Only 1",
                 "Only 5",
-                "1 immediately, then 5 after about 100 ms",
                 "All five"
               ],
-              "answer": 2,
+              "answer": 0,
               "why": "The first call runs at once (leading edge). The calls with 2 to 4 are overwritten, and the last arguments (5) run once the interval has passed (trailing edge)."
             }
           },
@@ -68810,11 +69350,11 @@
               "question": "The list has 10,000 rows of 50 px in a 600 px viewport. About how many rows should a windowed list render?",
               "options": [
                 "10,000",
-                "About 12 plus a few extra",
                 "About 1,000",
+                "About 12 plus a few extra",
                 "Exactly 1"
               ],
-              "answer": 1,
+              "answer": 2,
               "why": "600 / 50 = 12 visible rows. With a small overscan of a few rows above and below it is still only a couple of dozen, not 10,000."
             }
           },
@@ -70040,11 +70580,11 @@
               "question": "Three jobs need 5, 3 and 8 time units and all arrive at once. Compared with first-in-first-out, what does round robin with a slice of 2 do to the AVERAGE turnaround time?",
               "options": [
                 "Makes it lower",
-                "Makes it higher",
                 "Makes no difference",
-                "Makes it zero"
+                "Makes it zero",
+                "Makes it higher"
               ],
-              "answer": 1,
+              "answer": 3,
               "why": "FIFO finishes at 5, 8 and 16 (average 9.67). Round robin finishes at 12, 9 and 16 (average 12.33): worse turnaround, but every job starts within 4 units (better response time)."
             }
           },
@@ -70682,12 +71222,12 @@
             "predict": {
               "question": "Two threads each run counter += 1 on a counter that starts at 50 and the unlucky interleaving happens. What is the final value?",
               "options": [
-                "50",
                 "51",
+                "50",
                 "52",
                 "It crashes"
               ],
-              "answer": 1,
+              "answer": 0,
               "why": "Both threads read 50 and both write 51. One increment is lost, so the result is 51, not 52."
             }
           },
@@ -71387,12 +71927,12 @@
             "predict": {
               "question": "What should the high-level design do first?",
               "options": [
-                "Satisfy the functional requirements simply",
                 "Optimize the database with sharding",
+                "Satisfy the functional requirements simply",
                 "Pick the programming language",
                 "Add a cache everywhere"
               ],
-              "answer": 0,
+              "answer": 1,
               "why": "Get a working design for each endpoint first. Optimizations belong in the deep dives, where you can tie each one to a non-functional requirement."
             }
           },
@@ -71833,10 +72373,10 @@
               "options": [
                 "Main memory reference (100 ns)",
                 "Round trip within a datacenter (500 microseconds)",
-                "Read 4 KB randomly from SSD (150 microseconds)",
-                "Packet California to the Netherlands and back (150 ms)"
+                "Packet California to the Netherlands and back (150 ms)",
+                "Read 4 KB randomly from SSD (150 microseconds)"
               ],
-              "answer": 3,
+              "answer": 2,
               "why": "150 ms is 150,000 microseconds, 300 times a datacenter round trip. That is why you put data near users (CDN, regional replicas)."
             },
             "set": {
@@ -72461,11 +73001,11 @@
               "question": "A request passes through three components, each 99.9% available. What is the availability of the path?",
               "options": [
                 "99.9%",
-                "About 99.7%",
                 "99.99%",
-                "About 97%"
+                "About 97%",
+                "About 99.7%"
               ],
-              "answer": 1,
+              "answer": 3,
               "why": "Probabilities multiply: 0.999 cubed is about 0.997, so 99.7%, which is roughly 26 hours of downtime a year instead of under 9."
             }
           },
@@ -72990,12 +73530,12 @@
             "predict": {
               "question": "During the partition B must keep reads consistent. What does it do?",
               "options": [
-                "Returns x = 1 anyway",
                 "Refuses or times out until it can reach A",
+                "Returns x = 1 anyway",
                 "Returns x = 2",
                 "Deletes x"
               ],
-              "answer": 1,
+              "answer": 0,
               "why": "A consistent system cannot return a value that might be stale, so it rejects the request. That is the availability cost of choosing consistency."
             }
           },
@@ -74479,11 +75019,11 @@
               "question": "Orders calls Payments, which calls a bank, each at 99.9% availability, all synchronously. What happens to Orders' availability?",
               "options": [
                 "It is 99.9%",
-                "It is lower than 99.9%",
                 "It is higher",
+                "It is lower than 99.9%",
                 "It is unaffected"
               ],
-              "answer": 1,
+              "answer": 2,
               "why": "Synchronous dependencies multiply: Orders is only as available as the product of the services it needs. That is Fowler's 'multiplicative effect of downtime'."
             }
           },
@@ -75381,10 +75921,10 @@
               "question": "A client sends its own X-Forwarded-For header straight to your app. Should the app trust it?",
               "options": [
                 "Yes, always",
-                "No, only when the direct peer is your own proxy",
-                "Only for HTTPS"
+                "Only for HTTPS",
+                "No, only when the direct peer is your own proxy"
               ],
-              "answer": 1,
+              "answer": 2,
               "why": "Anyone can send the header. Trust it only when it comes through a proxy you control."
             }
           },
@@ -75942,11 +76482,11 @@
             "predict": {
               "question": "A query filters on a date in February. How many of the three monthly partitions does the planner read?",
               "options": [
-                "All three",
                 "Only February",
+                "All three",
                 "None"
               ],
-              "answer": 1,
+              "answer": 0,
               "why": "Partition pruning skips partitions that cannot contain matching rows."
             }
           },
@@ -76695,10 +77235,10 @@
               "question": "What happens if the app sends an INSERT to a hot standby?",
               "options": [
                 "It is saved and copied to the primary",
-                "It fails with a read-only error",
-                "It is queued until later"
+                "It is queued until later",
+                "It fails with a read-only error"
               ],
-              "answer": 1,
+              "answer": 2,
               "why": "A hot standby session is read-only, so writes are rejected."
             }
           },
@@ -76854,11 +77394,11 @@
             "predict": {
               "question": "How can the app avoid showing a user stale data right after they write?",
               "options": [
-                "Disable replicas",
                 "Send that user's reads to the primary for a short time",
+                "Disable replicas",
                 "Read twice and pick the larger"
               ],
-              "answer": 1,
+              "answer": 0,
               "why": "Read-your-writes: use the primary for that user until replicas have caught up."
             }
           },
@@ -78066,10 +78606,10 @@
               "question": "Can the browser send data to the server over an SSE connection?",
               "options": [
                 "Yes, both ways",
-                "No, it is one-way",
-                "Only with HTTP/2"
+                "Only with HTTP/2",
+                "No, it is one-way"
               ],
-              "answer": 1,
+              "answer": 2,
               "why": "SSE is a one-way connection. The client uses a normal request to send data."
             }
           },
@@ -78170,11 +78710,11 @@
             "predict": {
               "question": "Which status code does the server send to accept a WebSocket upgrade?",
               "options": [
-                "200 OK",
                 "101 Switching Protocols",
+                "200 OK",
                 "301 Moved Permanently"
               ],
-              "answer": 1,
+              "answer": 0,
               "why": "101 Switching Protocols, with the Sec-WebSocket-Accept header."
             }
           },
@@ -79326,10 +79866,10 @@
               "question": "Which of these is idempotent but not safe?",
               "options": [
                 "GET",
-                "PUT",
-                "POST"
+                "POST",
+                "PUT"
               ],
-              "answer": 1,
+              "answer": 2,
               "why": "PUT replaces the resource, so repeating it has the same effect, but it changes server state, so it is not safe."
             }
           },
@@ -80112,11 +80652,11 @@
             "predict": {
               "question": "Why can random UUIDs hurt a big table's index?",
               "options": [
-                "They are too long to store",
                 "New rows land at random places in the index",
+                "They are too long to store",
                 "They are not unique"
               ],
-              "answer": 1,
+              "answer": 0,
               "why": "Non-time-ordered ids have poor index locality: inserts are scattered."
             }
           },
@@ -80691,10 +81231,10 @@
               "question": "Why release with compare-and-delete and not a plain DEL?",
               "options": [
                 "DEL is slower",
-                "A plain DEL may remove another client's lock",
-                "DEL does not work in Redis"
+                "DEL does not work in Redis",
+                "A plain DEL may remove another client's lock"
               ],
-              "answer": 1,
+              "answer": 2,
               "why": "If your lease expired, the key may now hold someone else's value."
             }
           },
@@ -80849,11 +81389,11 @@
             "predict": {
               "question": "A holds token 33. B was granted 34 and wrote. A writes with 33. What does a fencing-aware storage do?",
               "options": [
-                "Accepts it, last write wins",
                 "Rejects it, 33 is lower than 34",
+                "Accepts it, last write wins",
                 "Asks the lock service"
               ],
-              "answer": 1,
+              "answer": 0,
               "why": "It has seen 34, so any lower token is stale and is rejected."
             }
           },
@@ -81420,11 +81960,11 @@
               "question": "A user with 2 million followers posts once. How many timeline inserts does fan-out on write perform?",
               "options": [
                 "1",
-                "About 2 million",
                 "About 2,000",
+                "About 2 million",
                 "None, it is lazy"
               ],
-              "answer": 1,
+              "answer": 2,
               "why": "One insert per follower: about 2 million. Doing that in the request would be far too slow, so it runs asynchronously, and it is the reason celebrities need special handling."
             }
           },
@@ -82049,11 +82589,11 @@
               "question": "1,000 fetcher threads all pull URLs for the same host at once. What is the problem?",
               "options": [
                 "None, more parallelism is better",
-                "The host is overloaded and may block you",
                 "The frontier is empty",
-                "robots.txt is ignored by the host"
+                "robots.txt is ignored by the host",
+                "The host is overloaded and may block you"
               ],
-              "answer": 1,
+              "answer": 3,
               "why": "Parallelism must be across hosts, not within one. Per-host queues with a delay keep the crawl polite and avoid being blocked."
             }
           },
@@ -82664,12 +83204,12 @@
             "predict": {
               "question": "N=3 with W=2 and R=2. One replica is down. Can writes and reads still succeed?",
               "options": [
-                "No, all three are needed",
                 "Yes, 2 of 3 are enough for both",
+                "No, all three are needed",
                 "Only writes",
                 "Only reads"
               ],
-              "answer": 1,
+              "answer": 0,
               "why": "Two replicas still acknowledge, so W=2 and R=2 are both met. R + W = 4 > 3, so reads still overlap writes."
             }
           },
@@ -83929,11 +84469,11 @@
               "question": "A provider returns 'invalid device token'. Should the worker retry?",
               "options": [
                 "Yes, indefinitely",
-                "No, it is a permanent failure: mark the token invalid",
                 "Yes, immediately three times",
+                "No, it is a permanent failure: mark the token invalid",
                 "Delete the user"
               ],
-              "answer": 1,
+              "answer": 2,
               "why": "Retrying cannot fix a permanently bad token. Retry only transient failures (timeouts, 5xx), and remove or flag the token."
             }
           },
@@ -84437,11 +84977,11 @@
               "question": "Each trie node stores its top 5 completions. What does a lookup for 'ha' cost?",
               "options": [
                 "Scanning all stored queries",
-                "Walking 2 nodes and returning a stored list",
                 "A database join",
-                "Sorting all words under 'h'"
+                "Sorting all words under 'h'",
+                "Walking 2 nodes and returning a stored list"
               ],
-              "answer": 1,
+              "answer": 3,
               "why": "The answer is precomputed at the node: walk two edges and return its list, so the cost depends on the prefix length, not on the data size."
             }
           },
@@ -84992,12 +85532,12 @@
             "predict": {
               "question": "You edit one paragraph in a 40 MB document (ten 4 MB blocks) and the edit changes one block. How much does the client upload?",
               "options": [
-                "All 40 MB",
                 "About 4 MB: the changed block",
+                "All 40 MB",
                 "Nothing",
                 "The whole file twice"
               ],
-              "answer": 1,
+              "answer": 0,
               "why": "Only the changed block hash is new, so the server's 'need blocks' reply lists just that one: about 4 MB. That is the benefit of content-addressed blocks."
             }
           },
@@ -86055,11 +86595,11 @@
               "question": "Which index idea groups points that are close in 2D into the same bucket?",
               "options": [
                 "Sorting by latitude only",
-                "Splitting space into cells and bucketing points by cell",
                 "Sorting by user id",
+                "Splitting space into cells and bucketing points by cell",
                 "A hash of the user's name"
               ],
-              "answer": 1,
+              "answer": 2,
               "why": "A grid or tree over space puts nearby points in the same or adjacent cells, so a query looks only at a few cells instead of the whole table."
             }
           },
@@ -86674,11 +87214,11 @@
               "question": "A payment request times out after the bank may have charged the card. The client retries the same request. What is the risk?",
               "options": [
                 "None, the bank detects it",
-                "The customer is charged twice",
                 "The order is deleted",
-                "The retry is always rejected"
+                "The retry is always rejected",
+                "The customer is charged twice"
               ],
-              "answer": 1,
+              "answer": 3,
               "why": "The server cannot know whether the first attempt succeeded, so a blind retry can charge again. The fix is to make the operation idempotent."
             }
           },
@@ -87997,12 +88537,12 @@
             "predict": {
               "question": "tp = 15, fp = 5, fn = 85. What are precision and recall?",
               "options": [
-                "75% and 15%",
                 "15% and 75%",
+                "75% and 15%",
                 "99% and 99%",
                 "75% and 75%"
               ],
-              "answer": 0,
+              "answer": 1,
               "why": "precision = 15 / (15 + 5) = 75%. recall = 15 / (15 + 85) = 15%. High precision with low recall is the signature of a cautious classifier."
             }
           },
@@ -88160,11 +88700,11 @@
               "question": "Both groups have the same true rate. You check significance at 5% after every 10 observations and stop the first time it shows. What happens to the false positive rate?",
               "options": [
                 "It stays at 5%",
-                "It rises far above 5%",
                 "It falls below 5%",
+                "It rises far above 5%",
                 "It becomes 0%"
               ],
-              "answer": 1,
+              "answer": 2,
               "why": "Every extra look is another chance to be fooled by noise. Repeated significance testing always increases the false positive rate; in a simulation of this kind it rises to about a quarter."
             }
           },
@@ -88707,12 +89247,12 @@
             "predict": {
               "question": "User A and user B have liked many of the same videos. B also liked video 7, which A has not seen. What does collaborative filtering do?",
               "options": [
-                "Recommends video 7 to A",
                 "Recommends the opposite of video 7",
                 "Needs video 7's text",
-                "Ignores B"
+                "Ignores B",
+                "Recommends video 7 to A"
               ],
-              "answer": 0,
+              "answer": 3,
               "why": "Collaborative filtering assumes similar users like similar items, so it recommends what similar users liked that this user has not seen."
             }
           },
@@ -89245,12 +89785,12 @@
             "predict": {
               "question": "width: 350px; padding: 25px; border: 5px solid, with the default box-sizing. How wide is the box on the page (without margin)?",
               "options": [
+                "410 px",
                 "350 px",
                 "380 px",
-                "410 px",
                 "360 px"
               ],
-              "answer": 2,
+              "answer": 0,
               "why": "The default adds padding and border to the content width: 350 + 25 + 25 + 5 + 5 = 410. With box-sizing: border-box it would be 350."
             }
           },
@@ -89951,12 +90491,12 @@
             "predict": {
               "question": "State has isSending and isSent booleans. How many combinations are possible, and how many make sense?",
               "options": [
-                "4 possible, 3 make sense",
                 "2 possible, 2 make sense",
+                "4 possible, 3 make sense",
                 "4 possible, 4 make sense",
                 "3 possible, 3 make sense"
               ],
-              "answer": 0,
+              "answer": 1,
               "why": "Two booleans give four combinations, but 'sending and sent at the same time' is impossible in reality, which leaves three meaningful states. One status variable has exactly the three real values."
             }
           },
@@ -90720,11 +91260,11 @@
               "question": "The sum is 12 and the target is 10. Which pointer should move?",
               "options": [
                 "Move left to the right",
-                "Move right to the left",
                 "Move both",
+                "Move right to the left",
                 "Stop: no pair exists"
               ],
-              "answer": 1,
+              "answer": 2,
               "why": "The sum is too big and the list is sorted, so only a smaller right value can help. 11 can never be in a pair that sums to 10, so right moves in."
             }
           },
@@ -91311,12 +91851,12 @@
             "predict": {
               "question": "The window sum is 7 and the window slides: 3 enters and 1 leaves. What is the new sum?",
               "options": [
-                "9",
                 "10",
                 "11",
-                "7"
+                "7",
+                "9"
               ],
-              "answer": 0,
+              "answer": 3,
               "why": "7 + 3 - 1 = 9. Add the entering value and subtract the leaving value; the window is never summed again."
             }
           },
@@ -92351,12 +92891,12 @@
             "predict": {
               "question": "union(1, 3) is called. What does it compare?",
               "options": [
-                "The roots of 1 and 3",
                 "The values 1 and 3",
+                "The roots of 1 and 3",
                 "All members of both groups",
                 "The sizes of the two groups only"
               ],
-              "answer": 0,
+              "answer": 1,
               "why": "It calls find on both items and compares their roots. If the roots are equal the items are already connected; otherwise it links the roots."
             }
           },
@@ -93465,11 +94005,11 @@
               "question": "A sorted set holds 10 million players. What is the cost of ZINCRBY on one player?",
               "options": [
                 "O(1)",
-                "O(log N)",
                 "O(N)",
-                "O(N log N)"
+                "O(N log N)",
+                "O(log N)"
               ],
-              "answer": 1,
+              "answer": 3,
               "why": "Redis documents ZADD and ZINCRBY as O(log N): the skip list finds the position and the hash table finds the member. It does not re-sort the whole set."
             }
           },
@@ -94168,12 +94708,12 @@
             "predict": {
               "question": "Why must the query pass through the same analyzer as the documents?",
               "options": [
-                "To make it shorter",
                 "So its tokens match the stored tokens",
+                "To make it shorter",
                 "To encrypt it",
                 "To rank it"
               ],
-              "answer": 1,
+              "answer": 0,
               "why": "The index contains analyzed tokens such as \"run\". If the query kept \"Running\", it would not match. Index and query must use the same analysis."
             }
           },
@@ -95523,11 +96063,11 @@
               "question": "B (distance 1) is popped and the edge B-A has weight 2. What is the new distance to A?",
               "options": [
                 "4",
-                "3",
                 "2",
+                "3",
                 "6"
               ],
-              "answer": 1,
+              "answer": 2,
               "why": "1 + 2 = 3 is smaller than the current 4, so A improves to 3. This improvement of a distance is called relaxing an edge."
             }
           },
@@ -96306,11 +96846,11 @@
               "question": "The value at mid is 11 and the target is 8. Which update is correct for a lower bound?",
               "options": [
                 "lo = mid + 1",
-                "hi = mid",
                 "hi = mid - 1",
-                "return mid"
+                "return mid",
+                "hi = mid"
               ],
-              "answer": 1,
+              "answer": 3,
               "why": "mid might be the first value that is >= 8, so it must stay inside the range: hi = mid. Only a value that is too small can be skipped with lo = mid + 1."
             }
           },
@@ -98017,11 +98557,11 @@
               "question": "With salaries 90, 90, 80, 70, what does RANK() give the row with 80?",
               "options": [
                 "2",
-                "3",
                 "1",
+                "3",
                 "4"
               ],
-              "answer": 1,
+              "answer": 2,
               "why": "Two rows share rank 1, so the next rank is 3 (rank skips numbers after a tie). DENSE_RANK would give 2."
             }
           },
@@ -98640,11 +99180,11 @@
               "question": "Nodes grow from 3 to 4 and keys are placed with hash(key) % N. About what share of keys change node?",
               "options": [
                 "About 25%",
-                "About 75%",
                 "None",
-                "All of them"
+                "All of them",
+                "About 75%"
               ],
-              "answer": 1,
+              "answer": 3,
               "why": "A key stays only if hash % 3 equals hash % 4, which happens for about one key in four. So about 75% move, and every one is a miss that goes to the database."
             }
           },
@@ -100090,10 +100630,10 @@
               "question": "The error message should disappear after a valid submit. Which query proves that?",
               "options": [
                 "getByText, because it fails if the text is gone",
-                "queryByText, then expect it to be null",
-                "findByText, because the message is slow"
+                "findByText, because the message is slow",
+                "queryByText, then expect it to be null"
               ],
-              "answer": 1,
+              "answer": 2,
               "why": "getBy throws when nothing matches, so it cannot be used to check absence. queryBy returns null when nothing matches, which is what you assert."
             }
           },
@@ -100764,11 +101304,11 @@
             "predict": {
               "question": "A column 'country' has 3 different values across 2 million rows. Which dtype is the best fit?",
               "options": [
-                "object (plain text)",
                 "category",
+                "object (plain text)",
                 "float64"
               ],
-              "answer": 1,
+              "answer": 0,
               "why": "A category stores each distinct value once and a small number per row. With few distinct values the saving is large."
             }
           },
@@ -100908,10 +101448,10 @@
               "question": "customers has two rows for customer 10. You merge orders on customer_id with no validate. What happens?",
               "options": [
                 "pandas raises an error",
-                "Every order of customer 10 appears twice",
-                "The second customer row is ignored"
+                "The second customer row is ignored",
+                "Every order of customer 10 appears twice"
               ],
-              "answer": 1,
+              "answer": 2,
               "why": "Without validate, pandas does not complain. Each matching pair becomes a row, so the orders are duplicated and the totals are too high."
             }
           },
@@ -101597,11 +102137,11 @@
             "predict": {
               "question": "Training is very slow and the loss falls only a little each step. What do you try first?",
               "options": [
-                "Lower the learning rate",
                 "Raise the learning rate a little",
+                "Lower the learning rate",
                 "Remove half the data"
               ],
-              "answer": 1,
+              "answer": 0,
               "why": "A tiny step size is the usual cause of slow progress. Raise the rate a little and watch the loss curve. Raise it too much and training gets worse."
             }
           },
@@ -102243,10 +102783,10 @@
               "question": "Each row of fact_sales is one order line. Which column would break that grain?",
               "options": [
                 "quantity",
-                "order_total (the whole order's total, repeated on every line)",
-                "product_key"
+                "product_key",
+                "order_total (the whole order's total, repeated on every line)"
               ],
-              "answer": 1,
+              "answer": 2,
               "why": "Repeating the order total on every line means a sum over the table counts the order several times. A measure must belong to the grain."
             }
           },
@@ -102382,11 +102922,11 @@
             "predict": {
               "question": "A customer moves from West to North. You must report last January's sales under West. Which type do you need?",
               "options": [
-                "Type 1: overwrite",
                 "Type 2: add a new row",
+                "Type 1: overwrite",
                 "Neither: delete the old facts"
               ],
-              "answer": 1,
+              "answer": 0,
               "why": "Type 1 would move old sales to North. Type 2 keeps the old row, and old facts still point to it."
             }
           },
@@ -103190,10 +103730,10 @@
             "predict": {
               "question": "A function runs x = [] on its parameter. Does the caller's list change?",
               "options": [
-                "Yes, it becomes empty",
-                "No, only the local name moved"
+                "No, only the local name moved",
+                "Yes, it becomes empty"
               ],
-              "answer": 1,
+              "answer": 0,
               "why": "x = [] rebinds the local name to a new empty list. The caller's name still points to the old object."
             }
           },
@@ -103889,11 +104429,11 @@
             "predict": {
               "question": "How many times can you halve 1,000 items until single items remain?",
               "options": [
-                "About 4",
                 "About 10",
+                "About 4",
                 "About 500"
               ],
-              "answer": 1,
+              "answer": 0,
               "why": "log2 1000 is about 10. Halving collapses even large inputs quickly."
             }
           },
@@ -104943,11 +105483,11 @@
             "predict": {
               "question": "The array has 1,000,000 cells. About how many cells does the computer skip over to read a[999999]?",
               "options": [
-                "None: it jumps straight there",
                 "999,999 cells",
-                "About 20 cells"
+                "About 20 cells",
+                "None: it jumps straight there"
               ],
-              "answer": 0,
+              "answer": 2,
               "why": "The address is start + 999999 x cell_size, one calculation. Nothing is walked over."
             }
           },
@@ -106118,11 +106658,11 @@
             "predict": {
               "question": "The array is full again at 8 items and you append a ninth. What happens?",
               "options": [
-                "Nothing special: it just writes the item",
                 "It grows again, and copies the 8 items",
+                "Nothing special: it just writes the item",
                 "It raises an error"
               ],
-              "answer": 1,
+              "answer": 0,
               "why": "There is no free slot, so the array allocates a bigger block (16) and copies all 8 items, just as it did at size 4."
             }
           },
@@ -108093,10 +108633,10 @@
               "question": "The window is bca and R moves to the next letter, b. Where must L move?",
               "options": [
                 "It stays at b",
-                "To just after the old b, so the window becomes cab",
-                "Back to the start"
+                "Back to the start",
+                "To just after the old b, so the window becomes cab"
               ],
-              "answer": 1,
+              "answer": 2,
               "why": "The old b is at index 1, so L moves to index 2, just past it. The window then reads cab."
             }
           },
@@ -111716,10 +112256,10 @@
               "question": "The current interval is [1,6] and the next is [8,10]. What happens?",
               "options": [
                 "They merge into [1,10]",
-                "No overlap: 8 is after 6, so [1,6] is finished",
-                "Error: sort again"
+                "Error: sort again",
+                "No overlap: 8 is after 6, so [1,6] is finished"
               ],
-              "answer": 1,
+              "answer": 2,
               "why": "The next start 8 is greater than the current end 6, so there is a gap and the current interval is complete."
             }
           },
@@ -117276,11 +117816,11 @@
             "predict": {
               "question": "You want to insert after cur. Which order is safe?",
               "options": [
-                "cur.next = new, then new.next = cur.next",
                 "new.next = cur.next, then cur.next = new",
+                "cur.next = new, then new.next = cur.next",
                 "Either order is fine"
               ],
-              "answer": 1,
+              "answer": 0,
               "why": "If you set cur.next = new first, the old next node is no longer reachable, so new.next = cur.next would copy the wrong pointer."
             }
           },
@@ -118105,11 +118645,11 @@
             "predict": {
               "question": "In insert-after, why set the new node's own links before touching the neighbours?",
               "options": [
-                "So the neighbours still point at each other until the new node is ready",
                 "It is just a convention",
+                "So the neighbours still point at each other until the new node is ready",
                 "To save memory"
               ],
-              "answer": 0,
+              "answer": 1,
               "why": "Until the last step the old chain a to b is intact. Building x's links first means you never hold a half-broken list."
             }
           },
@@ -119974,11 +120514,11 @@
             "predict": {
               "question": "What goes wrong if you flip cur.next = prev before saving cur.next?",
               "options": [
-                "Nothing, the pointers are independent",
                 "The rest of the list is lost, because nothing points to node 2 any more",
+                "Nothing, the pointers are independent",
                 "The list becomes circular"
               ],
-              "answer": 1,
+              "answer": 0,
               "why": "Node 1 was the only thing pointing at node 2. After the flip, node 2 and everything behind it are unreachable."
             }
           },
@@ -122652,10 +123192,10 @@
               "question": "The cache is full with order A, C, B. A new key D arrives. Which key is evicted?",
               "options": [
                 "A",
-                "B",
-                "C"
+                "C",
+                "B"
               ],
-              "answer": 1,
+              "answer": 2,
               "why": "B sits next to T, the back of the list, so B is the least recently used and is evicted."
             }
           },
@@ -123736,11 +124276,11 @@
             "predict": {
               "question": "The stack holds A, B, C with C on top. You call pop twice. What does the second pop return?",
               "options": [
-                "C",
                 "B",
+                "C",
                 "A"
               ],
-              "answer": 1,
+              "answer": 0,
               "why": "The first pop returns C. The second returns B, which was under it."
             }
           },
@@ -125292,11 +125832,11 @@
             "predict": {
               "question": "The stack holds { [ ( with ( on top. The next character is ). What happens?",
               "options": [
-                "Pop (: it matches, so continue",
                 "Return False: nothing matches",
+                "Pop (: it matches, so continue",
                 "Push )"
               ],
-              "answer": 0,
+              "answer": 1,
               "why": "The closer ) matches the opener ( on top, so we pop it and carry on."
             }
           },
@@ -126529,10 +127069,10 @@
               "question": "The queue holds B, C, D with B at the front. You dequeue twice. What does the second dequeue return?",
               "options": [
                 "B",
-                "C",
-                "D"
+                "D",
+                "C"
               ],
-              "answer": 1,
+              "answer": 2,
               "why": "The first dequeue returns B. The second returns C."
             }
           },
@@ -127693,11 +128233,11 @@
             "predict": {
               "question": "The buffer holds 6 items and both indexes now point at cell 1. Is it empty or full?",
               "options": [
+                "You cannot tell from the indexes alone",
                 "Empty",
-                "Full",
-                "You cannot tell from the indexes alone"
+                "Full"
               ],
-              "answer": 2,
+              "answer": 0,
               "why": "Both indexes are equal in the empty state and in the full state, so the two indexes cannot tell them apart."
             }
           },
@@ -132826,11 +133366,11 @@
             "predict": {
               "question": "The table has 6 buckets and holds 3 pairs. About how many buckets does a lookup of dog look at?",
               "options": [
-                "About 1",
                 "About 3",
+                "About 1",
                 "All 6"
               ],
-              "answer": 0,
+              "answer": 1,
               "why": "The hash tells you the bucket. You check just that bucket, not the others."
             }
           },
@@ -135067,11 +135607,11 @@
             "predict": {
               "question": "The table grows from 4 to 8 buckets. A key had hash 14. Which bucket does it use in the new table?",
               "options": [
-                "Bucket 2, same as before",
                 "Bucket 6: 14 mod 8",
+                "Bucket 2, same as before",
                 "Bucket 14"
               ],
-              "answer": 1,
+              "answer": 0,
               "why": "The index is hash mod table size. Old: 14 mod 4 = 2. New: 14 mod 8 = 6. The key moves."
             }
           },
@@ -139409,11 +139949,11 @@
             "predict": {
               "question": "In-order visits A after which node?",
               "options": [
-                "B only",
                 "D, B and E: the whole left subtree",
+                "B only",
                 "C"
               ],
-              "answer": 1,
+              "answer": 0,
               "why": "In-order finishes the entire left subtree, D, B and E, before the node A itself."
             }
           },
@@ -142133,10 +142673,10 @@
               "question": "You search for 3 in this tree. Which path do you follow from the root 4?",
               "options": [
                 "Right to 6, then 5",
-                "Left to 2, then right to 3",
-                "Left to 2, then left to 1"
+                "Left to 2, then left to 1",
+                "Left to 2, then right to 3"
               ],
-              "answer": 1,
+              "answer": 2,
               "why": "3 < 4 so go left to 2. 3 > 2 so go right. That is 3."
             }
           },
@@ -144069,11 +144609,11 @@
             "predict": {
               "question": "Node 3 is left-heavy because of its left child's left side. Which repair fits?",
               "options": [
-                "A single right rotation",
                 "A single left rotation",
+                "A single right rotation",
                 "Remove node 3"
               ],
-              "answer": 0,
+              "answer": 1,
               "why": "A left-left imbalance is fixed by rotating the top node to the right."
             }
           },
@@ -145227,10 +145767,10 @@
               "question": "The trie holds cat, car, cart and dog. What does search of the word ca return?",
               "options": [
                 "True",
-                "False: the node exists but is not marked as a word end",
-                "An error"
+                "An error",
+                "False: the node exists but is not marked as a word end"
               ],
-              "answer": 1,
+              "answer": 2,
               "why": "ca is only a prefix of cat, car and cart. The node is not marked as a word end."
             }
           },
@@ -146606,11 +147146,11 @@
             "predict": {
               "question": "The query covers indexes 2 to 6. Why is the node that covers indexes 4 to 7 not used?",
               "options": [
-                "It is too small",
                 "It also includes index 7, which is outside the range",
+                "It is too small",
                 "It does not exist"
               ],
-              "answer": 1,
+              "answer": 0,
               "why": "A node can be used only if its whole range lies inside the query range. Index 7 is outside 2..6."
             }
           },
@@ -149284,10 +149824,10 @@
               "question": "The root 9 has children 3 and 1. Which does it swap with first?",
               "options": [
                 "3",
-                "1: the smaller child",
-                "Neither"
+                "Neither",
+                "1: the smaller child"
               ],
-              "answer": 1,
+              "answer": 2,
               "why": "Sift down always swaps with the smaller child, so that the new parent is smaller than both its children."
             }
           },
@@ -150100,11 +150640,11 @@
             "predict": {
               "question": "The jobs left are A:2, B:5, D:3, E:4. Which comes out next?",
               "options": [
-                "B: it arrived second",
                 "A: priority 2 is the smallest",
+                "B: it arrived second",
                 "E: it arrived last"
               ],
-              "answer": 1,
+              "answer": 0,
               "why": "A priority queue ignores arrival order. 2 is the smallest priority number left."
             }
           },
@@ -152476,10 +153016,10 @@
               "question": "The low half is 5, 1 and the high half is 15. The next number is 3. Where does 3 go?",
               "options": [
                 "The high half",
-                "The low half, then balance",
-                "Nowhere: it is ignored"
+                "Nowhere: it is ignored",
+                "The low half, then balance"
               ],
-              "answer": 1,
+              "answer": 2,
               "why": "3 is below the top of the high half, so it joins the low half. Then the halves are rebalanced if their sizes differ by more than one."
             }
           },
@@ -153595,11 +154135,11 @@
             "predict": {
               "question": "After placing 9 at the end, the heap shrinks to 6 items. What must be done to the root?",
               "options": [
-                "Nothing",
                 "Sift it down to restore the heap",
+                "Nothing",
                 "Swap it with the first item"
               ],
-              "answer": 1,
+              "answer": 0,
               "why": "The item swapped into the root is probably small, so it is sifted down until the heap order holds again."
             }
           },
@@ -155715,10 +156255,10 @@
               "question": "B's neighbours are A and D. A already has a distance. What is added to the queue?",
               "options": [
                 "A and D",
-                "Only D",
-                "Nothing"
+                "Nothing",
+                "Only D"
               ],
-              "answer": 1,
+              "answer": 2,
               "why": "A was already discovered, so only D is new. Each vertex is queued once."
             }
           },
@@ -157021,11 +157561,11 @@
             "predict": {
               "question": "DFS is at D, coming from B. D's neighbours are B and F. Where does it go next?",
               "options": [
-                "Back to B",
                 "To F: it is undiscovered",
+                "Back to B",
                 "It stops"
               ],
-              "answer": 1,
+              "answer": 0,
               "why": "B is where we came from. F is undiscovered, so DFS goes deeper, to F."
             }
           },
@@ -159418,10 +159958,10 @@
               "question": "D's edge leads to B, which is gray: still on the path. What does this mean?",
               "options": [
                 "Nothing: B is already visited",
-                "A cycle: B, C, D and back to B",
-                "B must be recoloured white"
+                "B must be recoloured white",
+                "A cycle: B, C, D and back to B"
               ],
-              "answer": 1,
+              "answer": 2,
               "why": "An edge to a gray vertex goes back to the current path. That closes a loop."
             }
           },
@@ -161632,11 +162172,11 @@
             "predict": {
               "question": "After A, B and C are assigned, which vertex is taken next in the second pass?",
               "options": [
-                "The next unassigned vertex in decreasing finish order",
                 "F, always",
+                "The next unassigned vertex in decreasing finish order",
                 "Any vertex"
               ],
-              "answer": 0,
+              "answer": 1,
               "why": "Pass 2 goes through the finish order from last to first, skipping vertices already in a component."
             }
           },
@@ -165206,11 +165746,11 @@
             "predict": {
               "question": "Vertex 2 reaches 1 at cost 4, and vertex 1 reaches 3 at cost -2. What is a path from 2 to 3 through 1?",
               "options": [
-                "4 + (-2) = 2",
                 "4",
+                "4 + (-2) = 2",
                 "-2"
               ],
-              "answer": 0,
+              "answer": 1,
               "why": "A path from 2 to 3 through 1 costs dist(2, 1) + dist(1, 3) = 4 + (-2) = 2, cheaper than the direct edge 3."
             }
           },
@@ -167412,10 +167952,10 @@
               "question": "After find(7) compresses the path, what is the parent of 7?",
               "options": [
                 "6, as before",
-                "0, the root",
-                "4"
+                "4",
+                "0, the root"
               ],
-              "answer": 1,
+              "answer": 2,
               "why": "Path compression points every item on the path straight at the root, so 7's parent becomes 0."
             }
           },
@@ -168390,11 +168930,11 @@
             "predict": {
               "question": "A and C are joined through B, and B and C are joined. The edge BC has weight 4. Take it or skip it?",
               "options": [
-                "Take it",
                 "Skip it: B and C are already connected",
+                "Take it",
                 "Take it only if it is the cheapest"
               ],
-              "answer": 1,
+              "answer": 0,
               "why": "B is connected to A, and A to C, so B and C are in the same group. Another edge between them would close a cycle."
             }
           },
@@ -170479,11 +171019,11 @@
             "predict": {
               "question": "The range is now 5 to 9. What is the next mid?",
               "options": [
-                "7",
                 "5",
-                "9"
+                "9",
+                "7"
               ],
-              "answer": 0,
+              "answer": 2,
               "why": "mid = 5 + (9 - 5) // 2 = 7, the middle of indexes 5 to 9."
             }
           },
@@ -178688,11 +179228,11 @@
             "predict": {
               "question": "The totals for key 2 say its items end at position 3. The last 2 in the input goes where?",
               "options": [
-                "Position 2: one before the end",
                 "Position 0",
-                "Position 3"
+                "Position 3",
+                "Position 2: one before the end"
               ],
-              "answer": 0,
+              "answer": 2,
               "why": "Each placement subtracts 1 from the key's total first. The last 2 takes position 3 - 1 = 2, and the earlier 2 takes position 1."
             }
           },
@@ -180235,11 +180775,11 @@
             "predict": {
               "question": "A sort returns 1d before 1b, but the input had 1b before 1d. Is it stable?",
               "options": [
-                "Yes",
                 "No: equal keys changed their relative order",
+                "Yes",
                 "It depends on the keys"
               ],
-              "answer": 1,
+              "answer": 0,
               "why": "A stable sort never reorders records with equal keys. Here 1b and 1d swapped."
             }
           },
@@ -183037,10 +183577,10 @@
               "question": "The queue holds weights 40, 20, 15, 10, 10 and 5. Which two are merged first?",
               "options": [
                 "40 and 20",
-                "5 and 10",
-                "10 and 10"
+                "10 and 10",
+                "5 and 10"
               ],
-              "answer": 1,
+              "answer": 2,
               "why": "Always the two lightest. Those are 5 and a 10."
             }
           },
@@ -184716,11 +185256,11 @@
             "predict": {
               "question": "Coins are 25, 10 and 1, and the amount is 40. Does the biggest-first rule give the fewest coins?",
               "options": [
-                "Yes, always",
                 "No: four 10s use fewer coins",
+                "Yes, always",
                 "Only for even amounts"
               ],
-              "answer": 1,
+              "answer": 0,
               "why": "Greedy takes 25 first and ends with 7 coins. Four 10-coins make 40 with only 4."
             }
           },
@@ -186370,11 +186910,11 @@
             "predict": {
               "question": "We have saved {} and {c}. What is the next subset found?",
               "options": [
-                "{b}",
                 "{b,c}",
+                "{b}",
                 "{a}"
               ],
-              "answer": 0,
+              "answer": 1,
               "why": "After {c} we back up to the choice for b and take b, with c skipped. That gives {b}."
             }
           },
@@ -190977,11 +191517,11 @@
             "predict": {
               "question": "Row 2 has no safe square. What does the search do?",
               "options": [
-                "Give up completely",
                 "Move the queen in row 1 to its next column",
+                "Give up completely",
                 "Put two queens in one row"
               ],
-              "answer": 1,
+              "answer": 0,
               "why": "It goes back to the row above and tries the next column there."
             }
           },
@@ -196153,10 +196693,10 @@
               "question": "fib(4) needs fib(3) and fib(2). Both are in the cache. How many new additions does fib(4) do?",
               "options": [
                 "Many",
-                "One: 2 + 1",
-                "None"
+                "None",
+                "One: 2 + 1"
               ],
-              "answer": 1,
+              "answer": 2,
               "why": "Both values are known, so fib(4) is just one addition, 2 + 1 = 3."
             }
           },
@@ -201745,10 +202285,10 @@
               "question": "With A and B, can a bag of size 5 hold both?",
               "options": [
                 "No, 2 + 3 = 5 is over the limit",
-                "Yes: 2 + 3 = 5 fits, value 7",
-                "Only one of them"
+                "Only one of them",
+                "Yes: 2 + 3 = 5 fits, value 7"
               ],
-              "answer": 1,
+              "answer": 2,
               "why": "The weights add up to 5, which is the capacity, so both fit. Their value is 3 + 4 = 7."
             }
           },
@@ -205143,11 +205683,11 @@
             "predict": {
               "question": "Item 3 comes after 10, 9, 2, 5. Which earlier items are smaller than 3?",
               "options": [
-                "Only 2",
                 "2 and 5",
+                "Only 2",
                 "All of them"
               ],
-              "answer": 0,
+              "answer": 1,
               "why": "10 and 9 are bigger, 5 is bigger. Only 2 is smaller, so the chain 2, 3 has length 2."
             }
           },
@@ -215788,11 +216328,11 @@
             "predict": {
               "question": "What is 12 & 11? (12 is 1100, 11 is 1011)",
               "options": [
-                "8",
                 "12",
-                "0"
+                "0",
+                "8"
               ],
-              "answer": 0,
+              "answer": 2,
               "why": "1100 AND 1011 = 1000, which is 8. The lowest set bit of 12, worth 4, was cleared."
             }
           },
@@ -220225,11 +220765,11 @@
             "predict": {
               "question": "Someone claims that 3, 34 and 4 add up to 9. How do you check?",
               "options": [
-                "Add them: 41, so no",
                 "Try all subsets",
+                "Add them: 41, so no",
                 "It cannot be checked"
               ],
-              "answer": 0,
+              "answer": 1,
               "why": "A check is just adding the chosen numbers. 3 + 34 + 4 = 41, which is not 9."
             }
           },

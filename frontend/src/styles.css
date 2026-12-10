@@ -1252,4 +1252,5 @@ body {
 @media (prefers-reduced-motion: reduce) { .arch-lit path { animation: none; } .arch-card, .arch-zone { transition: none; } }
 
 .stage-insight > :only-child { grid-column: 1 / -1; }
-@media (max-width: 760px) { .arch-svg { min-width: 780px; } }
+/* on a phone the cards stack in one column (see useNarrow), so there is nothing to scroll sideways */
+.stage-canvas svg.arch-svg.stack { min-width: 0; }

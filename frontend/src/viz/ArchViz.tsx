@@ -1,4 +1,4 @@
-import { useMemo, type RefObject } from 'react'
+import { useMemo, useSyncExternalStore, type RefObject } from 'react'
 import type { NodePatch, StageNode, StageScene, StageStep } from '../types'
 import { Icon } from './stage/icons'
 import { Packet } from './stage/parts'
@@ -109,10 +109,62 @@ function frame(scene: StageScene) {
   return { x: l - PAD, y: t - PAD - 46, w: r - l + PAD * 2, h: b - t + PAD * 2 + 46 }
 }
 
+
+/** On a phone-width screen the picture becomes one column read top to bottom, so the text stays full size instead of scrolling sideways. */
+const NARROW = '(max-width: 760px)'
+function useNarrow() {
+  return useSyncExternalStore(
+    (cb) => {
+      if (typeof window === 'undefined' || !window.matchMedia) return () => {}
+      const m = window.matchMedia(NARROW)
+      m.addEventListener('change', cb)
+      return () => m.removeEventListener('change', cb)
+    },
+    () => typeof window !== 'undefined' && !!window.matchMedia && window.matchMedia(NARROW).matches,
+    () => false,
+  )
+}
+
+interface Stack { boxes: Map<string, Box>; order: string[]; W: number }
+/** Mobile layout: the cards in one column in the order the traffic reaches them; containers wrap their members. */
+function stackLayout(scene: StageScene, notes: Map<string, number>): Stack {
+  const order: string[] = []
+  for (const st of scene.steps) for (const f of st.flows ?? []) for (const id of f.path) if (!order.includes(id)) order.push(id)
+  const cards = scene.nodes.filter((n) => n.kind !== 'zone')
+  for (const n of [...cards].sort((a, b) => a.y - b.y || a.x - b.x)) if (!order.includes(n.id)) order.push(n.id)
+  const zones = scene.nodes.filter((n) => n.kind === 'zone')
+  const zoneOf = (n: StageNode) => zones.find((z) => Math.abs(n.x - z.x) <= (z.w ?? 2) / 2 && Math.abs(n.y - z.y) <= (z.h ?? 2) / 2)?.id
+  const byId = new Map(scene.nodes.map((n) => [n.id, n]))
+  const sized = new Map(cards.map((n) => [n.id, sizeOf(n, n.label ?? '', notes.get(n.id))]))
+  const W = Math.max(...[...sized.values()].map((s) => s.w))
+  const boxes = new Map<string, Box>()
+  let y = 0, prevZone: string | undefined
+  const bounds = new Map<string, { t: number; b: number }>()
+  order.forEach((id, k) => {
+    const n = byId.get(id)
+    if (!n || n.kind === 'zone') return
+    const z = zoneOf(n), h = sized.get(id)!.h
+    if (k > 0) y += 46 + (z !== prevZone ? (z ? 50 : 0) + (prevZone ? 22 : 0) : 0)
+    else if (z) y += 40
+    const cy = y + h / 2
+    boxes.set(id, { id, cx: 0, cy, w: W, h, zone: false })
+    if (z) { const bz = bounds.get(z); bounds.set(z, { t: bz ? bz.t : cy - h / 2, b: cy + h / 2 }) }
+    y += h; prevZone = z
+  })
+  for (const z of zones) {
+    const bz = bounds.get(z.id)
+    if (bz) boxes.set(z.id, { id: z.id, cx: 0, cy: (bz.t + bz.b) / 2 - 18, w: W + 44, h: bz.b - bz.t + 76, zone: true })
+  }
+  return { boxes, order, W }
+}
+
 export function ArchCanvas({ scene, step, i, patch, svgRef, replay, still, rate }: ArchProps) {
-  const view = useMemo(() => frame(scene), [scene])
   const notes = useMemo(() => noteLengths(scene), [scene])
+  const narrow = useNarrow()
+  const stack = useMemo(() => (narrow ? stackLayout(scene, notes) : null), [narrow, scene, notes])
+  const baseView = useMemo(() => frame(scene), [scene])
   const boxes = useMemo(() => {
+    if (stack) return stack.boxes
     const m = new Map<string, Box>()
     for (const n of scene.nodes) {
       const p = patch[n.id]
@@ -120,7 +172,7 @@ export function ArchCanvas({ scene, step, i, patch, svgRef, replay, still, rate 
       m.set(n.id, { id: n.id, cx: (p?.x ?? n.x) * AX, cy: (p?.y ?? n.y) * AY, w, h, zone: n.kind === 'zone' })
     }
     return m
-  }, [scene, patch, notes])
+  }, [scene, patch, notes, stack])
   const byId = useMemo(() => new Map(scene.nodes.map((n) => [n.id, n])), [scene])
   const shown = (id: string) => { const n = byId.get(id); return !!n && visibleAt(n, patch[id], i) }
   // a lane is used by the link that goes the same way; a flow against a plain link uses that link's lane too
@@ -128,25 +180,46 @@ export function ArchCanvas({ scene, step, i, patch, svgRef, replay, still, rate 
     const fwd = scene.links.find((l) => l.a === a && l.b === b)
     return fwd ? fwd.via : scene.links.find((l) => l.a === b && l.b === a)?.via
   }
+  const idx = (id: string) => (stack ? stack.order.indexOf(id) : -1)
+  const adj = (a: string, b: string, via?: string) => {
+    if (!stack) return via
+    if (via === 'above' || via === 'right') return 'right'
+    if (via === 'below' || via === 'left') return 'left'
+    return Math.abs(idx(a) - idx(b)) === 1 ? undefined : (idx(a) + idx(b)) % 2 ? 'right' : 'left'
+  }
+  // stack layout: straight vertical arrows run down the right of the column, clear of the container titles
+  const shift = stack ? stack.W * 0.27 : 0
+  const rt = (A: Box, B: Box, via?: string) => {
+    const p = route(A, B, via)
+    return stack && p.length === 2 && p[0].x === p[1].x ? p.map((q) => ({ x: q.x + shift, y: q.y })) : p
+  }
   const lane = (ids: string[], via?: string) => {
     const pts: Pt[] = []
     for (let k = 1; k < ids.length; k++) {
       const A = boxes.get(ids[k - 1]), B = boxes.get(ids[k])
       if (!A || !B) continue
-      const seg = route(A, B, via ?? viaOf(ids[k - 1], ids[k]))
+      const seg = rt(A, B, adj(ids[k - 1], ids[k], via ?? viaOf(ids[k - 1], ids[k])))
       // a packet that goes through a card enters at one edge and leaves at another: edge -> centre -> edge keeps the corners square
-      if (pts.length) pts.push({ x: A.cx, y: A.cy })
+      if (pts.length) pts.push({ x: A.cx + shift, y: A.cy })
       pts.push(...seg)
     }
     return pts
   }
   const flows = step.flows ?? []
   const busy = new Set(flows.flatMap((f) => f.path))
+  const view = useMemo(() => {
+    if (stack) {
+      let l = Infinity, r = -Infinity, t = Infinity, b = -Infinity
+      for (const bx of stack.boxes.values()) { l = Math.min(l, bx.cx - bx.w / 2); r = Math.max(r, bx.cx + bx.w / 2); t = Math.min(t, bx.cy - bx.h / 2); b = Math.max(b, bx.cy + bx.h / 2) }
+      return { x: l - 62, y: t - 20 - 46, w: r - l + 124, h: b - t + 40 + 46 + 20 }
+    }
+    return baseView
+  }, [stack, baseView])
   const order = [...scene.nodes].sort((a, b) => Number(b.kind === 'zone') - Number(a.kind === 'zone'))
   const uid = `arch${scene.id}`
 
   return (
-    <svg ref={svgRef} className="arch-svg" viewBox={`${view.x} ${view.y} ${view.w} ${view.h}`} style={{ aspectRatio: `${view.w} / ${view.h}` }} role="img" aria-label={`${scene.title}, step ${i + 1} of ${scene.steps.length}: ${step.title}`}>
+    <svg ref={svgRef} className={`arch-svg${stack ? ' stack' : ''}`} viewBox={`${view.x} ${view.y} ${view.w} ${view.h}`} style={{ aspectRatio: `${view.w} / ${view.h}` }} role="img" aria-label={`${scene.title}, step ${i + 1} of ${scene.steps.length}: ${step.title}`}>
       <defs>
         <marker id={`${uid}-ah`} viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M1,1.5 L9,5 L1,8.5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></marker>
       </defs>
@@ -172,12 +245,15 @@ export function ArchCanvas({ scene, step, i, patch, svgRef, replay, still, rate 
           const A = boxes.get(l.a), B = boxes.get(l.b)
           if (!A || !B) return null
           const on = shown(l.a) && shown(l.b) && (l.from === undefined || i >= l.from) && (l.until === undefined || i <= l.until)
-          const pts = route(A, B, l.via), dir = l.dir ?? 'to'
+          const pts = rt(A, B, adj(l.a, l.b, l.via)), dir = l.dir ?? 'to'
           const mid = pts.length === 2 ? { x: (pts[0].x + pts[1].x) / 2, y: (pts[0].y + pts[1].y) / 2 } : { x: (pts[1].x + pts[2].x) / 2, y: (pts[1].y + pts[2].y) / 2 }
           return (
             <g key={k} className={`arch-link ${l.dash ? 'dash' : ''} ${on ? '' : 'gone'}`}>
               <path d={rounded(pts)} markerEnd={dir !== 'none' ? `url(#${uid}-ah)` : undefined} markerStart={dir === 'both' ? `url(#${uid}-ah)` : undefined} />
-              {l.label && <text x={mid.x} y={mid.y - 6} textAnchor="middle">{l.label}</text>}
+              {l.label && (stack && pts.length > 2
+                // a long label cannot sit beside a lane in a narrow column, so it runs along the lane
+                ? Math.abs(pts[2].y - pts[1].y) > l.label.length * 6 + 16 && <text transform={`translate(${mid.x + (mid.x > 0 ? -7 : 14)} ${mid.y}) rotate(-90)`} textAnchor="middle">{l.label}</text>
+                : <text x={mid.x} y={mid.y - 6} textAnchor="middle">{l.label}</text>)}
             </g>
           )
         })}

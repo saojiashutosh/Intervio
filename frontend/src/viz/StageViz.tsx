@@ -311,7 +311,7 @@ function Scene({ scene, sceneIndex = 0, startStep = 0 }: { scene: StageScene; sc
         </ul>
       </div>}
 
-      {diagram && <p className="swipe-hint">Swipe the diagram sideways to see all of it. The text below describes every step.</p>}
+      {diagram && !scene.arch && <p className="swipe-hint">Swipe the diagram sideways to see all of it. The text below describes every step.</p>}
       {diagram && !scene.net && (
         <ul className="stage-legend" aria-label="Legend">
           {scene.legend.map((l) => <li key={l.kind}><span className={`swatch pk-${l.kind}`} />{l.label}</li>)}
