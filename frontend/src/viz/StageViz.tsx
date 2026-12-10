@@ -1,6 +1,7 @@
 import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactElement } from 'react'
 import { useMotion } from '../theme'
 import { Predict } from '../components/Predict'
+import { Player, useSpeed } from '../components/Player'
 import type { StageScene, StageStep } from '../types'
 import { Icon, IconInline } from './stage/icons'
 import { NetPanel } from './NetViz'
@@ -39,7 +40,10 @@ function Scene({ scene, sceneIndex = 0, startStep = 0 }: { scene: StageScene; sc
   const uid = useId().replace(/[^a-zA-Z0-9]/g, '')
   const [i, setI] = useState(() => Math.max(0, Math.min(startStep, scene.steps.length - 1)))
   const [replay, setReplay] = useState(0)
-  const [paused, setPaused] = useState(false)
+  const [playing, setPlaying] = useState(false)   // auto-play: step through the whole lesson on a timer
+  const [frozen, setFrozen] = useState(false)     // the picture is held still mid-step
+  const [speed, setSpeed] = useSpeed()
+  const rootRef = useRef<HTMLDivElement>(null)
   const [done, setDone] = useState<Set<number>>(new Set())
   const svgRef = useRef<SVGSVGElement>(null)
   const last = scene.steps.length - 1
@@ -59,12 +63,39 @@ function Scene({ scene, sceneIndex = 0, startStep = 0 }: { scene: StageScene; sc
   const predicted = step.predict && !done.has(i)
   const diagram = scene.nodes.length > 0
 
-  const go = (n: number) => { const t = Math.max(0, Math.min(last, n)); setI(t); setPaused(false); writeHash(sceneIndex, t) }
-  const again = () => { setReplay((r) => r + 1); setPaused(false) }
+  const go = (n: number) => { const t = Math.max(0, Math.min(last, n)); setI(t); setFrozen(false); writeHash(sceneIndex, t) }
+  /** Manual stepping (buttons, keys, the track) stops auto-play; the timer below moves on with `go` directly. */
+  const seek = (n: number) => { setPlaying(false); go(n) }
+  const again = () => { setReplay((r) => r + 1); setFrozen(false) }
+  const reset = () => { setPlaying(false); setReplay((r) => r + 1); go(0) }
+  const toggle = () => {
+    if (playing) { setPlaying(false); setFrozen(true); return }
+    setFrozen(false); setPlaying(true)
+    if (i >= last) go(0)
+  }
 
   // SVG animation clocks run from page load; rewind so each step's packets start from the beginning.
-  useLayoutEffect(() => { svgRef.current?.setCurrentTime?.(0); svgRef.current?.unpauseAnimations?.() }, [i, replay])
-  useEffect(() => { const s = svgRef.current; if (!s) return; if (paused) s.pauseAnimations?.(); else s.unpauseAnimations?.() }, [paused])
+  useLayoutEffect(() => { svgRef.current?.setCurrentTime?.(0); svgRef.current?.unpauseAnimations?.() }, [i, replay, speed])
+  useEffect(() => { const s = svgRef.current; if (!s) return; if (frozen) s.pauseAnimations?.(); else s.unpauseAnimations?.() }, [frozen])
+  // CSS animations (blocks dropping, pulses, camera-free motion) follow the same speed and the same pause as the packets.
+  useLayoutEffect(() => {
+    const el = rootRef.current
+    if (!el || typeof el.getAnimations !== 'function') return
+    for (const a of el.getAnimations({ subtree: true })) {
+      a.updatePlaybackRate(speed)
+      if (frozen) a.pause(); else if (a.playState === 'paused') a.play()
+    }
+  }, [i, replay, speed, frozen, scene])
+  // Auto-play: read time grows with the step's text; a question holds the lesson until it is answered or skipped.
+  useEffect(() => {
+    if (!playing || predicted) return
+    if (i >= last) { setPlaying(false); return }
+    const chars = step.body.join(' ').length + step.title.length
+    const dwell = Math.min(11000, 3200 + chars * 22) / speed
+    const t = window.setTimeout(() => go(i + 1), dwell)
+    return () => window.clearTimeout(t)
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [playing, i, speed, predicted])
 
   const pos = (id: string) => {
     const n = scene.nodes.find((x) => x.id === id)
@@ -159,21 +190,20 @@ function Scene({ scene, sceneIndex = 0, startStep = 0 }: { scene: StageScene; sc
 
   const onKey = (e: KeyboardEvent) => {
     const t = e.target as HTMLElement
-    if (e.key === 'ArrowRight') { e.preventDefault(); go(i + 1) }
-    else if (e.key === 'ArrowLeft') { e.preventDefault(); go(i - 1) }
+    if (e.key === 'ArrowRight') { e.preventDefault(); seek(i + 1) }
+    else if (e.key === 'ArrowLeft') { e.preventDefault(); seek(i - 1) }
     else if (e.key === 'r' || e.key === 'R') again()
-    else if (e.key === ' ' && t.tagName !== 'BUTTON') { e.preventDefault(); setPaused((p) => !p) }
+    else if (e.key === ' ' && t.tagName !== 'BUTTON' && t.tagName !== 'SELECT') { e.preventDefault(); toggle() }
   }
 
   const changeBadge = (c: string) => (/^[+\-~] /.test(c) ? [c[0], c.slice(2)] : ['~', c])
   const bodyHidden = Boolean(predicted)
 
   return (
-    <div className={`stage ${diagram ? '' : 'no-diagram'}`} tabIndex={0} onKeyDown={onKey} role="group" aria-label={`${scene.title}. Click the diagram, then use the left and right arrow keys to step.`}>
+    <div ref={rootRef} className={`stage ${diagram ? '' : 'no-diagram'}`} tabIndex={0} onKeyDown={onKey} role="group" aria-label={`${scene.title}. Click the diagram, then use the left and right arrow keys to step.`}>
       <div className="stage-top">
-        <button className="ghost" onClick={() => go(i - 1)} disabled={i === 0}>← Back</button>
-        <span className="stage-top-title"><b>Step {i + 1} of {scene.steps.length}</b> <span className="muted">{step.short ?? step.title}</span></span>
-        <button className="primary" onClick={() => go(i + 1)} disabled={i === last}>{i === last ? 'End of lesson' : `Next: ${scene.steps[i + 1].short ?? scene.steps[i + 1].title} →`}</button>
+        <Player step={i} count={scene.steps.length} titles={scene.steps.map((x) => x.short ?? x.title)} playing={playing} speed={speed} target={rootRef}
+          onSeek={seek} onToggle={toggle} onReset={reset} onSpeed={setSpeed} />
       </div>
       <div className="stage-hud" aria-live="polite">
         {hud.map((h) => (
@@ -182,10 +212,6 @@ function Scene({ scene, sceneIndex = 0, startStep = 0 }: { scene: StageScene; sc
             <span key={h.v} className="hud-v">{h.v}</span>
           </div>
         ))}
-        {diagram && <div className="stage-tools">
-          <button className="ghost" onClick={again} aria-label="Replay the animation"><IconInline name="repeat" size={14} /> Replay</button>
-          <button className="ghost" onClick={() => setPaused((p) => !p)} aria-pressed={paused}>{paused ? 'Resume' : 'Pause'}</button>
-        </div>}
       </div>
 
       {diagram && systemAsks && (
@@ -195,7 +221,7 @@ function Scene({ scene, sceneIndex = 0, startStep = 0 }: { scene: StageScene; sc
         </p>
       )}
 
-      {diagram && scene.net && <NetPanel scene={scene} step={step} i={i} patch={patch} svgRef={svgRef} replay={replay} still={still} go={go} />}
+      {diagram && scene.net && <NetPanel scene={scene} step={step} i={i} patch={patch} svgRef={svgRef} replay={replay} still={still} rate={speed} go={seek} />}
       {diagram && !scene.net && <div className="stage-canvas">
         <div className="stage-caption"><span className={`stag ${step.tag}`}>{TAGS[step.tag]}</span><b>{step.short ?? step.title}</b></div>
         <svg ref={svgRef} viewBox={`${box.x} ${box.y} ${box.w} ${box.h}`} style={{ aspectRatio: `${box.w} / ${box.h}` }} role="img" aria-label={`${scene.title}, step ${i + 1} of ${scene.steps.length}: ${step.title}`}>
@@ -253,15 +279,15 @@ function Scene({ scene, sceneIndex = 0, startStep = 0 }: { scene: StageScene; sc
             </g>
           )}
 
-          <g className="packets" key={`${i}-${replay}`}>
+          <g className="packets" key={`${i}-${replay}-${speed}`}>
             {(step.flows ?? []).flatMap((f, fi) => {
               const pts = pathPoints(f.path)
               let length = 0
               for (let k = 1; k < pts.length; k++) length += Math.hypot(pts[k].x - pts[k - 1].x, pts[k].y - pts[k - 1].y)
-              const move = Math.max(0.9, length / SPEED)
+              const move = Math.max(0.9, length / SPEED) / speed
               const n = f.n ?? 2
               return Array.from({ length: n }, (_, k) => (
-                <Packet key={`${fi}-${k}`} pts={pts} kind={f.kind} begin={(f.delay ?? 0) + k * 0.55 + fi * 0.15} move={move} gap={Math.max(0.6, n * 0.55 - move + 0.9)} still={still} />
+                <Packet key={`${fi}-${k}`} pts={pts} kind={f.kind} begin={((f.delay ?? 0) + k * 0.55 + fi * 0.15) / speed} move={move} gap={Math.max(0.6 / speed, (n * 0.55 + 0.9) / speed - move)} still={still} />
               ))
             })}
           </g>
@@ -284,7 +310,7 @@ function Scene({ scene, sceneIndex = 0, startStep = 0 }: { scene: StageScene; sc
         <ol>
           {scene.steps.map((s, k) => (
             <li key={k}>
-              <button className={`${k === i ? 'cur' : ''} ${k < i ? 'past' : ''}`} onClick={() => go(k)} aria-current={k === i ? 'step' : undefined} title={s.title}>
+              <button className={`${k === i ? 'cur' : ''} ${k < i ? 'past' : ''}`} onClick={() => seek(k)} aria-current={k === i ? 'step' : undefined} title={s.title}>
                 <span className="dotn">{k < i ? '✓' : k + 1}</span>
                 <span className="rname">{s.short ?? s.title}</span>
               </button>
@@ -336,9 +362,9 @@ function Scene({ scene, sceneIndex = 0, startStep = 0 }: { scene: StageScene; sc
       </div>
 
       <div className="stage-nav">
-        <button className="ghost" onClick={() => go(i - 1)} disabled={i === 0}>← Back</button>
-        <span className="muted small hint">{diagram ? 'Click the diagram, then ← → step · R replay · Space pause' : 'Use ← → to step when this panel is focused'}</span>
-        <button className="primary" onClick={() => go(i + 1)} disabled={i === last}>{i === last ? 'End of lesson' : `Next: ${scene.steps[i + 1].short ?? scene.steps[i + 1].title} →`}</button>
+        <button className="ghost" onClick={() => seek(i - 1)} disabled={i === 0}>← Back</button>
+        <span className="muted small hint">{diagram ? 'Click the diagram, then ← → step · R replay · Space play or pause' : 'Use ← → to step when this panel is focused'}</span>
+        <button className="primary" onClick={() => seek(i + 1)} disabled={i === last}>{i === last ? 'End of lesson' : `Next: ${scene.steps[i + 1].short ?? scene.steps[i + 1].title} →`}</button>
       </div>
     </div>
   )

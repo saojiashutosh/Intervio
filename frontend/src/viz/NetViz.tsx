@@ -108,7 +108,7 @@ function LoadBar({ load, y }: { load: number; y: number }) {
 }
 
 export interface NetProps {
-  scene: StageScene; step: StageStep; i: number; patch: Record<string, NodePatch>; svgRef: RefObject<SVGSVGElement | null>; replay: number; still: boolean
+  scene: StageScene; step: StageStep; i: number; patch: Record<string, NodePatch>; svgRef: RefObject<SVGSVGElement | null>; replay: number; still: boolean; rate: number
 }
 
 /** One timeline for a step: each flow leaves when the one before it has arrived, unless it names its own start (delay).
@@ -144,7 +144,7 @@ function cameraFor(scene: StageScene, step: StageStep, patch: Record<string, Nod
   return { x: (l + r) / 2 - w / 2, y: (t + b) / 2 - h / 2, w, h }
 }
 
-export function NetCanvas({ scene, step, i, patch, svgRef, replay, still }: NetProps) {
+export function NetCanvas({ scene, step, i, patch, svgRef, replay, still, rate }: NetProps) {
   const nodes: Pos[] = scene.nodes.map((n) => ({ n, x: patch[n.id]?.x ?? n.x, y: patch[n.id]?.y ?? n.y }))
   const at = (id: string) => nodes.find((p) => p.n.id === id)
   const anchor = (id: string, up = 14) => { const p = at(id)!; return iso(p.x, p.y, up) }
@@ -161,7 +161,7 @@ export function NetCanvas({ scene, step, i, patch, svgRef, replay, still }: NetP
   const camRef = useRef<Cam>(target)
   useEffect(() => {
     if (still || typeof requestAnimationFrame === 'undefined') { camRef.current = target; setCam(target); return }
-    const from = camRef.current, t0 = performance.now(), dur = 900
+    const from = camRef.current, t0 = performance.now(), dur = 900 / rate
     let raf = 0
     const tick = (now: number) => {
       const k = Math.min(1, (now - t0) / dur), e = k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2
@@ -216,7 +216,7 @@ export function NetCanvas({ scene, step, i, patch, svgRef, replay, still }: NetP
         )
       })}
       {/* arrival rings and the packets themselves */}
-      <g key={`pk-${i}-${replay}`}>
+      <g key={`pk-${i}-${replay}-${rate}`}>
         {tl.map(({ f, begin, run }, k) => {
           const path = f.path.filter((id) => at(id)).map((id) => anchor(id, 20))
           if (path.length < 2) return null
@@ -231,8 +231,8 @@ export function NetCanvas({ scene, step, i, patch, svgRef, replay, still }: NetP
               <g key={k}>
                 <ellipse className="net-ping" cx={last.x} cy={last.y + 6} rx={40} ry={18} style={{ stroke: c, animationDelay: `${begin + run}s` }} />
                 <g opacity={0}>
-                  <animateMotion path={d} dur={`${run}s`} begin={`${begin}s`} fill="freeze" calcMode="spline" keyPoints="0;1" keyTimes="0;1" keySplines=".5 0 .35 1" />
-                  <animate attributeName="opacity" values="0;1;1;0" keyTimes="0;0.08;0.9;1" dur={`${run}s`} begin={`${begin}s`} fill="freeze" />
+                  <animateMotion path={d} dur={`${run / rate}s`} begin={`${begin / rate}s`} fill="freeze" calcMode="spline" keyPoints="0;1" keyTimes="0;1" keySplines=".5 0 .35 1" />
+                  <animate attributeName="opacity" values="0;1;1;0" keyTimes="0;0.08;0.9;1" dur={`${run / rate}s`} begin={`${begin / rate}s`} fill="freeze" />
                   <circle cy={-22} r={5.5} style={{ fill: c }} filter="url(#net-glow)" />
                 </g>
               </g>
@@ -243,8 +243,8 @@ export function NetCanvas({ scene, step, i, patch, svgRef, replay, still }: NetP
             <g key={k}>
               <ellipse className="net-ping" cx={last.x} cy={last.y + 6} rx={40} ry={18} style={{ stroke: c, animationDelay: `${begin + run}s` }} />
               <g opacity={0}>
-                <animateMotion path={d} dur={`${run}s`} begin={`${begin}s`} fill="freeze" calcMode="spline" keyPoints="0;1" keyTimes="0;1" keySplines=".5 0 .35 1" />
-                <animate attributeName="opacity" values="0;1;1;0" keyTimes="0;0.08;0.92;1" dur={`${run}s`} begin={`${begin}s`} fill="freeze" />
+                <animateMotion path={d} dur={`${run / rate}s`} begin={`${begin / rate}s`} fill="freeze" calcMode="spline" keyPoints="0;1" keyTimes="0;1" keySplines=".5 0 .35 1" />
+                <animate attributeName="opacity" values="0;1;1;0" keyTimes="0;0.08;0.92;1" dur={`${run / rate}s`} begin={`${begin / rate}s`} fill="freeze" />
                 <g transform="translate(0 -24)" filter="url(#net-glow)">
                   <rect x={-w / 2} y={-h / 2} width={w} height={h} rx={3} className="net-packet" style={{ stroke: c }} />
                   <rect x={-w / 2} y={-h / 2} width={w} height={f.sub ? 13 : h} rx={3} style={{ fill: c, opacity: f.sub ? 1 : 0.18 }} />
@@ -364,7 +364,7 @@ export function Sequence({ scene, rows, i }: { scene: StageScene; rows: Row[]; i
   )
 }
 
-export function NetPanel({ scene, step, i, patch, svgRef, replay, still, go }: NetProps & { go: (n: number) => void }) {
+export function NetPanel({ scene, step, i, patch, svgRef, replay, still, rate, go }: NetProps & { go: (n: number) => void }) {
   const [view, setView] = useState<'network' | 'sequence'>('network')
   const rows = useMemo(() => packetRows(scene), [scene])
   const [sel, setSel] = useState<number | null>(null)
@@ -379,7 +379,7 @@ export function NetPanel({ scene, step, i, patch, svgRef, replay, still, go }: N
       <ul className="sr-only" aria-label="What the diagram shows at this step">
         {scene.nodes.filter((n) => visibleAt(n, patch[n.id], i)).map((n) => <li key={n.id}>{[(patch[n.id]?.label ?? n.label ?? n.id).split('\n')[0], patch[n.id]?.status && patch[n.id]!.status !== 'ok' ? patch[n.id]!.status : '', patch[n.id]?.pill?.text ?? ''].filter(Boolean).join(': ')}</li>)}
       </ul>
-      {view === 'network' ? <NetCanvas scene={scene} step={step} i={i} patch={patch} svgRef={svgRef} replay={replay} still={still} /> : <Sequence scene={scene} rows={rows} i={i} />}
+      {view === 'network' ? <NetCanvas scene={scene} step={step} i={i} patch={patch} svgRef={svgRef} replay={replay} still={still} rate={rate} /> : <Sequence scene={scene} rows={rows} i={i} />}
       {rows.length === 0 && scene.legend.length > 0 && <ul className="net-legend" aria-label="Legend">{scene.legend.map((l) => <li key={l.kind}><i style={{ background: color(l.kind) }} />{l.label}</li>)}</ul>}
       <PacketTable rows={rows} i={i} go={go} sel={sel} pick={(no) => setSel((s) => (s === no ? null : no))} />
       {picked && <DecodePanel row={picked} />}

@@ -2,7 +2,7 @@
 // and visits every page and every animation. Fails on any crash or error-boundary screen.
 // Run:  npm test   (Django must be running)
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
-import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import App from './App'
 
 // The real runner needs a Web Worker and downloads Python (checked in a real browser). Here it is replaced by a controllable fake.
@@ -189,7 +189,7 @@ describe('new animations respond to interaction', () => {
     const c = await visit('/concept/keys', /Interactive/)
     click(/^INSERT$/)
     await waitFor(() => expect(c.textContent).toMatch(/violates foreign key constraint "orders_customer_id_fkey"/))
-    fireEvent.change(c.querySelectorAll('select')[1], { target: { value: 'CASCADE' } })  // [new customer, ON DELETE mode, customer to delete]
+    fireEvent.change(c.querySelectorAll('select:not(.player select)')[1], { target: { value: 'CASCADE' } })  // [new customer, ON DELETE mode, customer to delete]
     click(/^DELETE$/)
     await waitFor(() => expect(c.textContent).toMatch(/2 order\(s\) were deleted/))
   })
@@ -649,7 +649,7 @@ describe('stage lessons: isometric step-through diagrams', () => {
     expect(nextBtn().textContent).toMatch(/End of lesson/)
   })
 
-  it('arrow keys step, R replays and Space pauses', async () => {
+  it('arrow keys step, R replays and Space plays or pauses', async () => {
     const c = await visit('/concept/rate-limiting', /Interactive/)
     await waitFor(() => expect(c.querySelector('.stage')).not.toBeNull())
     const stage = c.querySelector('.stage') as HTMLElement
@@ -658,12 +658,37 @@ describe('stage lessons: isometric step-through diagrams', () => {
     expect(heading(c)).not.toBe(first)
     fireEvent.keyDown(stage, { key: 'ArrowLeft' })
     expect(heading(c)).toBe(first)
-    const pause = [...c.querySelectorAll<HTMLButtonElement>('.stage-tools button')].find((b) => /Pause|Resume/.test(b.textContent ?? ''))!
-    expect(pause.getAttribute('aria-pressed')).toBe('false')
+    const play = c.querySelector<HTMLButtonElement>('.player-main')!
+    expect(play.getAttribute('aria-pressed')).toBe('false')
     fireEvent.keyDown(stage, { key: ' ' })
-    expect(pause.getAttribute('aria-pressed')).toBe('true')
+    expect(play.getAttribute('aria-pressed')).toBe('true')
+    fireEvent.keyDown(stage, { key: ' ' })
+    expect(play.getAttribute('aria-pressed')).toBe('false')
     fireEvent.keyDown(stage, { key: 'r' })
-    expect(pause.getAttribute('aria-pressed')).toBe('false')
+    expect(play.getAttribute('aria-pressed')).toBe('false')
+  })
+
+  it('the shared player: speed is remembered, the track seeks, reset goes to step 1, play moves on by itself', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true })
+    try {
+      const c = await visit('/concept/rate-limiting', /Interactive/)
+      await waitFor(() => expect(c.querySelector('.player')).not.toBeNull())
+      const first = heading(c)
+      const speed = c.querySelector<HTMLSelectElement>('.player-speed select')!
+      expect([...speed.options].map((o) => o.value)).toEqual(['0.5', '1', '1.5', '2'])
+      fireEvent.change(speed, { target: { value: '2' } })
+      expect(localStorage.getItem('intervio.player.speed')).toBe('2')
+      const dots = c.querySelectorAll<HTMLButtonElement>('.player-dot')
+      expect(dots.length).toBe(rail(c).length)
+      fireEvent.click(dots[2])
+      expect(c.querySelector('.player-dot.cur')).toBe(dots[2])
+      fireEvent.click(c.querySelector<HTMLButtonElement>('.player-btns button')!)
+      expect(heading(c)).toBe(first)
+      fireEvent.click(c.querySelector('.player-main')!)
+      expect(c.querySelector('.player-main')!.getAttribute('aria-pressed')).toBe('true')
+      await act(async () => { await vi.advanceTimersByTimeAsync(12000) })
+      expect(heading(c)).not.toBe(first)
+    } finally { vi.useRealTimers() }
   })
 
   it('a predict step hides the explanation until you answer, then reveals it', async () => {
