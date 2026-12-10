@@ -1192,6 +1192,16 @@ body {
 .look li[tabindex]:hover, .look li[tabindex]:focus-visible { background: color-mix(in srgb, var(--accent2) 12%, transparent); }
 .look .n { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; font-size: .72rem; font-weight: 700; color: var(--accent2); background: color-mix(in srgb, var(--accent2) 16%, transparent); border: 1px solid color-mix(in srgb, var(--accent2) 45%, transparent); }
 @keyframes look-in { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+.cx table { width: 100%; border-collapse: collapse; font-size: .82rem; }
+.cx th, .cx td { text-align: left; padding: .3rem .35rem; border-top: 1px solid var(--line); vertical-align: top; }
+.cx thead th { border-top: 0; font-size: .7rem; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); font-weight: 600; }
+.cx tbody th { font-weight: 500; }
+.cx td { font-family: var(--mono); color: var(--accent); font-weight: 600; white-space: nowrap; }
+:root[data-theme="dark"] .cx td, .cx-one dd { color: var(--accent); }
+.cx-one { margin: 0; display: grid; gap: .3rem; }
+.cx-one > div { display: flex; justify-content: space-between; gap: .6rem; align-items: baseline; font-size: .9rem; }
+.cx-one dt { color: var(--muted); } .cx-one dd { margin: 0; font-family: var(--mono); font-weight: 700; }
+.cx-op { margin: .1rem 0 0; } .cx-note { margin: .6rem 0 0; line-height: 1.4; }
 /* hover a line of "What to look at": the parts it names stay bright, the rest dims */
 .stage.look-on [data-node] { transition: opacity .2s; }
 .stage.look-on [data-node]:not(.look-focus) { opacity: .35; }

@@ -101001,7 +101001,25 @@
               "hl": []
             }
           }
-        ]
+        ],
+        "complexity": {
+          "rows": [
+            {
+              "op": "Read or write by index",
+              "time": "O(1)"
+            },
+            {
+              "op": "Search an unsorted array",
+              "time": "O(n)"
+            },
+            {
+              "op": "Insert or delete in the middle",
+              "time": "O(n)",
+              "space": "O(1)"
+            }
+          ],
+          "note": "Elements sit side by side, so index maths finds one in a single step; inserting shifts everything after it. Storing n values takes O(n)."
+        }
       }
     ],
     "everyday": {
@@ -101879,7 +101897,25 @@
               "hl": []
             }
           }
-        ]
+        ],
+        "complexity": {
+          "rows": [
+            {
+              "op": "Read or write by index",
+              "time": "O(1)"
+            },
+            {
+              "op": "Append",
+              "time": "O(1) amortized",
+              "space": "O(n) on a resize"
+            },
+            {
+              "op": "Insert in the middle",
+              "time": "O(n)"
+            }
+          ],
+          "note": "One append in a while is O(n) because the array is copied to a bigger block, but the cost spreads out to O(1) per append."
+        }
       }
     ],
     "everyday": {
@@ -102998,7 +103034,17 @@
               "hl": []
             }
           }
-        ]
+        ],
+        "complexity": {
+          "rows": [
+            {
+              "op": "Whole run",
+              "time": "O(n)",
+              "space": "O(1)"
+            }
+          ],
+          "note": "Both pointers only move forward through the array, and nothing is copied."
+        }
       }
     ],
     "everyday": {
@@ -104117,7 +104163,17 @@
               "hl": []
             }
           }
-        ]
+        ],
+        "complexity": {
+          "rows": [
+            {
+              "op": "Slide the window once",
+              "time": "O(n)",
+              "space": "O(alphabet)"
+            }
+          ],
+          "note": "Both window edges only move forward, so each character is added once and removed once. Space is the counts of the characters in the window."
+        }
       }
     ],
     "everyday": {
@@ -105540,7 +105596,21 @@
               "hl": []
             }
           }
-        ]
+        ],
+        "complexity": {
+          "rows": [
+            {
+              "op": "Build the prefix array",
+              "time": "O(n)",
+              "space": "O(n)"
+            },
+            {
+              "op": "Any range sum, after building",
+              "time": "O(1)"
+            }
+          ],
+          "note": "A naive range sum costs O(n) per query; with q queries that becomes O(n · q)."
+        }
       }
     ],
     "everyday": {
@@ -106687,7 +106757,17 @@
               "hl": []
             }
           }
-        ]
+        ],
+        "complexity": {
+          "rows": [
+            {
+              "op": "Kadane's algorithm",
+              "time": "O(n)",
+              "space": "O(1)"
+            }
+          ],
+          "note": "One pass, two running numbers."
+        }
       }
     ],
     "everyday": {
@@ -107619,7 +107699,17 @@
               "hl": []
             }
           }
-        ]
+        ],
+        "complexity": {
+          "rows": [
+            {
+              "op": "Sort, then one sweep",
+              "time": "O(n log n)",
+              "space": "O(n)"
+            }
+          ],
+          "note": "The sort dominates; the sweep is O(n). The output list takes O(n)."
+        }
       }
     ],
     "everyday": {
@@ -109192,7 +109282,17 @@
               "hl": []
             }
           }
-        ]
+        ],
+        "complexity": {
+          "rows": [
+            {
+              "op": "Naive search for a pattern of length m in a text of length n",
+              "time": "O(n · m)",
+              "space": "O(1)"
+            }
+          ],
+          "note": "In the worst case the pattern is compared at every position. KMP and hashing remove that."
+        }
       }
     ],
     "everyday": {
@@ -110824,7 +110924,17 @@
               "hl": []
             }
           }
-        ]
+        ],
+        "complexity": {
+          "rows": [
+            {
+              "op": "Search plus building the table",
+              "time": "O(n + m)",
+              "space": "O(m)"
+            }
+          ],
+          "note": "The text pointer never moves backwards; the failure table of length m tells the pattern pointer where to fall back to."
+        }
       }
     ],
     "everyday": {
@@ -113016,7 +113126,24 @@
               "hl": []
             }
           }
-        ]
+        ],
+        "complexity": {
+          "rows": [
+            {
+              "op": "Insert or delete at the head",
+              "time": "O(1)"
+            },
+            {
+              "op": "Insert or delete after a node you hold",
+              "time": "O(1)"
+            },
+            {
+              "op": "Find or reach the k-th node",
+              "time": "O(k)"
+            }
+          ],
+          "note": "No indexing: you walk the pointers. Storing n nodes takes O(n)."
+        }
       }
     ],
     "everyday": {
@@ -113713,7 +113840,24 @@
               "hl": []
             }
           }
-        ]
+        ],
+        "complexity": {
+          "rows": [
+            {
+              "op": "Insert or delete at either end",
+              "time": "O(1)"
+            },
+            {
+              "op": "Delete a node you hold",
+              "time": "O(1)"
+            },
+            {
+              "op": "Search by value",
+              "time": "O(n)"
+            }
+          ],
+          "note": "Each node also keeps a back pointer, which is why a held node can unlink itself."
+        }
       }
     ],
     "everyday": {
@@ -114915,7 +115059,17 @@
               "hl": []
             }
           }
-        ]
+        ],
+        "complexity": {
+          "rows": [
+            {
+              "op": "Detect a cycle",
+              "time": "O(n)",
+              "space": "O(1)"
+            }
+          ],
+          "note": "The fast pointer meets the slow one within a number of steps linear in the list length, and only two pointers are kept."
+        }
       }
     ],
     "everyday": {
@@ -115962,7 +116116,17 @@
               "hl": []
             }
           }
-        ]
+        ],
+        "complexity": {
+          "rows": [
+            {
+              "op": "Reverse in place",
+              "time": "O(n)",
+              "space": "O(1)"
+            }
+          ],
+          "note": "One pass; three pointers are re-pointed as it goes."
+        }
       }
     ],
     "everyday": {
@@ -117295,7 +117459,17 @@
               "hl": []
             }
           }
-        ]
+        ],
+        "complexity": {
+          "rows": [
+            {
+              "op": "Merge two lists",
+              "time": "O(n + m)",
+              "space": "O(1)"
+            }
+          ],
+          "note": "Each node is visited once and relinked, so no new nodes are created."
+        }
       }
     ],
     "everyday": {
@@ -118313,7 +118487,20 @@
               "hl": []
             }
           }
-        ]
+        ],
+        "complexity": {
+          "rows": [
+            {
+              "op": "get",
+              "time": "O(1)"
+            },
+            {
+              "op": "put (and evict)",
+              "time": "O(1)"
+            }
+          ],
+          "note": "A hash map finds the node and a doubly linked list reorders it. Space is O(capacity)."
+        }
       }
     ],
     "everyday": {
@@ -119912,7 +120099,24 @@
             "label": "Empty ()",
             "icon": "square"
           }
-        ]
+        ],
+        "complexity": {
+          "rows": [
+            {
+              "op": "push",
+              "time": "O(1)"
+            },
+            {
+              "op": "pop",
+              "time": "O(1)"
+            },
+            {
+              "op": "peek",
+              "time": "O(1)"
+            }
+          ],
+          "note": "Only the top is touched. Storing n items takes O(n)."
+        }
       }
     ],
     "everyday": {
@@ -121089,7 +121293,17 @@
               "hl": []
             }
           }
-        ]
+        ],
+        "complexity": {
+          "rows": [
+            {
+              "op": "Whole run",
+              "time": "O(n)",
+              "space": "O(n)"
+            }
+          ],
+          "note": "One pass; the stack can hold every opening bracket in the worst case."
+        }
       }
     ],
     "everyday": {
@@ -122383,7 +122597,24 @@
               "hl": []
             }
           }
-        ]
+        ],
+        "complexity": {
+          "rows": [
+            {
+              "op": "enqueue",
+              "time": "O(1)"
+            },
+            {
+              "op": "dequeue",
+              "time": "O(1)"
+            },
+            {
+              "op": "peek front",
+              "time": "O(1)"
+            }
+          ],
+          "note": "O(1) needs a linked list, a ring buffer or a deque. A plain Python list.pop(0) is O(n)."
+        }
       }
     ],
     "everyday": {
@@ -123385,7 +123616,20 @@
               "hl": []
             }
           }
-        ]
+        ],
+        "complexity": {
+          "rows": [
+            {
+              "op": "enqueue",
+              "time": "O(1)"
+            },
+            {
+              "op": "dequeue",
+              "time": "O(1)"
+            }
+          ],
+          "note": "Fixed size: space is O(capacity). A full buffer rejects or overwrites."
+        }
       }
     ],
     "everyday": {
@@ -124556,7 +124800,20 @@
               "hl": []
             }
           }
-        ]
+        ],
+        "complexity": {
+          "rows": [
+            {
+              "op": "push or pop at either end",
+              "time": "O(1)"
+            },
+            {
+              "op": "Search by value",
+              "time": "O(n)"
+            }
+          ],
+          "note": "Works at both ends in constant time. Storing n items takes O(n)."
+        }
       }
     ],
     "everyday": {
@@ -125603,7 +125860,17 @@
               "hl": []
             }
           }
-        ]
+        ],
+        "complexity": {
+          "rows": [
+            {
+              "op": "Whole run",
+              "time": "O(n)",
+              "space": "O(n)"
+            }
+          ],
+          "note": "Each element is pushed once and popped at most once, so the whole pass is O(n) even though there is a loop inside the loop."
+        }
       }
     ],
     "everyday": {
@@ -127375,7 +127642,17 @@
               "hl": []
             }
           }
-        ]
+        ],
+        "complexity": {
+          "rows": [
+            {
+              "op": "Whole run",
+              "time": "O(n)",
+              "space": "O(k)"
+            }
+          ],
+          "note": "Each index enters and leaves the deque at most once; the deque never holds more than the k items of the window."
+        }
       }
     ],
     "everyday": {
@@ -128476,7 +128753,20 @@
               "hl": []
             }
           }
-        ]
+        ],
+        "complexity": {
+          "rows": [
+            {
+              "op": "Insert, lookup, delete",
+              "time": "O(1) average"
+            },
+            {
+              "op": "Same, worst case (all keys collide)",
+              "time": "O(n)"
+            }
+          ],
+          "note": "Needs a good hash function and a table that is resized as it fills. Storing n keys takes O(n)."
+        }
       }
     ],
     "everyday": {
@@ -129525,7 +129815,20 @@
               "hl": []
             }
           }
-        ]
+        ],
+        "complexity": {
+          "rows": [
+            {
+              "op": "Insert, lookup, delete",
+              "time": "O(1) average"
+            },
+            {
+              "op": "Same, worst case (everything in one bucket)",
+              "time": "O(n)"
+            }
+          ],
+          "note": "A low load factor keeps chains and probe runs short."
+        }
       }
     ],
     "everyday": {
@@ -131538,7 +131841,16 @@
               "hl": []
             }
           }
-        ]
+        ],
+        "complexity": {
+          "rows": [
+            {
+              "op": "add, in, remove, get, set",
+              "time": "O(1) average"
+            }
+          ],
+          "note": "Hash-based, so no order is promised. Storing n items takes O(n)."
+        }
       }
     ],
     "everyday": {
@@ -132826,7 +133138,20 @@
               "hl": []
             }
           }
-        ]
+        ],
+        "complexity": {
+          "rows": [
+            {
+              "op": "add",
+              "time": "O(k)"
+            },
+            {
+              "op": "might-contain query",
+              "time": "O(k)"
+            }
+          ],
+          "note": "k is the number of hash functions, so cost does not grow with the number of items. A \"yes\" can be wrong; a \"no\" never is. Space is a fixed bit array."
+        }
       }
     ],
     "everyday": {
@@ -135375,7 +135700,17 @@
               "hl": []
             }
           }
-        ]
+        ],
+        "complexity": {
+          "rows": [
+            {
+              "op": "Visit every node",
+              "time": "O(n)",
+              "space": "O(h)"
+            }
+          ],
+          "note": "Every node is visited once. Space is the recursion stack, h deep. Level order uses a queue as wide as the widest level instead."
+        }
       }
     ],
     "everyday": {
@@ -136623,7 +136958,22 @@
               "hl": []
             }
           }
-        ]
+        ],
+        "complexity": {
+          "rows": [
+            {
+              "op": "Find the LCA in a binary search tree",
+              "time": "O(h)",
+              "space": "O(1)"
+            },
+            {
+              "op": "Find the LCA in any binary tree",
+              "time": "O(n)",
+              "space": "O(h)"
+            }
+          ],
+          "note": "The BST ordering lets you walk down one path; a plain binary tree may need every node looked at."
+        }
       }
     ],
     "everyday": {
@@ -137767,7 +138117,24 @@
               "hl": []
             }
           }
-        ]
+        ],
+        "complexity": {
+          "rows": [
+            {
+              "op": "Search, insert, delete",
+              "time": "O(h)"
+            },
+            {
+              "op": "Balanced tree (h is about log n)",
+              "time": "O(log n)"
+            },
+            {
+              "op": "Degenerate tree (a sorted insert order)",
+              "time": "O(n)"
+            }
+          ],
+          "note": "h is the height of the tree. Storing n nodes takes O(n)."
+        }
       }
     ],
     "everyday": {
@@ -138895,7 +139262,16 @@
               "hl": []
             }
           }
-        ]
+        ],
+        "complexity": {
+          "rows": [
+            {
+              "op": "Delete a node",
+              "time": "O(h)"
+            }
+          ],
+          "note": "Finding the node costs O(h); finding the in-order successor to splice in costs another O(h). h is O(log n) if balanced, O(n) if not."
+        }
       }
     ],
     "everyday": {
@@ -139603,7 +139979,16 @@
               "hl": []
             }
           }
-        ]
+        ],
+        "complexity": {
+          "rows": [
+            {
+              "op": "Search, insert, delete",
+              "time": "O(log n)"
+            }
+          ],
+          "note": "Rotations keep the height at O(log n), so this holds in the worst case, not only on average. Storing n nodes takes O(n)."
+        }
       }
     ],
     "everyday": {
@@ -140800,7 +141185,20 @@
               "hl": []
             }
           }
-        ]
+        ],
+        "complexity": {
+          "rows": [
+            {
+              "op": "insert",
+              "time": "O(L)"
+            },
+            {
+              "op": "search or prefix lookup",
+              "time": "O(L)"
+            }
+          ],
+          "note": "L is the length of the word, not the number of words stored."
+        }
       }
     ],
     "everyday": {
@@ -142504,7 +142902,24 @@
               "hl": []
             }
           }
-        ]
+        ],
+        "complexity": {
+          "rows": [
+            {
+              "op": "Build",
+              "time": "O(n)"
+            },
+            {
+              "op": "Range query",
+              "time": "O(log n)"
+            },
+            {
+              "op": "Point update",
+              "time": "O(log n)"
+            }
+          ],
+          "note": "Space is O(n) for the tree nodes."
+        }
       }
     ],
     "everyday": {
@@ -143711,7 +144126,28 @@
               "hl": []
             }
           }
-        ]
+        ],
+        "complexity": {
+          "rows": [
+            {
+              "op": "peek the top",
+              "time": "O(1)"
+            },
+            {
+              "op": "insert",
+              "time": "O(log n)"
+            },
+            {
+              "op": "remove the top",
+              "time": "O(log n)"
+            },
+            {
+              "op": "Build from n items",
+              "time": "O(n)"
+            }
+          ],
+          "note": "The tree is complete, so its height is log n. Stored in one array, space is O(n)."
+        }
       }
     ],
     "everyday": {
@@ -144837,7 +145273,17 @@
               "hl": []
             }
           }
-        ]
+        ],
+        "complexity": {
+          "rows": [
+            {
+              "op": "Build a heap in place",
+              "time": "O(n)",
+              "space": "O(1) extra"
+            }
+          ],
+          "note": "Most nodes sit near the bottom and sift only a short way, so the total is O(n), not O(n log n)."
+        }
       }
     ],
     "everyday": {
@@ -145579,7 +146025,24 @@
               "hl": []
             }
           }
-        ]
+        ],
+        "complexity": {
+          "rows": [
+            {
+              "op": "push",
+              "time": "O(log n)"
+            },
+            {
+              "op": "pop the highest priority",
+              "time": "O(log n)"
+            },
+            {
+              "op": "peek",
+              "time": "O(1)"
+            }
+          ],
+          "note": "Backed by a binary heap."
+        }
       }
     ],
     "everyday": {
@@ -146908,7 +147371,17 @@
               "hl": []
             }
           }
-        ]
+        ],
+        "complexity": {
+          "rows": [
+            {
+              "op": "Keep the k best in a heap of size k",
+              "time": "O(n log k)",
+              "space": "O(k)"
+            }
+          ],
+          "note": "Each of the n items costs at most one O(log k) heap operation."
+        }
       }
     ],
     "everyday": {
@@ -148147,7 +148620,20 @@
               "hl": []
             }
           }
-        ]
+        ],
+        "complexity": {
+          "rows": [
+            {
+              "op": "Add a number",
+              "time": "O(log n)"
+            },
+            {
+              "op": "Read the median",
+              "time": "O(1)"
+            }
+          ],
+          "note": "Two heaps (a max-heap for the lower half, a min-heap for the upper half). Space is O(n)."
+        }
       }
     ],
     "everyday": {
@@ -149262,7 +149748,17 @@
               "hl": []
             }
           }
-        ]
+        ],
+        "complexity": {
+          "rows": [
+            {
+              "op": "Whole run",
+              "time": "O(n log n)",
+              "space": "O(1) extra"
+            }
+          ],
+          "note": "Best, average and worst case are all O(n log n). It sorts in place and is not stable."
+        }
       }
     ],
     "everyday": {
@@ -150166,7 +150662,24 @@
               "hl": []
             }
           }
-        ]
+        ],
+        "complexity": {
+          "rows": [
+            {
+              "op": "Adjacency list: space",
+              "time": "O(V + E)"
+            },
+            {
+              "op": "Adjacency matrix: space",
+              "time": "O(V²)"
+            },
+            {
+              "op": "Is there an edge a-b?  list / matrix",
+              "time": "O(degree) / O(1)"
+            }
+          ],
+          "note": "Lists suit sparse graphs; a matrix suits dense graphs and constant-time edge checks."
+        }
       }
     ],
     "everyday": {
@@ -151480,7 +151993,17 @@
               "hl": []
             }
           }
-        ]
+        ],
+        "complexity": {
+          "rows": [
+            {
+              "op": "Whole run",
+              "time": "O(V + E)",
+              "space": "O(V)"
+            }
+          ],
+          "note": "Every vertex enters the queue once and every edge is looked at once. The queue can hold a whole level."
+        }
       }
     ],
     "everyday": {
@@ -152788,7 +153311,17 @@
               "hl": []
             }
           }
-        ]
+        ],
+        "complexity": {
+          "rows": [
+            {
+              "op": "Whole run",
+              "time": "O(V + E)",
+              "space": "O(V)"
+            }
+          ],
+          "note": "Every vertex and edge is handled once. Space is the visited set plus a stack as deep as the longest path."
+        }
       }
     ],
     "everyday": {
@@ -153830,7 +154363,17 @@
               "hl": []
             }
           }
-        ]
+        ],
+        "complexity": {
+          "rows": [
+            {
+              "op": "Whole run",
+              "time": "O(V + E)",
+              "space": "O(V)"
+            }
+          ],
+          "note": "One search per unvisited vertex, but every vertex and edge is still handled only once overall."
+        }
       }
     ],
     "everyday": {
@@ -154692,7 +155235,17 @@
               "hl": []
             }
           }
-        ]
+        ],
+        "complexity": {
+          "rows": [
+            {
+              "op": "Whole run",
+              "time": "O(V + E)",
+              "space": "O(V)"
+            }
+          ],
+          "note": "One depth-first pass with a visited / on-the-current-path marker per vertex."
+        }
       }
     ],
     "everyday": {
@@ -155841,7 +156394,17 @@
               "hl": []
             }
           }
-        ]
+        ],
+        "complexity": {
+          "rows": [
+            {
+              "op": "Whole run",
+              "time": "O(V + E)",
+              "space": "O(V)"
+            }
+          ],
+          "note": "Works only on a directed acyclic graph."
+        }
       }
     ],
     "everyday": {
@@ -156963,7 +157526,17 @@
               "hl": []
             }
           }
-        ]
+        ],
+        "complexity": {
+          "rows": [
+            {
+              "op": "Whole run",
+              "time": "O(V + E)",
+              "space": "O(V)"
+            }
+          ],
+          "note": "Two depth-first passes (Kosaraju) or one (Tarjan) both stay linear."
+        }
       }
     ],
     "everyday": {
@@ -158240,7 +158813,17 @@
               "hl": []
             }
           }
-        ]
+        ],
+        "complexity": {
+          "rows": [
+            {
+              "op": "Dijkstra with a binary heap",
+              "time": "O((V + E) log V)",
+              "space": "O(V)"
+            }
+          ],
+          "note": "Needs non-negative edge weights."
+        }
       }
     ],
     "everyday": {
@@ -159214,7 +159797,17 @@
               "hl": []
             }
           }
-        ]
+        ],
+        "complexity": {
+          "rows": [
+            {
+              "op": "Whole run",
+              "time": "O(V · E)",
+              "space": "O(V)"
+            }
+          ],
+          "note": "Slower than Dijkstra, but it handles negative edge weights and can detect a negative cycle."
+        }
       }
     ],
     "everyday": {
@@ -161188,7 +161781,17 @@
               "hl": []
             }
           }
-        ]
+        ],
+        "complexity": {
+          "rows": [
+            {
+              "op": "All pairs of vertices",
+              "time": "O(V³)",
+              "space": "O(V²)"
+            }
+          ],
+          "note": "Three nested loops over the vertices and one V by V table."
+        }
       }
     ],
     "everyday": {
@@ -162653,7 +163256,16 @@
               "hl": []
             }
           }
-        ]
+        ],
+        "complexity": {
+          "rows": [
+            {
+              "op": "find and union",
+              "time": "O(α(n)) amortized"
+            }
+          ],
+          "note": "With path compression and union by rank or size. α(n) is the inverse Ackermann function, below 5 for any size you will meet, so treat it as nearly constant. Space is O(n)."
+        }
       }
     ],
     "everyday": {
@@ -163709,7 +164321,17 @@
               "hl": []
             }
           }
-        ]
+        ],
+        "complexity": {
+          "rows": [
+            {
+              "op": "Kruskal's algorithm",
+              "time": "O(E log E)  =  O(E log V)",
+              "space": "O(V)"
+            }
+          ],
+          "note": "Sorting the edges dominates; the union-find checks are almost free."
+        }
       }
     ],
     "everyday": {
@@ -164780,7 +165402,17 @@
               "hl": []
             }
           }
-        ]
+        ],
+        "complexity": {
+          "rows": [
+            {
+              "op": "Prim's with a binary heap",
+              "time": "O(E log V)",
+              "space": "O(V)"
+            }
+          ],
+          "note": "Every edge may push one entry onto the heap."
+        }
       }
     ],
     "everyday": {
@@ -166047,7 +166679,17 @@
               "hl": []
             }
           }
-        ]
+        ],
+        "complexity": {
+          "rows": [
+            {
+              "op": "Search a sorted array",
+              "time": "O(log n)",
+              "space": "O(1)"
+            }
+          ],
+          "note": "The search range halves every step. The array must already be sorted."
+        }
       }
     ],
     "everyday": {
@@ -167505,7 +168147,17 @@
               "hl": []
             }
           }
-        ]
+        ],
+        "complexity": {
+          "rows": [
+            {
+              "op": "Search over possible answers",
+              "time": "O(check × log range)",
+              "space": "O(1) extra"
+            }
+          ],
+          "note": "You binary search the range of answers and pay the cost of one feasibility check per step."
+        }
       }
     ],
     "everyday": {
@@ -168591,7 +169243,17 @@
               "hl": []
             }
           }
-        ]
+        ],
+        "complexity": {
+          "rows": [
+            {
+              "op": "Bubble, selection and insertion sort",
+              "time": "O(n²)",
+              "space": "O(1)"
+            }
+          ],
+          "note": "Insertion sort is O(n) on data that is already nearly sorted. All three sort in place."
+        }
       }
     ],
     "everyday": {
@@ -169742,7 +170404,17 @@
               "hl": []
             }
           }
-        ]
+        ],
+        "complexity": {
+          "rows": [
+            {
+              "op": "Whole run",
+              "time": "O(n log n)",
+              "space": "O(n)"
+            }
+          ],
+          "note": "Best, average and worst case are all O(n log n). It needs a helper array to merge into. Stable."
+        }
       }
     ],
     "everyday": {
@@ -171217,7 +171889,17 @@
               "hl": []
             }
           }
-        ]
+        ],
+        "complexity": {
+          "rows": [
+            {
+              "op": "Average case",
+              "time": "O(n log n) average",
+              "space": "O(log n) average"
+            }
+          ],
+          "note": "Worst case is O(n²) with bad pivots (for example an already sorted array and a first-element pivot). Sorts in place, not stable."
+        }
       }
     ],
     "everyday": {
@@ -172190,7 +172872,17 @@
               "hl": []
             }
           }
-        ]
+        ],
+        "complexity": {
+          "rows": [
+            {
+              "op": "Find the k-th smallest",
+              "time": "O(n) average",
+              "space": "O(1) extra"
+            }
+          ],
+          "note": "Only the side that holds the answer is searched, so the work is n + n/2 + n/4 + ... Worst case is O(n²) with bad pivots."
+        }
       }
     ],
     "everyday": {
@@ -174616,7 +175308,17 @@
               "hl": []
             }
           }
-        ]
+        ],
+        "complexity": {
+          "rows": [
+            {
+              "op": "Counting sort, keys in 0..k",
+              "time": "O(n + k)",
+              "space": "O(n + k)"
+            }
+          ],
+          "note": "Not comparison based, so it beats n log n. Radix sort over d digits costs O(d · (n + k))."
+        }
       }
     ],
     "everyday": {
@@ -177222,7 +177924,17 @@
               "hl": []
             }
           }
-        ]
+        ],
+        "complexity": {
+          "rows": [
+            {
+              "op": "Sort by end time, then one pass",
+              "time": "O(n log n)",
+              "space": "O(1) extra"
+            }
+          ],
+          "note": "The sort dominates; the greedy pass is O(n)."
+        }
       }
     ],
     "everyday": {
@@ -178890,7 +179602,17 @@
               "hl": []
             }
           }
-        ]
+        ],
+        "complexity": {
+          "rows": [
+            {
+              "op": "Build the code tree with a min-heap",
+              "time": "O(n log n)",
+              "space": "O(n)"
+            }
+          ],
+          "note": "n distinct symbols; each of the n - 1 merges costs O(log n)."
+        }
       }
     ],
     "everyday": {
@@ -182575,7 +183297,17 @@
               "hl": []
             }
           }
-        ]
+        ],
+        "complexity": {
+          "rows": [
+            {
+              "op": "List every subset",
+              "time": "O(n · 2^n)",
+              "space": "O(n)"
+            }
+          ],
+          "note": "There are 2^n subsets and each can be n long. Space is the recursion depth, not counting the output."
+        }
       }
     ],
     "everyday": {
@@ -184660,7 +185392,17 @@
               "hl": []
             }
           }
-        ]
+        ],
+        "complexity": {
+          "rows": [
+            {
+              "op": "List every permutation",
+              "time": "O(n · n!)",
+              "space": "O(n)"
+            }
+          ],
+          "note": "There are n! orderings and each is n long. Space is the recursion depth, not counting the output."
+        }
       }
     ],
     "everyday": {
@@ -195012,7 +195754,17 @@
               "hl": []
             }
           }
-        ]
+        ],
+        "complexity": {
+          "rows": [
+            {
+              "op": "Fill the table",
+              "time": "O(rows · columns)",
+              "space": "O(rows · columns)"
+            }
+          ],
+          "note": "One cell per sub-problem. Keeping only the previous row cuts the space to O(columns)."
+        }
       }
     ],
     "everyday": {
@@ -197580,7 +198332,17 @@
               "hl": []
             }
           }
-        ]
+        ],
+        "complexity": {
+          "rows": [
+            {
+              "op": "0/1 knapsack table",
+              "time": "O(n · W)",
+              "space": "O(n · W)"
+            }
+          ],
+          "note": "n items and capacity W. Keeping one row cuts the space to O(W). It is pseudo-polynomial: W is a number, not an input length."
+        }
       }
     ],
     "everyday": {
@@ -198984,7 +199746,17 @@
               "hl": []
             }
           }
-        ]
+        ],
+        "complexity": {
+          "rows": [
+            {
+              "op": "Fewest coins, bottom up",
+              "time": "O(amount · coins)",
+              "space": "O(amount)"
+            }
+          ],
+          "note": "One table cell per amount, and each tries every coin."
+        }
       }
     ],
     "everyday": {
@@ -204786,7 +205558,17 @@
               "hl": []
             }
           }
-        ]
+        ],
+        "complexity": {
+          "rows": [
+            {
+              "op": "Fill the table",
+              "time": "O(m · n)",
+              "space": "O(m · n)"
+            }
+          ],
+          "note": "Keeping only the last row cuts the space to O(min(m, n)) when you need just the length."
+        }
       }
     ],
     "everyday": {
@@ -208209,7 +208991,17 @@
               "hl": []
             }
           }
-        ]
+        ],
+        "complexity": {
+          "rows": [
+            {
+              "op": "Fill the table",
+              "time": "O(m · n)",
+              "space": "O(m · n)"
+            }
+          ],
+          "note": "Keeping only the last row cuts the space to O(min(m, n)) when you need just the distance."
+        }
       }
     ],
     "everyday": {

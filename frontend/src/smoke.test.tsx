@@ -698,6 +698,17 @@ describe('stage lessons: isometric step-through diagrams', () => {
     expect(c.querySelector('.insight.cx')).toBeNull()
   })
 
+  it('a DSA lesson shows a complexity card; a lesson with no standard cost shows none', async () => {
+    const c = await visit('/concept/merge-sort', /Interactive/)
+    await waitFor(() => expect(c.querySelector('.insight.cx')).not.toBeNull())
+    expect(c.querySelector('.insight.cx')!.textContent).toMatch(/O\(n log n\)/)
+    expect(c.querySelector('.insight.cx')!.textContent).toMatch(/O\(n\)/)
+    cleanup()
+    const d = await visit('/concept/acid', /Interactive/)
+    await waitFor(() => expect(d.querySelector('.insight.look')).not.toBeNull())
+    expect(d.querySelector('.insight.cx')).toBeNull()
+  })
+
   it('a predict step hides the explanation until you answer, then reveals it', async () => {
     const c = await visit('/concept/caching-at-scale', /Interactive/)
     await waitFor(() => expect(c.querySelector('.stage')).not.toBeNull())
@@ -737,7 +748,9 @@ describe('problem bank, step links and problem links', () => {
     expect(c.textContent).toMatch(/Two Sum/)
     expect(c.textContent).toMatch(/Edit Distance/)
     fireEvent.click(within(c).getByRole('button', { name: 'hard' }))
-    expect(c.querySelectorAll('.problem-list li').length).toBe(1)
+    // content/problems.json has three hard problems (counted there, not guessed): the filter must show exactly those
+    expect(c.querySelectorAll('.problem-list li').length).toBe(3)
+    for (const t of [/Edit Distance/, /Sliding Window Maximum/, /Trapping Rain Water/]) expect(c.textContent).toMatch(t)
   })
 
   it('a problem opens with its statement and starter code and marks it solved when every test passes', async () => {

@@ -156,6 +156,8 @@ export interface StageStep {
   /** What to look at in the picture on this step, one short line each. Optional: without it the panel is worked out from the step's own flows and changes. */
   look?: string[]
 }
+/** Cost of the structure or algorithm a scene shows. Only DSA scenes with a standard cost carry one. */
+export interface Complexity { rows: { op: string; time: string; space?: string }[]; note?: string }
 export interface StageScene {
   kind: 'stage'
   id: string
@@ -168,6 +170,7 @@ export interface StageScene {
   net?: { title?: string }
   /** Marks an architecture scene: labelled component cards inside grouped containers, drawn flat (nodes x and y are columns and rows). */
   arch?: { title?: string }
+  complexity?: Complexity
   nodes: StageNode[]
   links: StageLink[]
   steps: StageStep[]

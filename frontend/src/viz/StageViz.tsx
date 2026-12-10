@@ -2,7 +2,7 @@ import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type Keyb
 import { useMotion } from '../theme'
 import { Predict } from '../components/Predict'
 import { Player, useSpeed } from '../components/Player'
-import { LookCard } from '../components/StageInsight'
+import { ComplexityCard, LookCard } from '../components/StageInsight'
 import { lookAt } from './stage/look'
 import type { StageScene, StageStep } from '../types'
 import { Icon, IconInline } from './stage/icons'
@@ -321,6 +321,7 @@ function Scene({ scene, sceneIndex = 0, startStep = 0 }: { scene: StageScene; sc
       {diagram && (
         <aside className="stage-insight" aria-label="About this step">
           <LookCard items={look} step={i} locked={Boolean(predicted)} onFocus={focusNodes} />
+          {scene.complexity && !predicted && <ComplexityCard complexity={scene.complexity} />}
         </aside>
       )}
       </div></div>
