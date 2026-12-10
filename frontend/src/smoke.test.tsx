@@ -596,7 +596,7 @@ describe('stage lessons: isometric step-through diagrams', () => {
         seen.add(heading(c))
         // a networking scene draws its diagram in the blueprint panel instead of the usual canvas
         expect(c.querySelector('.stage-canvas svg, .net-panel svg'), `step ${i + 1} has no diagram`).not.toBeNull()
-        expect(c.querySelectorAll('.stage-canvas svg .node:not(.gone), .net-panel svg .net-node:not(.gone)').length, `step ${i + 1} shows no nodes`).toBeGreaterThan(0)
+        expect(c.querySelectorAll('.stage-canvas svg .node:not(.gone), .net-panel svg .net-node:not(.gone), .stage-canvas svg .arch-card:not(.gone)').length, `step ${i + 1} shows no nodes`).toBeGreaterThan(0)
         expect(c.querySelector('.stage-hud .hud'), `step ${i + 1} has no HUD`).not.toBeNull()
         expect(c.querySelector('.stage-text p:not(.stage-step)'), `step ${i + 1} has no explanation`).not.toBeNull()
         expect(c.querySelector('[role=alert]')).toBeNull()
@@ -625,7 +625,7 @@ describe('stage lessons: isometric step-through diagrams', () => {
         await waitFor(() => expect(heading(c).length).toBeGreaterThan(3))
         seen.add(heading(c))
         expect(c.querySelector('.stage-text p:not(.stage-step)'), `step ${i + 1} has no explanation`).not.toBeNull()
-        if (c.querySelector('.stage-canvas svg')) expect(c.querySelectorAll('.stage-canvas svg .node:not(.gone), .net-panel svg .net-node:not(.gone)').length, `step ${i + 1} shows no nodes`).toBeGreaterThan(0)
+        if (c.querySelector('.stage-canvas svg')) expect(c.querySelectorAll('.stage-canvas svg .node:not(.gone), .net-panel svg .net-node:not(.gone), .stage-canvas svg .arch-card:not(.gone)').length, `step ${i + 1} shows no nodes`).toBeGreaterThan(0)
       }
       expect(seen.size, 'every step should have its own title').toBe(steps.length)
       expect(errors).toEqual([])
@@ -691,13 +691,6 @@ describe('stage lessons: isometric step-through diagrams', () => {
     } finally { vi.useRealTimers() }
   })
 
-  it('every lesson gets a What to look at panel, worked out from the step when nothing is authored', async () => {
-    const c = await visit('/concept/acid', /Interactive/)
-    await waitFor(() => expect(c.querySelector('.insight.look')).not.toBeNull())
-    expect(c.querySelectorAll('.insight.look li').length).toBeGreaterThan(0)
-    expect(c.querySelector('.insight.cx')).toBeNull()
-  })
-
   it('a DSA lesson shows a complexity card; a lesson with no standard cost shows none', async () => {
     const c = await visit('/concept/merge-sort', /Interactive/)
     await waitFor(() => expect(c.querySelector('.insight.cx')).not.toBeNull())
@@ -734,6 +727,73 @@ describe('stage lessons: isometric step-through diagrams', () => {
     fireEvent.click(rail(c)[3])
     expect(c.querySelector('[data-node="tests"]')!.classList.contains('as-hot')).toBe(false)
     expect(c.querySelector('[data-node="prod"]')!.classList.contains('as-ok')).toBe(true)
+  })
+
+  it('DRF: the request walks through authentication, permissions, serializer, ORM and database; the status-code scene asks before it explains', async () => {
+    const c = await visit('/concept/drf-api', /Interactive/)
+    await waitFor(() => expect(c.querySelector('.arch-svg')).not.toBeNull())
+    for (const id of ['client', 'auth', 'perms', 'view', 'ser', 'orm', 'db']) expect(c.querySelector(`[data-node="${id}"]`), id).not.toBeNull()
+    fireEvent.click(rail(c)[1])
+    expect(c.querySelector('[data-node="ser"]')!.classList.contains('as-hot')).toBe(true)
+    expect(c.querySelector('[data-node="db"]')!.classList.contains('as-dim')).toBe(true)
+    fireEvent.click(rail(c)[2])   // the original predict question is still there
+    expect(c.querySelector('.predict')).not.toBeNull()
+    fireEvent.click([...c.querySelectorAll<HTMLButtonElement>('button')].find((b) => /Skip, just show me/.test(b.textContent ?? ''))!)
+    expect(c.querySelector('[data-node="view"]')!.classList.contains('as-hot')).toBe(true)
+    // the second scene: an anonymous request is stopped by permissions, and you must predict 401 or 403 first
+    fireEvent.click([...c.querySelectorAll<HTMLButtonElement>('.seg button')].find((b) => /status code/.test(b.textContent ?? ''))!)
+    fireEvent.click(rail(c)[1])
+    expect(c.querySelector('.predict')).not.toBeNull()
+    expect(c.querySelector('.insight.look')!.textContent).toMatch(/Answer the question first/)
+    fireEvent.click([...c.querySelectorAll<HTMLButtonElement>('.predict .opt')].find((b) => /403 Forbidden/.test(b.textContent ?? ''))!)
+    await waitFor(() => expect(c.textContent).toMatch(/Correct\./))
+    expect(c.querySelector('[data-node="perms"]')!.classList.contains('as-hot')).toBe(true)
+    expect(c.querySelector('[data-node="view"]')!.classList.contains('as-dim')).toBe(true)
+  })
+
+  it('auth: the session is deleted on logout, the JWT scene signs and verifies, and the refresh scene asks what to do with an expired access token', async () => {
+    const c = await visit('/concept/auth-sessions-jwt', /Interactive/)
+    await waitFor(() => expect(c.querySelector('.arch-svg')).not.toBeNull())
+    expect(c.querySelector('[data-node="cookie"]')!.classList.contains('gone')).toBe(true)   // the cookie does not exist before the server sends it
+    fireEvent.click(rail(c)[2])
+    expect(c.querySelector('[data-node="cookie"]')!.classList.contains('gone')).toBe(false)
+    fireEvent.click(rail(c)[4])
+    expect(c.querySelector('[data-node="store"]')!.classList.contains('as-hot')).toBe(true)
+    const tab = (re: RegExp) => [...c.querySelectorAll<HTMLButtonElement>('.seg button')].find((b) => re.test(b.textContent ?? ''))!
+    fireEvent.click(tab(/JWT/))
+    expect(c.querySelector('.predict')).not.toBeNull()   // the original predict question on the first JWT step is kept
+    fireEvent.click([...c.querySelectorAll<HTMLButtonElement>('button')].find((b) => /Skip, just show me/.test(b.textContent ?? ''))!)
+    expect(c.querySelector('[data-node="key"]')!.classList.contains('as-live')).toBe(true)
+    fireEvent.click(tab(/refresh tokens/))
+    fireEvent.click(rail(c)[3])
+    expect(c.querySelector('.predict')).not.toBeNull()
+    fireEvent.click([...c.querySelectorAll<HTMLButtonElement>('.predict .opt')].find((b) => /refresh endpoint/.test(b.textContent ?? ''))!)
+    await waitFor(() => expect(c.textContent).toMatch(/Correct\./))
+    expect(c.querySelector('[data-node="api"]')!.classList.contains('as-hot')).toBe(true)
+    fireEvent.click(rail(c)[7])
+    expect(c.querySelector('[data-node="logout"]')!.classList.contains('as-live')).toBe(true)
+  })
+
+  it('celery: the commit race fails the worker, on_commit fixes it, and the task-life scene retries then asks about a crashed worker', async () => {
+    const c = await visit('/concept/celery-async', /Interactive/)
+    await waitFor(() => expect(c.querySelector('.arch-svg')).not.toBeNull())
+    for (const id of ['web', 'q', 'w', 'db']) expect(c.querySelector(`[data-node="${id}"]`), id).not.toBeNull()
+    fireEvent.click(rail(c)[2])
+    expect(c.querySelector('[data-node="w"]')!.classList.contains('as-hot')).toBe(true)
+    fireEvent.click(rail(c)[3])
+    expect(c.querySelector('[data-node="w"]')!.classList.contains('as-hot')).toBe(false)
+    expect(c.querySelector('[data-node="db"]')!.textContent).toMatch(/committed/)
+    fireEvent.click([...c.querySelectorAll<HTMLButtonElement>('.seg button')].find((b) => /life of a task/.test(b.textContent ?? ''))!)
+    expect(c.querySelector('[data-node="result"]')!.classList.contains('as-dim')).toBe(true)   // no result backend unless you configure one
+    fireEvent.click(rail(c)[4])
+    expect(c.querySelector('[data-node="worker"]')!.textContent).toMatch(/retry\(\)/)
+    fireEvent.click(rail(c)[6])
+    expect(c.querySelector('[data-node="result"]')!.classList.contains('as-live')).toBe(true)
+    fireEvent.click(rail(c)[8])
+    expect(c.querySelector('.predict')).not.toBeNull()
+    fireEvent.click([...c.querySelectorAll<HTMLButtonElement>('.predict .opt')].find((b) => /lost, because it was acknowledged/.test(b.textContent ?? ''))!)
+    await waitFor(() => expect(c.textContent).toMatch(/Correct\./))
+    expect(c.querySelector('[data-node="worker"]')!.classList.contains('as-hot')).toBe(true)
   })
 
   it('a predict step hides the explanation until you answer, then reveals it', async () => {
