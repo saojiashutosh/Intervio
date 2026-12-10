@@ -107,6 +107,7 @@ export interface StageNode {
   from?: number; until?: number
   /** zone: width and depth in cells (icon "well": an open-top box for a stack, r = wall height in px; icon "lane": a tray for a queue, w and h in screen cells, n = 0 none, 1 arrows right, 2 arrows both ways; icon "platform": a raised slab 30 px thick that a pile stands on; icon "tray": a low slab 14 px thick that holds one or more blocks). ring: radius in cells. crowd: number of people drawn. */
   w?: number; h?: number; r?: number; n?: number
+  // Architecture scenes (scene.arch): a zone's w and h are in columns and rows; a card's w, if set, is its width in px so cards in one column line up.
   /** When this node moves between steps it flies in an arc instead of gliding in a straight line. */
   arc?: boolean
 }
@@ -119,10 +120,16 @@ export interface NodePatch {
   status?: 'ok' | 'down' | 'hot' | 'dim' | 'live'
   hidden?: boolean
 }
-export interface StageLink { a: string; b: string; dir?: 'to' | 'both' | 'none'; dash?: boolean; label?: string; from?: number; until?: number }
+export interface StageLink {
+  a: string; b: string; dir?: 'to' | 'both' | 'none'; dash?: boolean; label?: string; from?: number; until?: number
+  /** Architecture scenes: draw this arrow (and any packet that follows it) as a lane around the outside, so a return path does not cross the cards between. */
+  via?: 'below' | 'above' | 'left' | 'right'
+}
 /** One kind of packet travelling along a path of node ids, repeating while the step is on screen. */
 export interface Flow {
   path: string[]; kind: string; n?: number; delay?: number
+  /** Architecture scenes: draw this flow as a lane around the outside of the cards (a response or an error going back to its caller). */
+  via?: 'below' | 'above' | 'left' | 'right'
   /** Network scenes: the packet's name and a short detail shown in its box, plus the row it adds to the packet table. */
   label?: string; sub?: string; info?: string; size?: string; at?: string
   /** The packet's bytes as hex, and the same bytes explained layer by layer (start and len are byte offsets). */
@@ -146,6 +153,8 @@ export interface StageStep {
   cards?: { title: string; lines: string[]; hl?: number[] }[]
   changes?: string[]
   predict?: { question: string; options: string[]; answer: number; why: string }
+  /** What to look at in the picture on this step, one short line each. Optional: without it the panel is worked out from the step's own flows and changes. */
+  look?: string[]
 }
 export interface StageScene {
   kind: 'stage'
@@ -157,6 +166,8 @@ export interface StageScene {
   ops?: { id: string; label: string; icon?: string }[]
   /** Marks a networking scene: a dark blueprint canvas with line-art devices, labelled packets, a packet table and a sequence view. */
   net?: { title?: string }
+  /** Marks an architecture scene: labelled component cards inside grouped containers, drawn flat (nodes x and y are columns and rows). */
+  arch?: { title?: string }
   nodes: StageNode[]
   links: StageLink[]
   steps: StageStep[]

@@ -2,9 +2,12 @@ import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type Keyb
 import { useMotion } from '../theme'
 import { Predict } from '../components/Predict'
 import { Player, useSpeed } from '../components/Player'
+import { LookCard } from '../components/StageInsight'
+import { lookAt } from './stage/look'
 import type { StageScene, StageStep } from '../types'
 import { Icon, IconInline } from './stage/icons'
 import { NetPanel } from './NetViz'
+import { ArchCanvas } from './ArchViz'
 import { NodeView, Packet, type Hop, type Press } from './stage/parts'
 import { OPS_W, anchor, foldState, iso, radiusOf, sceneBounds, visibleAt } from './stage/geometry'
 
@@ -61,6 +64,14 @@ function Scene({ scene, sceneIndex = 0, startStep = 0 }: { scene: StageScene; sc
     return { nodes, roads }
   }, [step])
   const predicted = step.predict && !done.has(i)
+  const look = useMemo(() => lookAt(scene, i), [scene, i])
+  // hovering a line of 'What to look at' lights the diagram parts it names (a class on the live nodes, so no re-render of the picture)
+  const focusNodes = (ids: string[] | null) => {
+    const el = rootRef.current
+    if (!el) return
+    el.classList.toggle('look-on', Boolean(ids))
+    el.querySelectorAll('[data-node]').forEach((g) => g.classList.toggle('look-focus', Boolean(ids?.includes((g as HTMLElement).dataset.node ?? ''))))
+  }
   const diagram = scene.nodes.length > 0
 
   const go = (n: number) => { const t = Math.max(0, Math.min(last, n)); setI(t); setFrozen(false); writeHash(sceneIndex, t) }
@@ -221,10 +232,12 @@ function Scene({ scene, sceneIndex = 0, startStep = 0 }: { scene: StageScene; sc
         </p>
       )}
 
+      <div className="stage-cq"><div className={`stage-main ${scene.net || scene.arch ? 'wide' : ''}`}>
+      <div className="stage-visual">
       {diagram && scene.net && <NetPanel scene={scene} step={step} i={i} patch={patch} svgRef={svgRef} replay={replay} still={still} rate={speed} go={seek} />}
-      {diagram && !scene.net && <div className="stage-canvas">
+      {diagram && !scene.net && <div className={`stage-canvas ${scene.arch ? 'arch' : ''}`}>
         <div className="stage-caption"><span className={`stag ${step.tag}`}>{TAGS[step.tag]}</span><b>{step.short ?? step.title}</b></div>
-        <svg ref={svgRef} viewBox={`${box.x} ${box.y} ${box.w} ${box.h}`} style={{ aspectRatio: `${box.w} / ${box.h}` }} role="img" aria-label={`${scene.title}, step ${i + 1} of ${scene.steps.length}: ${step.title}`}>
+        {scene.arch ? <ArchCanvas scene={scene} step={step} i={i} patch={patch} svgRef={svgRef} replay={replay} still={still} rate={speed} /> : <svg ref={svgRef} viewBox={`${box.x} ${box.y} ${box.w} ${box.h}`} style={{ aspectRatio: `${box.w} / ${box.h}` }} role="img" aria-label={`${scene.title}, step ${i + 1} of ${scene.steps.length}: ${step.title}`}>
           <defs>
             <marker id={`${uid}-ah`} viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse">
               <path d="M0,1 L10,5 L0,9 z" fill="currentColor" />
@@ -291,7 +304,7 @@ function Scene({ scene, sceneIndex = 0, startStep = 0 }: { scene: StageScene; sc
               ))
             })}
           </g>
-        </svg>
+        </svg>}
 
         <ul className="sr-only" aria-label="What the diagram shows at this step">
           {live.map((n) => <li key={n.id}>{[patch[n.id]?.label ?? n.label ?? n.id, patch[n.id]?.status && patch[n.id]!.status !== 'ok' ? patch[n.id]!.status : '', patch[n.id]?.pill?.text ?? ''].filter(Boolean).join(': ')}</li>)}
@@ -304,6 +317,13 @@ function Scene({ scene, sceneIndex = 0, startStep = 0 }: { scene: StageScene; sc
           {scene.legend.map((l) => <li key={l.kind}><span className={`swatch pk-${l.kind}`} />{l.label}</li>)}
         </ul>
       )}
+      </div>
+      {diagram && (
+        <aside className="stage-insight" aria-label="About this step">
+          <LookCard items={look} step={i} locked={Boolean(predicted)} onFocus={focusNodes} />
+        </aside>
+      )}
+      </div></div>
 
       <nav className="stage-rail" aria-label="Steps in this lesson">
         <p className="rail-h">In this lesson <span>Step {i + 1} of {scene.steps.length}</span></p>

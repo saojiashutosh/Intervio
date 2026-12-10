@@ -691,6 +691,13 @@ describe('stage lessons: isometric step-through diagrams', () => {
     } finally { vi.useRealTimers() }
   })
 
+  it('every lesson gets a What to look at panel, worked out from the step when nothing is authored', async () => {
+    const c = await visit('/concept/acid', /Interactive/)
+    await waitFor(() => expect(c.querySelector('.insight.look')).not.toBeNull())
+    expect(c.querySelectorAll('.insight.look li').length).toBeGreaterThan(0)
+    expect(c.querySelector('.insight.cx')).toBeNull()
+  })
+
   it('a predict step hides the explanation until you answer, then reveals it', async () => {
     const c = await visit('/concept/caching-at-scale', /Interactive/)
     await waitFor(() => expect(c.querySelector('.stage')).not.toBeNull())

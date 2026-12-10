@@ -1173,3 +1173,73 @@ body {
   .player-btns { grid-area: btns; }
   .player-speed { grid-area: speed; } .player-full { grid-area: full; }
 }
+
+/* ---- shared lesson interface: diagram on the left, "What to look at" and "Complexity" beside it ---- */
+.stage-cq { container-type: inline-size; container-name: stagecq; }
+.stage-main { display: grid; grid-template-columns: minmax(0, 1fr); gap: .9rem; align-items: start; }
+.stage-visual { min-width: 0; }
+.stage-insight { display: grid; grid-template-columns: minmax(0, 1fr); gap: .8rem; min-width: 0; }
+@container stagecq (min-width: 560px) { .stage-insight { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@container stagecq (min-width: 860px) {
+  .stage-main:not(.wide) { grid-template-columns: minmax(0, 1fr) 270px; }
+  .stage-main:not(.wide) .stage-insight { grid-template-columns: minmax(0, 1fr); position: sticky; top: 130px; }
+}
+.insight { border: 1px solid var(--line); border-radius: 14px; background: var(--surface); padding: .8rem .95rem; }
+.insight h4 { margin: 0 0 .55rem; font-size: .95rem; font-weight: 700; letter-spacing: 0; }
+.look ol { list-style: none; margin: 0; padding: 0; display: grid; gap: .5rem; }
+.look li { display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: .55rem; align-items: start; font-size: .86rem; line-height: 1.4; padding: .15rem .25rem; margin: 0 -.25rem; border-radius: 8px; animation: look-in .35s ease both; }
+.look li:nth-child(2) { animation-delay: .05s; } .look li:nth-child(3) { animation-delay: .1s; } .look li:nth-child(4) { animation-delay: .15s; } .look li:nth-child(5) { animation-delay: .2s; }
+.look li[tabindex]:hover, .look li[tabindex]:focus-visible { background: color-mix(in srgb, var(--accent2) 12%, transparent); }
+.look .n { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; font-size: .72rem; font-weight: 700; color: var(--accent2); background: color-mix(in srgb, var(--accent2) 16%, transparent); border: 1px solid color-mix(in srgb, var(--accent2) 45%, transparent); }
+@keyframes look-in { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+/* hover a line of "What to look at": the parts it names stay bright, the rest dims */
+.stage.look-on [data-node] { transition: opacity .2s; }
+.stage.look-on [data-node]:not(.look-focus) { opacity: .35; }
+.stage.look-on [data-node].look-focus { filter: drop-shadow(0 0 7px color-mix(in srgb, var(--accent2) 70%, transparent)); }
+@media (prefers-reduced-motion: reduce) { .look li { animation: none; } }
+.stage-canvas { overflow-y: hidden; }
+@container stagecq (min-width: 860px) { .stage-main:not(.wide) .stage-canvas svg { min-width: 0; } }
+
+/* ---- architecture diagrams (scene.arch): labelled component cards, containers, arrows that carry packets ---- */
+.stage-canvas.arch { background: radial-gradient(color-mix(in srgb, var(--st-link) 22%, transparent) 1px, transparent 1.2px) 0 0 / 22px 22px, var(--st-bg); }
+.arch-svg { display: block; width: 100%; height: auto; min-width: 520px; color: var(--st-link); font-family: var(--font); }
+.arch-card.tone-blue, .arch-zone.tone-blue, .arch-note.tone-blue { --ac: #4f86f0; }
+.arch-card.tone-orange, .arch-zone.tone-orange, .arch-note.tone-orange { --ac: #ec8a2c; }
+.arch-card.tone-purple, .arch-zone.tone-purple, .arch-note.tone-purple { --ac: #8a6df0; }
+.arch-card.tone-green, .arch-zone.tone-green, .arch-note.tone-green { --ac: #25a862; }
+.arch-card.tone-yellow, .arch-zone.tone-yellow, .arch-note.tone-yellow { --ac: #cf9a12; }
+.arch-card.tone-grey, .arch-zone.tone-grey, .arch-note.tone-grey { --ac: #7d879c; }
+.arch-card.tone-red, .arch-zone.tone-red, .arch-note.tone-red { --ac: #e5484d; }
+.arch-card.tone-teal, .arch-zone.tone-teal, .arch-note.tone-teal { --ac: #17a898; }
+.arch-card, .arch-zone, .arch-link { color: var(--ac, var(--st-link)); transition: opacity .4s ease, transform .55s cubic-bezier(.4, 0, .2, 1); }
+.arch-link { color: var(--st-link); }
+.arch-card.gone, .arch-zone.gone, .arch-link.gone { opacity: 0; pointer-events: none; }
+.arch-card.as-dim, .arch-zone.as-dim { opacity: .38; }
+.arch-card-bg { fill: var(--surface); stroke: color-mix(in srgb, var(--ac) 42%, var(--line)); stroke-width: 1.4; transition: stroke .3s, fill .3s, filter .3s; }
+.arch-card-tab { fill: color-mix(in srgb, var(--ac) 16%, transparent); }
+.arch-title { fill: var(--text); font-size: 14px; font-weight: 700; }
+.arch-sub { fill: var(--muted); font-size: 11px; }
+.arch-card.busy .arch-card-bg { stroke: var(--ac); stroke-width: 2.2; }
+.arch-card.as-live .arch-card-bg { stroke: var(--ac); stroke-width: 2.4; filter: drop-shadow(0 0 7px color-mix(in srgb, var(--ac) 55%, transparent)); }
+.arch-card.as-hot .arch-card-bg, .arch-card.as-down .arch-card-bg { stroke: #ef4444; stroke-width: 2.4; fill: color-mix(in srgb, #ef4444 9%, var(--surface)); filter: drop-shadow(0 0 7px rgba(239, 68, 68, .45)); }
+.arch-card.as-down { opacity: .6; }
+.arch-x { fill: none; stroke: #ef4444; stroke-width: 2.2; stroke-linecap: round; }
+.arch-zone rect { fill: color-mix(in srgb, var(--ac) 6%, transparent); stroke: color-mix(in srgb, var(--ac) 55%, var(--line)); stroke-width: 1.3; stroke-dasharray: 6 5; }
+.arch-zone-title text { fill: var(--text); font-size: 13px; font-weight: 700; }
+.arch-zone-title .arch-zone-sub { fill: var(--muted); font-size: 11px; font-weight: 400; }
+.arch-link path { fill: none; stroke: currentColor; stroke-width: 1.6; opacity: .65; }
+.arch-link.dash path { stroke-dasharray: 4 5; }
+.arch-link text { fill: var(--muted); font-size: 11px; font-weight: 600; paint-order: stroke; stroke: var(--st-bg); stroke-width: 4px; stroke-linejoin: round; }
+.arch-lit path { fill: none; stroke: var(--pk, #ec8a2c); stroke-width: 3.2; stroke-linecap: round; stroke-dasharray: 7 9; opacity: .9; animation: arch-march .9s linear infinite; filter: drop-shadow(0 0 4px color-mix(in srgb, var(--pk, #ec8a2c) 60%, transparent)); }
+.arch-lit path.still { animation: none; }
+@keyframes arch-march { to { stroke-dashoffset: -32; } }
+.arch-note { color: var(--ac); }
+.arch-note rect { fill: color-mix(in srgb, var(--ac) 14%, var(--surface)); stroke: var(--ac); stroke-width: 1.2; }
+.arch-note text { fill: var(--text); font-size: 11px; font-weight: 600; }
+.arch-card:not(.gone) .arch-note { animation: arch-pop .35s ease both; }
+@keyframes arch-pop { from { opacity: 0; } to { opacity: 1; } }
+.pk-write { --pk: #6b7aa8; }
+@media (prefers-reduced-motion: reduce) { .arch-lit path { animation: none; } .arch-card, .arch-zone { transition: none; } }
+
+.stage-insight > :only-child { grid-column: 1 / -1; }
+@media (max-width: 760px) { .arch-svg { min-width: 780px; } }
