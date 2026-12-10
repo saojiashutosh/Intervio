@@ -14671,11 +14671,15 @@
         "legend": [
           {
             "kind": "request",
-            "label": "data moves"
+            "label": "request going in"
           },
           {
-            "kind": "fail",
-            "label": "blocked or failed"
+            "kind": "query",
+            "label": "database query"
+          },
+          {
+            "kind": "response",
+            "label": "response coming out"
           }
         ],
         "learn": [
@@ -14702,84 +14706,129 @@
         ],
         "nodes": [
           {
-            "id": "n0",
+            "id": "browser",
             "kind": "device",
-            "x": -3.973,
-            "y": 2.723,
+            "x": 0.6,
+            "y": 1.0,
             "label": "Browser",
             "icon": "laptop",
-            "tone": "grey"
+            "tone": "grey",
+            "w": 180
           },
           {
-            "id": "n1",
+            "id": "server",
             "kind": "cube",
-            "x": -1.462,
-            "y": 2.556,
-            "label": "Server",
+            "x": 2.0,
+            "y": 1.0,
+            "label": "Web server\nWSGI / ASGI",
             "icon": "server",
-            "tone": "blue"
+            "tone": "blue",
+            "w": 150
           },
           {
-            "id": "n2",
+            "id": "django",
+            "kind": "zone",
+            "x": 3.75,
+            "y": 2.66,
+            "w": 1.55,
+            "h": 5.15,
+            "label": "Django\nyour project",
+            "icon": "layers",
+            "tone": "green"
+          },
+          {
+            "id": "mw",
             "kind": "cube",
-            "x": -1.295,
-            "y": 0.045,
-            "label": "Middleware",
-            "icon": "shield",
-            "tone": "blue"
+            "x": 3.75,
+            "y": 1.0,
+            "label": "Middleware\nMIDDLEWARE stack",
+            "icon": "layers",
+            "tone": "purple",
+            "w": 176
           },
           {
-            "id": "n3",
+            "id": "url",
             "kind": "cube",
-            "x": 1.217,
-            "y": -0.123,
-            "label": "URL resolver",
-            "icon": "globe",
-            "tone": "blue"
+            "x": 3.75,
+            "y": 2.2,
+            "label": "URL resolver\nurls.py patterns",
+            "icon": "split",
+            "tone": "blue",
+            "w": 176
           },
           {
-            "id": "n4",
+            "id": "view",
             "kind": "cube",
-            "x": 1.384,
-            "y": -2.634,
-            "label": "View",
-            "icon": "server",
-            "tone": "blue"
+            "x": 3.75,
+            "y": 3.4,
+            "label": "View\nyour code",
+            "icon": "terminal",
+            "tone": "orange",
+            "w": 176
           },
           {
-            "id": "n5",
+            "id": "orm",
+            "kind": "cube",
+            "x": 3.75,
+            "y": 4.6,
+            "label": "ORM\nmodels and queries",
+            "icon": "gear",
+            "tone": "teal",
+            "w": 176
+          },
+          {
+            "id": "db",
             "kind": "db",
-            "x": 3.895,
-            "y": -2.801,
+            "x": 5.45,
+            "y": 4.6,
             "label": "Database",
-            "tone": "purple"
+            "icon": "db",
+            "tone": "purple",
+            "w": 150
           }
         ],
         "links": [
           {
-            "a": "n0",
-            "b": "n1",
+            "a": "browser",
+            "b": "server",
+            "dir": "both",
+            "label": "HTTP"
+          },
+          {
+            "a": "server",
+            "b": "mw",
+            "dir": "to",
+            "label": "WSGI"
+          },
+          {
+            "a": "mw",
+            "b": "url",
             "dir": "to"
           },
           {
-            "a": "n1",
-            "b": "n2",
+            "a": "url",
+            "b": "view",
             "dir": "to"
           },
           {
-            "a": "n2",
-            "b": "n3",
+            "a": "view",
+            "b": "orm",
             "dir": "to"
           },
           {
-            "a": "n3",
-            "b": "n4",
-            "dir": "to"
+            "a": "orm",
+            "b": "db",
+            "dir": "both",
+            "label": "SQL"
           },
           {
-            "a": "n4",
-            "b": "n5",
-            "dir": "to"
+            "a": "view",
+            "b": "mw",
+            "dir": "to",
+            "label": "response",
+            "dash": true,
+            "via": "right",
+            "from": 4
           }
         ],
         "steps": [
@@ -14791,38 +14840,46 @@
               "The server (Gunicorn or runserver) turns the HTTP bytes into an HttpRequest for Django."
             ],
             "set": {
-              "n0": {
+              "browser": {
                 "status": "ok",
-                "tone": "green"
+                "pill": null
               },
-              "n1": {
+              "server": {
                 "status": "live",
-                "tone": "orange"
+                "pill": {
+                  "text": "bytes to HttpRequest",
+                  "tone": "orange"
+                }
               },
-              "n2": {
-                "status": "dim",
-                "tone": "blue"
+              "mw": {
+                "status": "ok",
+                "pill": null
               },
-              "n3": {
-                "status": "dim",
-                "tone": "blue"
+              "url": {
+                "status": "ok",
+                "pill": null
               },
-              "n4": {
-                "status": "dim",
-                "tone": "blue"
+              "view": {
+                "status": "ok",
+                "pill": null
               },
-              "n5": {
-                "status": "dim",
-                "tone": "purple"
+              "orm": {
+                "status": "ok",
+                "pill": null
+              },
+              "db": {
+                "status": "ok",
+                "pill": null
               }
             },
             "flows": [
               {
                 "path": [
-                  "n0",
-                  "n1"
+                  "browser",
+                  "server"
                 ],
-                "kind": "request"
+                "kind": "request",
+                "n": 2
               }
             ],
             "card": {
@@ -14831,7 +14888,12 @@
                 "GET /api/orders/42/  HTTP/1.1",
                 "Cookie: sessionid=abc123"
               ]
-            }
+            },
+            "look": [
+              "The request leaves the browser as plain HTTP.",
+              "The web server (Gunicorn or runserver) parses the bytes.",
+              "It hands Django an HttpRequest object."
+            ]
           },
           {
             "title": "Middleware, request phase",
@@ -14841,38 +14903,46 @@
               "Layers run top to bottom. SessionMiddleware loads the session and AuthenticationMiddleware sets request.user. CsrfViewMiddleware checks unsafe methods."
             ],
             "set": {
-              "n0": {
+              "browser": {
                 "status": "ok",
-                "tone": "green"
+                "pill": null
               },
-              "n1": {
+              "server": {
                 "status": "ok",
-                "tone": "green"
+                "pill": null
               },
-              "n2": {
+              "mw": {
                 "status": "live",
-                "tone": "orange"
+                "pill": {
+                  "text": "runs top to bottom",
+                  "tone": "purple"
+                }
               },
-              "n3": {
-                "status": "dim",
-                "tone": "blue"
+              "url": {
+                "status": "ok",
+                "pill": null
               },
-              "n4": {
-                "status": "dim",
-                "tone": "blue"
+              "view": {
+                "status": "ok",
+                "pill": null
               },
-              "n5": {
-                "status": "dim",
-                "tone": "purple"
+              "orm": {
+                "status": "ok",
+                "pill": null
+              },
+              "db": {
+                "status": "ok",
+                "pill": null
               }
             },
             "flows": [
               {
                 "path": [
-                  "n1",
-                  "n2"
+                  "server",
+                  "mw"
                 ],
-                "kind": "request"
+                "kind": "request",
+                "n": 2
               }
             ],
             "card": {
@@ -14885,7 +14955,12 @@
                 "3  CsrfViewMiddleware        checks the CSRF token",
                 "4  AuthenticationMiddleware  sets request.user (needs the session)"
               ]
-            }
+            },
+            "look": [
+              "The request enters the MIDDLEWARE stack at the top.",
+              "Session, CSRF and authentication layers run in the order listed.",
+              "request.user is set before your view starts."
+            ]
           },
           {
             "title": "URL resolution",
@@ -14895,38 +14970,46 @@
               "Django tries each pattern in order and stops at the first match, then calls that view with the request and the captured values."
             ],
             "set": {
-              "n0": {
+              "browser": {
                 "status": "ok",
-                "tone": "green"
+                "pill": null
               },
-              "n1": {
+              "server": {
                 "status": "ok",
-                "tone": "green"
+                "pill": null
               },
-              "n2": {
+              "mw": {
                 "status": "ok",
-                "tone": "green"
+                "pill": null
               },
-              "n3": {
+              "url": {
                 "status": "live",
-                "tone": "orange"
+                "pill": {
+                  "text": "first match wins",
+                  "tone": "blue"
+                }
               },
-              "n4": {
-                "status": "dim",
-                "tone": "blue"
+              "view": {
+                "status": "ok",
+                "pill": null
               },
-              "n5": {
-                "status": "dim",
-                "tone": "purple"
+              "orm": {
+                "status": "ok",
+                "pill": null
+              },
+              "db": {
+                "status": "ok",
+                "pill": null
               }
             },
             "flows": [
               {
                 "path": [
-                  "n2",
-                  "n3"
+                  "mw",
+                  "url"
                 ],
-                "kind": "request"
+                "kind": "request",
+                "n": 2
               }
             ],
             "card": {
@@ -14941,7 +15024,11 @@
               "hl": [
                 3
               ]
-            }
+            },
+            "look": [
+              "The URL resolver compares the path with each pattern in order.",
+              "The first match gives the view and the values captured from the path."
+            ]
           },
           {
             "title": "The view runs",
@@ -14951,45 +15038,62 @@
               "The view does its work. Here it asks the ORM for the order, so a database query happens."
             ],
             "set": {
-              "n0": {
+              "browser": {
                 "status": "ok",
-                "tone": "green"
+                "pill": null
               },
-              "n1": {
+              "server": {
                 "status": "ok",
-                "tone": "green"
+                "pill": null
               },
-              "n2": {
+              "mw": {
                 "status": "ok",
-                "tone": "green"
+                "pill": null
               },
-              "n3": {
+              "url": {
                 "status": "ok",
-                "tone": "green"
+                "pill": null
               },
-              "n4": {
+              "view": {
                 "status": "live",
-                "tone": "orange"
+                "pill": {
+                  "text": "your code runs",
+                  "tone": "orange"
+                }
               },
-              "n5": {
+              "orm": {
                 "status": "live",
-                "tone": "orange"
+                "pill": {
+                  "text": "builds the query",
+                  "tone": "teal"
+                }
+              },
+              "db": {
+                "status": "live",
+                "pill": {
+                  "text": "runs the SQL",
+                  "tone": "purple"
+                }
               }
             },
             "flows": [
               {
                 "path": [
-                  "n3",
-                  "n4"
+                  "url",
+                  "view"
                 ],
-                "kind": "request"
+                "kind": "request",
+                "n": 1
               },
               {
                 "path": [
-                  "n4",
-                  "n5"
+                  "view",
+                  "orm",
+                  "db"
                 ],
-                "kind": "request"
+                "kind": "query",
+                "n": 2,
+                "delay": 0.9
               }
             ],
             "card": {
@@ -14999,7 +15103,12 @@
                 "    order = Order.objects.get(pk=pk, customer=request.user)   # 1 query",
                 "    return JsonResponse({'id': order.id, 'total': str(order.total)})"
               ]
-            }
+            },
+            "look": [
+              "The view runs and asks the ORM for the order.",
+              "The ORM turns that call into a SQL query.",
+              "The database runs it and sends rows back."
+            ]
           },
           {
             "title": "Response travels back out",
@@ -15009,29 +15118,42 @@
               "The response passes through the same middleware in reverse order (bottom to top), then the server sends it to the browser."
             ],
             "set": {
-              "n0": {
+              "browser": {
                 "status": "ok",
-                "tone": "green"
+                "pill": {
+                  "text": "receives the response",
+                  "tone": "green"
+                }
               },
-              "n1": {
+              "server": {
                 "status": "ok",
-                "tone": "green"
+                "pill": null
               },
-              "n2": {
+              "mw": {
                 "status": "ok",
-                "tone": "green"
+                "pill": {
+                  "text": "runs again, in reverse",
+                  "tone": "purple"
+                }
               },
-              "n3": {
+              "url": {
                 "status": "ok",
-                "tone": "green"
+                "pill": null
               },
-              "n4": {
+              "view": {
                 "status": "ok",
-                "tone": "green"
+                "pill": {
+                  "text": "returns a response",
+                  "tone": "green"
+                }
               },
-              "n5": {
+              "orm": {
                 "status": "ok",
-                "tone": "green"
+                "pill": null
+              },
+              "db": {
+                "status": "ok",
+                "pill": null
               }
             },
             "card": {
@@ -15050,9 +15172,27 @@
                 4,
                 5
               ]
-            }
+            },
+            "flows": [
+              {
+                "path": [
+                  "view",
+                  "mw",
+                  "server",
+                  "browser"
+                ],
+                "kind": "response",
+                "n": 2
+              }
+            ],
+            "look": [
+              "The view returns an HttpResponse.",
+              "It passes back up through the same middleware, in reverse order.",
+              "The web server sends it to the browser."
+            ]
           }
-        ]
+        ],
+        "arch": {}
       },
       {
         "kind": "stage",
@@ -15061,7 +15201,7 @@
         "legend": [
           {
             "kind": "request",
-            "label": "data moves"
+            "label": "request going in"
           },
           {
             "kind": "fail",
@@ -15088,57 +15228,115 @@
         ],
         "nodes": [
           {
-            "id": "n0",
-            "kind": "cube",
-            "x": -2.902,
-            "y": 1.652,
-            "label": "A",
-            "icon": "gear",
-            "tone": "blue"
+            "id": "client",
+            "kind": "device",
+            "x": 0.55,
+            "y": 1.5,
+            "label": "Client",
+            "icon": "laptop",
+            "tone": "grey",
+            "w": 124
           },
           {
-            "id": "n1",
+            "id": "mwz",
+            "kind": "zone",
+            "x": 2.95,
+            "y": 1.5,
+            "w": 3.2,
+            "h": 2.5,
+            "label": "MIDDLEWARE = [A, B, C]",
+            "icon": "layers",
+            "tone": "purple"
+          },
+          {
+            "id": "a",
             "kind": "cube",
-            "x": -0.212,
-            "y": 1.306,
-            "label": "B (auth check)",
+            "x": 1.85,
+            "y": 1.5,
+            "label": "A\nruns first",
+            "icon": "gear",
+            "tone": "blue",
+            "w": 124
+          },
+          {
+            "id": "b",
+            "kind": "cube",
+            "x": 2.95,
+            "y": 1.5,
+            "label": "B\nauth check",
             "icon": "shield",
-            "tone": "blue"
+            "tone": "orange",
+            "w": 124
           },
           {
-            "id": "n2",
+            "id": "c",
             "kind": "cube",
-            "x": 0.134,
-            "y": -1.384,
-            "label": "C",
+            "x": 4.05,
+            "y": 1.5,
+            "label": "C\nruns last",
             "icon": "gear",
-            "tone": "blue"
+            "tone": "blue",
+            "w": 124
           },
           {
-            "id": "n3",
+            "id": "view",
             "kind": "cube",
-            "x": 2.824,
-            "y": -1.73,
-            "label": "View",
-            "icon": "server",
-            "tone": "blue"
+            "x": 5.3,
+            "y": 1.5,
+            "label": "View\nyour code",
+            "icon": "terminal",
+            "tone": "green",
+            "w": 124
           }
         ],
         "links": [
           {
-            "a": "n0",
-            "b": "n1",
+            "a": "client",
+            "b": "a",
             "dir": "to"
           },
           {
-            "a": "n1",
-            "b": "n2",
+            "a": "a",
+            "b": "b",
             "dir": "to"
           },
           {
-            "a": "n2",
-            "b": "n3",
+            "a": "b",
+            "b": "c",
             "dir": "to"
+          },
+          {
+            "a": "c",
+            "b": "view",
+            "dir": "to"
+          },
+          {
+            "a": "a",
+            "b": "client",
+            "dir": "to",
+            "dash": true,
+            "via": "below"
+          },
+          {
+            "a": "b",
+            "b": "a",
+            "dir": "to",
+            "dash": true,
+            "via": "below"
+          },
+          {
+            "a": "c",
+            "b": "b",
+            "dir": "to",
+            "dash": true,
+            "via": "below"
+          },
+          {
+            "a": "view",
+            "b": "c",
+            "dir": "to",
+            "dash": true,
+            "via": "below"
           }
         ],
         "steps": [
@@ -15150,21 +15348,28 @@
               "Order in MIDDLEWARE is A, B, C, and the view sits in the middle. B is an auth check that returns 401 when there is no token."
             ],
             "set": {
-              "n0": {
+              "client": {
                 "status": "dim",
-                "tone": "blue"
+                "pill": null
               },
-              "n1": {
+              "a": {
                 "status": "dim",
-                "tone": "blue"
+                "pill": null
               },
-              "n2": {
+              "b": {
                 "status": "dim",
-                "tone": "blue"
+                "pill": {
+                  "text": "401: no token",
+                  "tone": "red"
+                }
               },
-              "n3": {
+              "c": {
                 "status": "dim",
-                "tone": "blue"
+                "pill": null
+              },
+              "view": {
+                "status": "dim",
+                "pill": null
               }
             },
             "predict": {
@@ -15176,7 +15381,13 @@
               ],
               "answer": 2,
               "why": "C was never reached, so it never sees the response. The response goes back out only through the layers the request passed in through: B, then A."
-            }
+            },
+            "flows": [],
+            "look": [
+              "The three layers sit in the order of the MIDDLEWARE setting.",
+              "Solid arrows are the request going in; dashed lanes are the response coming out.",
+              "B is an auth check that returns 401 when there is no token."
+            ]
           },
           {
             "title": "Request goes in: A runs",
@@ -15186,56 +15397,106 @@
               "A does its pre-work and calls get_response, which is B."
             ],
             "set": {
-              "n0": {
-                "status": "live",
-                "tone": "orange"
-              },
-              "n1": {
-                "status": "dim",
-                "tone": "blue"
-              },
-              "n2": {
-                "status": "dim",
-                "tone": "blue"
-              },
-              "n3": {
-                "status": "dim",
-                "tone": "blue"
-              }
-            }
-          },
-          {
-            "title": "B rejects the request",
-            "short": "B rejects the",
-            "tag": "problem",
-            "body": [
-              "B finds no token, so it returns a 401 response and never calls get_response. C and the view never see the request."
-            ],
-            "set": {
-              "n0": {
+              "client": {
                 "status": "ok",
-                "tone": "green"
+                "pill": null
               },
-              "n1": {
-                "status": "hot",
-                "tone": "red"
+              "a": {
+                "status": "live",
+                "pill": {
+                  "text": "calls get_response",
+                  "tone": "blue"
+                }
               },
-              "n2": {
+              "b": {
                 "status": "dim",
-                "tone": "blue"
+                "pill": {
+                  "text": "401: no token",
+                  "tone": "red"
+                }
               },
-              "n3": {
+              "c": {
                 "status": "dim",
-                "tone": "blue"
+                "pill": null
+              },
+              "view": {
+                "status": "dim",
+                "pill": null
               }
             },
             "flows": [
               {
                 "path": [
-                  "n0",
-                  "n1"
+                  "client",
+                  "a"
                 ],
-                "kind": "fail"
+                "kind": "request",
+                "n": 2
+              }
+            ],
+            "look": [
+              "The request reaches A first.",
+              "A does its pre-work and calls get_response, which runs B."
+            ]
+          },
+          {
+            "title": "B rejects the request",
+            "short": "B rejects it",
+            "tag": "problem",
+            "body": [
+              "B finds no token, so it returns a 401 response and never calls get_response. C and the view never see the request."
+            ],
+            "set": {
+              "client": {
+                "status": "ok",
+                "pill": null
+              },
+              "a": {
+                "status": "ok",
+                "pill": {
+                  "text": "called B",
+                  "tone": "blue"
+                }
+              },
+              "b": {
+                "status": "hot",
+                "pill": {
+                  "text": "401: no token",
+                  "tone": "red"
+                }
+              },
+              "c": {
+                "status": "dim",
+                "pill": {
+                  "text": "never runs",
+                  "tone": "grey"
+                }
+              },
+              "view": {
+                "status": "dim",
+                "pill": {
+                  "text": "never runs",
+                  "tone": "grey"
+                }
+              }
+            },
+            "flows": [
+              {
+                "path": [
+                  "a",
+                  "b"
+                ],
+                "kind": "request",
+                "n": 1
+              },
+              {
+                "path": [
+                  "b",
+                  "a"
+                ],
+                "kind": "fail",
+                "n": 1,
+                "delay": 1.4
               }
             ],
             "card": {
@@ -15251,36 +15512,75 @@
               "hl": [
                 2
               ]
-            }
+            },
+            "look": [
+              "B finds no token and returns a 401 response itself.",
+              "It never calls get_response, so C and the view are never reached."
+            ]
           },
           {
             "title": "Response goes back out through A only",
-            "short": "Response goes",
+            "short": "Response out",
             "tag": "insight",
             "body": [
               "The response returns only through layers the request passed through. A does its post-work and the client gets the 401.",
               "The docs: if a layer short-circuits, none of the layers inside it, including the view, see the request or the response."
             ],
             "set": {
-              "n0": {
+              "client": {
                 "status": "ok",
-                "tone": "green"
+                "pill": {
+                  "text": "gets the 401",
+                  "tone": "red"
+                }
               },
-              "n1": {
+              "a": {
                 "status": "ok",
-                "tone": "green"
+                "pill": {
+                  "text": "post-work",
+                  "tone": "blue"
+                }
               },
-              "n2": {
-                "status": "dim",
-                "tone": "blue"
+              "b": {
+                "status": "ok",
+                "pill": {
+                  "text": "401 returned",
+                  "tone": "red"
+                }
               },
-              "n3": {
+              "c": {
                 "status": "dim",
-                "tone": "blue"
+                "pill": {
+                  "text": "skipped",
+                  "tone": "grey"
+                }
+              },
+              "view": {
+                "status": "dim",
+                "pill": {
+                  "text": "skipped",
+                  "tone": "grey"
+                }
               }
-            }
+            },
+            "flows": [
+              {
+                "path": [
+                  "b",
+                  "a",
+                  "client"
+                ],
+                "kind": "fail",
+                "n": 2
+              }
+            ],
+            "look": [
+              "The 401 travels back out through A only.",
+              "A runs its post-work; C and the view saw neither the request nor the response."
+            ]
           }
-        ]
+        ],
+        "arch": {}
       }
     ],
     "exercise": "Add the timing middleware from this lesson to a project and read its log lines. Then write a second middleware that returns a 401 JSON response when a header is missing, place it before and after SessionMiddleware, and observe the difference. Write a test with the test client that proves the view never ran when the header is missing (for example by asserting a counter on the view did not change).",
@@ -20823,7 +21123,15 @@
         "legend": [
           {
             "kind": "request",
-            "label": "build step"
+            "label": "request going in"
+          },
+          {
+            "kind": "response",
+            "label": "response coming out"
+          },
+          {
+            "kind": "write",
+            "label": "data written"
           }
         ],
         "learn": [
@@ -20846,58 +21154,95 @@
         ],
         "nodes": [
           {
+            "id": "ctx",
+            "kind": "cube",
+            "x": 0.9,
+            "y": 3.2,
+            "label": "Build context\nyour project files",
+            "icon": "folder",
+            "tone": "grey",
+            "w": 190
+          },
+          {
+            "id": "df",
+            "kind": "zone",
+            "x": 3.6,
+            "y": 3.1,
+            "w": 2.0,
+            "h": 6.0,
+            "label": "Dockerfile\nstable layers first",
+            "icon": "file",
+            "tone": "blue"
+          },
+          {
             "id": "l1",
             "kind": "cube",
-            "x": -2.902,
-            "y": 4.777,
-            "label": "FROM python",
-            "icon": "box",
-            "tone": "blue"
+            "x": 3.6,
+            "y": 1.0,
+            "label": "FROM python\nbase image",
+            "icon": "layers",
+            "tone": "blue",
+            "w": 196
           },
           {
             "id": "l2",
             "kind": "cube",
-            "x": -3.259,
-            "y": 1.384,
-            "label": "COPY\nrequirements",
+            "x": 3.6,
+            "y": 2.1,
+            "label": "COPY requirements\none small file",
             "icon": "file",
-            "tone": "blue"
+            "tone": "blue",
+            "w": 196
           },
           {
             "id": "l3",
             "kind": "cube",
-            "x": 0.134,
-            "y": 1.741,
-            "label": "RUN pip install",
+            "x": 3.6,
+            "y": 3.2,
+            "label": "RUN pip install\ninstall packages",
             "icon": "gear",
-            "tone": "blue"
+            "tone": "orange",
+            "w": 196
           },
           {
             "id": "l4",
             "kind": "cube",
-            "x": -0.223,
-            "y": -1.652,
-            "label": "COPY code",
+            "x": 3.6,
+            "y": 4.3,
+            "label": "COPY . .\nyour source code",
             "icon": "file",
-            "tone": "orange"
+            "tone": "purple",
+            "w": 196
           },
           {
             "id": "l5",
             "kind": "cube",
-            "x": 3.17,
-            "y": -1.295,
-            "label": "CMD",
+            "x": 3.6,
+            "y": 5.4,
+            "label": "CMD\nstart command",
             "icon": "terminal",
-            "tone": "blue"
+            "tone": "blue",
+            "w": 196
+          },
+          {
+            "id": "cache",
+            "kind": "cube",
+            "x": 5.7,
+            "y": 2.1,
+            "label": "Build cache\nsaved layers",
+            "icon": "db",
+            "tone": "teal",
+            "w": 160
           },
           {
             "id": "img",
             "kind": "cube",
-            "x": 2.991,
-            "y": -4.866,
-            "label": "image",
-            "icon": "cloud",
-            "tone": "green"
+            "x": 5.7,
+            "y": 5.4,
+            "label": "Image\nready to run",
+            "icon": "box",
+            "tone": "green",
+            "w": 160
           }
         ],
         "links": [
@@ -20925,6 +21270,20 @@
             "a": "l5",
             "b": "img",
             "dir": "to"
+          },
+          {
+            "a": "ctx",
+            "b": "l2",
+            "dir": "to",
+            "label": "requirements.txt",
+            "dash": true
+          },
+          {
+            "a": "ctx",
+            "b": "l4",
+            "dir": "to",
+            "label": "app code",
+            "dash": true
           }
         ],
         "steps": [
@@ -20958,19 +21317,45 @@
               "why": "COPY . . includes your changed file, so that layer is invalidated. Every later layer, including the install, must run again. Copy requirements.txt and install first, then copy the code."
             },
             "set": {
+              "ctx": {
+                "status": "ok",
+                "pill": null
+              },
+              "l1": {
+                "status": "ok",
+                "pill": null
+              },
+              "l2": {
+                "status": "ok",
+                "pill": null
+              },
               "l3": {
+                "status": "ok",
                 "pill": {
-                  "text": "slow: installs packages",
+                  "text": "slow: installs",
                   "tone": "orange",
                   "icon": "clock"
                 }
               },
               "l4": {
+                "status": "ok",
                 "pill": {
                   "text": "changes often",
                   "tone": "orange",
                   "icon": "alert"
                 }
+              },
+              "l5": {
+                "status": "ok",
+                "pill": null
+              },
+              "cache": {
+                "status": "dim",
+                "pill": null
+              },
+              "img": {
+                "status": "dim",
+                "pill": null
               }
             },
             "hud": [
@@ -20979,6 +21364,12 @@
                 "v": "stable layers first",
                 "tone": "good"
               }
+            ],
+            "flows": [],
+            "look": [
+              "Each Dockerfile line becomes one layer, read from the top.",
+              "The pip install layer is slow; the source copy changes often.",
+              "Order decides what must be rebuilt when your code changes."
             ]
           },
           {
@@ -20999,17 +21390,20 @@
               ]
             },
             "set": {
+              "ctx": {
+                "status": "ok",
+                "pill": null
+              },
               "l1": {
                 "status": "ok",
-                "tone": "green"
+                "pill": null
               },
               "l2": {
                 "status": "ok",
-                "tone": "green"
+                "pill": null
               },
               "l3": {
                 "status": "ok",
-                "tone": "green",
                 "pill": {
                   "text": "ran: 90 s",
                   "tone": "green",
@@ -21018,12 +21412,25 @@
               },
               "l4": {
                 "status": "ok",
-                "tone": "green",
                 "pill": null
               },
               "l5": {
                 "status": "ok",
-                "tone": "green"
+                "pill": null
+              },
+              "cache": {
+                "status": "ok",
+                "pill": {
+                  "text": "stores each step",
+                  "tone": "teal"
+                }
+              },
+              "img": {
+                "status": "ok",
+                "pill": {
+                  "text": "built",
+                  "tone": "green"
+                }
               }
             },
             "flows": [
@@ -21033,9 +21440,11 @@
                   "l2",
                   "l3",
                   "l4",
-                  "l5"
+                  "l5",
+                  "img"
                 ],
-                "kind": "request"
+                "kind": "request",
+                "n": 2
               }
             ],
             "hud": [
@@ -21044,6 +21453,10 @@
                 "v": "every layer runs",
                 "tone": "warn"
               }
+            ],
+            "look": [
+              "Nothing is cached yet, so every layer runs once, top to bottom.",
+              "Each finished layer is saved in the build cache."
             ]
           },
           {
@@ -21066,19 +21479,61 @@
               }
             ],
             "set": {
+              "ctx": {
+                "status": "hot",
+                "pill": {
+                  "text": "app/views.py edited",
+                  "tone": "orange",
+                  "icon": "alert"
+                }
+              },
+              "l1": {
+                "status": "ok",
+                "pill": null
+              },
+              "l2": {
+                "status": "ok",
+                "pill": null
+              },
+              "l3": {
+                "status": "ok",
+                "pill": null
+              },
               "l4": {
                 "status": "hot",
-                "tone": "red",
                 "pill": {
                   "text": "views.py changed",
                   "tone": "red",
                   "icon": "alert"
                 }
               },
-              "l3": {
+              "l5": {
+                "status": "ok",
+                "pill": null
+              },
+              "cache": {
+                "status": "ok",
+                "pill": null
+              },
+              "img": {
+                "status": "ok",
                 "pill": null
               }
-            }
+            },
+            "flows": [
+              {
+                "path": [
+                  "ctx",
+                  "l4"
+                ],
+                "kind": "request",
+                "n": 1
+              }
+            ],
+            "look": [
+              "Only app/views.py changed.",
+              "requirements.txt did not change, so the layers above the source copy still match the cache."
+            ]
           },
           {
             "title": "Rebuild",
@@ -21102,9 +21557,12 @@
               ]
             },
             "set": {
+              "ctx": {
+                "status": "ok",
+                "pill": null
+              },
               "l1": {
                 "status": "ok",
-                "tone": "green",
                 "pill": {
                   "text": "cached",
                   "tone": "green",
@@ -21113,7 +21571,6 @@
               },
               "l2": {
                 "status": "ok",
-                "tone": "green",
                 "pill": {
                   "text": "cached",
                   "tone": "green",
@@ -21122,7 +21579,6 @@
               },
               "l3": {
                 "status": "ok",
-                "tone": "green",
                 "pill": {
                   "text": "cached",
                   "tone": "green",
@@ -21131,7 +21587,6 @@
               },
               "l4": {
                 "status": "live",
-                "tone": "orange",
                 "pill": {
                   "text": "re-run",
                   "tone": "orange",
@@ -21140,18 +21595,64 @@
               },
               "l5": {
                 "status": "live",
-                "tone": "orange"
+                "pill": {
+                  "text": "re-run",
+                  "tone": "orange",
+                  "icon": "repeat"
+                }
+              },
+              "cache": {
+                "status": "live",
+                "pill": {
+                  "text": "3 layers reused",
+                  "tone": "teal",
+                  "icon": "check"
+                }
+              },
+              "img": {
+                "status": "ok",
+                "pill": {
+                  "text": "rebuilt",
+                  "tone": "green"
+                }
               }
             },
             "flows": [
               {
                 "path": [
-                  "l3",
+                  "cache",
+                  "l1"
+                ],
+                "kind": "response",
+                "n": 1
+              },
+              {
+                "path": [
+                  "cache",
+                  "l2"
+                ],
+                "kind": "response",
+                "n": 1,
+                "delay": 0.2
+              },
+              {
+                "path": [
+                  "cache",
+                  "l3"
+                ],
+                "kind": "response",
+                "n": 1,
+                "delay": 0.4
+              },
+              {
+                "path": [
                   "l4",
                   "l5",
                   "img"
                 ],
-                "kind": "request"
+                "kind": "request",
+                "n": 2,
+                "delay": 0.8
               }
             ],
             "hud": [
@@ -21160,9 +21661,14 @@
                 "v": "only the changed layer and after",
                 "tone": "good"
               }
+            ],
+            "look": [
+              "The first three layers are taken from the cache, so the 90 second install does not run.",
+              "The changed layer and every layer after it run again."
             ]
           }
-        ]
+        ],
+        "arch": {}
       },
       {
         "kind": "stage",
@@ -21171,11 +21677,15 @@
         "legend": [
           {
             "kind": "request",
-            "label": "data moves"
+            "label": "request going in"
           },
           {
-            "kind": "fail",
-            "label": "blocked or failed"
+            "kind": "query",
+            "label": "database query"
+          },
+          {
+            "kind": "write",
+            "label": "data written"
           }
         ],
         "learn": [
@@ -21198,69 +21708,108 @@
         ],
         "nodes": [
           {
-            "id": "n0",
+            "id": "yml",
             "kind": "cube",
-            "x": -3.661,
-            "y": 2.411,
-            "label": "web",
-            "icon": "gear",
-            "tone": "blue"
+            "x": 0.9,
+            "y": 1.2,
+            "label": "Compose file\ndocker-compose.yml",
+            "icon": "file",
+            "tone": "grey",
+            "w": 190
           },
           {
-            "id": "n1",
-            "kind": "db",
-            "x": -0.971,
-            "y": 2.065,
-            "label": "db :5432",
-            "tone": "purple"
-          },
-          {
-            "id": "n2",
-            "kind": "db",
-            "x": -0.625,
-            "y": -0.625,
-            "label": "db",
-            "tone": "purple"
-          },
-          {
-            "id": "n3",
-            "kind": "cube",
-            "x": 2.065,
-            "y": -0.971,
-            "label": "redis",
-            "icon": "bolt",
-            "tone": "blue"
-          },
-          {
-            "id": "n4",
+            "id": "browser",
             "kind": "device",
-            "x": 2.411,
-            "y": -3.661,
-            "label": "Browser :8000",
+            "x": 0.9,
+            "y": 3.4,
+            "label": "Browser\nlocalhost:8000",
             "icon": "laptop",
-            "tone": "grey"
+            "tone": "grey",
+            "from": 2,
+            "w": 160
+          },
+          {
+            "id": "net",
+            "kind": "zone",
+            "x": 4.4,
+            "y": 2.3,
+            "w": 3.9,
+            "h": 3.3,
+            "label": "Compose network\ndefault bridge",
+            "icon": "globe",
+            "tone": "blue",
+            "from": 1
+          },
+          {
+            "id": "web",
+            "kind": "cube",
+            "x": 3.15,
+            "y": 2.3,
+            "label": "web\nDjango app",
+            "icon": "server",
+            "tone": "blue",
+            "w": 170
+          },
+          {
+            "id": "redis",
+            "kind": "cube",
+            "x": 5.3,
+            "y": 1.55,
+            "label": "redis\ncache",
+            "icon": "bolt",
+            "tone": "red",
+            "w": 170
+          },
+          {
+            "id": "db",
+            "kind": "db",
+            "x": 5.3,
+            "y": 3.0,
+            "label": "db\nPostgres",
+            "icon": "db",
+            "tone": "purple",
+            "w": 170
+          },
+          {
+            "id": "vol",
+            "kind": "cube",
+            "x": 5.3,
+            "y": 4.7,
+            "label": "pgdata\nnamed volume",
+            "icon": "folder",
+            "tone": "teal",
+            "from": 3,
+            "w": 170
           }
         ],
         "links": [
           {
-            "a": "n0",
-            "b": "n2",
-            "dir": "to"
+            "a": "web",
+            "b": "db",
+            "dir": "both",
+            "label": "db:5432"
           },
           {
-            "a": "n2",
-            "b": "n3",
-            "dir": "to"
+            "a": "web",
+            "b": "redis",
+            "dir": "both",
+            "label": "redis:6379",
+            "dash": true
           },
           {
-            "a": "n4",
-            "b": "n0",
-            "dir": "to"
+            "a": "browser",
+            "b": "web",
+            "dir": "both",
+            "label": "port 8000",
+            "from": 2
           },
           {
-            "a": "n0",
-            "b": "n1",
-            "dir": "to"
+            "a": "db",
+            "b": "vol",
+            "dir": "none",
+            "label": "mounted",
+            "dash": true,
+            "from": 3
           }
         ],
         "steps": [
@@ -21272,19 +21821,40 @@
               "web, db and (later) redis are services. Each gets a network name."
             ],
             "set": {
-              "n0": {
-                "status": "dim",
-                "tone": "blue"
+              "yml": {
+                "status": "live",
+                "pill": {
+                  "text": "describes the services",
+                  "tone": "orange"
+                }
               },
-              "n2": {
+              "web": {
                 "status": "dim",
-                "tone": "purple"
+                "pill": {
+                  "text": "service",
+                  "tone": "grey"
+                }
               },
-              "n3": {
+              "redis": {
                 "status": "dim",
-                "tone": "blue"
+                "pill": {
+                  "text": "service",
+                  "tone": "grey"
+                }
+              },
+              "db": {
+                "status": "dim",
+                "pill": {
+                  "text": "service",
+                  "tone": "grey"
+                }
               }
-            }
+            },
+            "flows": [],
+            "look": [
+              "One file lists the services: web, db and redis.",
+              "Each service gets a name on the network. Nothing is running yet."
+            ]
           },
           {
             "title": "docker compose up",
@@ -21294,33 +21864,43 @@
               "Compose creates a shared network and starts the containers."
             ],
             "set": {
-              "n0": {
-                "status": "live",
-                "tone": "orange"
+              "yml": {
+                "status": "ok",
+                "pill": null
               },
-              "n2": {
+              "web": {
                 "status": "live",
-                "tone": "orange"
+                "pill": {
+                  "text": "running",
+                  "tone": "green",
+                  "icon": "check"
+                }
               },
-              "n3": {
+              "redis": {
                 "status": "live",
-                "tone": "orange"
+                "pill": {
+                  "text": "running",
+                  "tone": "green",
+                  "icon": "check"
+                }
+              },
+              "db": {
+                "status": "live",
+                "pill": {
+                  "text": "running",
+                  "tone": "green",
+                  "icon": "check"
+                }
               }
             },
             "flows": [
               {
                 "path": [
-                  "n0",
-                  "n2"
+                  "yml",
+                  "net"
                 ],
-                "kind": "request"
-              },
-              {
-                "path": [
-                  "n2",
-                  "n3"
-                ],
-                "kind": "request"
+                "kind": "request",
+                "n": 2
               }
             ],
             "card": {
@@ -21328,7 +21908,11 @@
               "lines": [
                 "docker compose up --build"
               ]
-            }
+            },
+            "look": [
+              "docker compose up creates a shared network.",
+              "It then starts a container for every service on it."
+            ]
           },
           {
             "title": "Services find each other by name",
@@ -21338,33 +21922,50 @@
               "Inside the network, the web app connects to host 'db', not localhost. Port 8000 is published to your machine."
             ],
             "set": {
-              "n4": {
+              "yml": {
                 "status": "ok",
-                "tone": "green"
+                "pill": null
               },
-              "n0": {
-                "status": "live",
-                "tone": "orange"
+              "browser": {
+                "status": "ok",
+                "pill": null
               },
-              "n1": {
+              "web": {
                 "status": "live",
-                "tone": "orange"
+                "pill": {
+                  "text": "connects to \"db\"",
+                  "tone": "blue"
+                }
+              },
+              "redis": {
+                "status": "ok",
+                "pill": null
+              },
+              "db": {
+                "status": "live",
+                "pill": {
+                  "text": "found by its name",
+                  "tone": "purple"
+                }
               }
             },
             "flows": [
               {
                 "path": [
-                  "n4",
-                  "n0"
+                  "browser",
+                  "web"
                 ],
-                "kind": "request"
+                "kind": "request",
+                "n": 1
               },
               {
                 "path": [
-                  "n0",
-                  "n1"
+                  "web",
+                  "db"
                 ],
-                "kind": "request"
+                "kind": "query",
+                "n": 2,
+                "delay": 0.9
               }
             ],
             "card": {
@@ -21373,7 +21974,11 @@
                 "DATABASES = {'default': {'ENGINE': 'django.db.backends.postgresql',",
                 "    'HOST': 'db', 'NAME': 'app', ...}}"
               ]
-            }
+            },
+            "look": [
+              "Your browser reaches web through the published port 8000.",
+              "Inside the network web connects to the host name db, not localhost."
+            ]
           },
           {
             "title": "Data survives with a volume",
@@ -21393,9 +21998,57 @@
               "hl": [
                 3
               ]
-            }
+            },
+            "set": {
+              "yml": {
+                "status": "ok",
+                "pill": null
+              },
+              "browser": {
+                "status": "ok",
+                "pill": null
+              },
+              "web": {
+                "status": "ok",
+                "pill": null
+              },
+              "redis": {
+                "status": "ok",
+                "pill": null
+              },
+              "db": {
+                "status": "live",
+                "pill": {
+                  "text": "writes its data files",
+                  "tone": "purple"
+                }
+              },
+              "vol": {
+                "status": "live",
+                "pill": {
+                  "text": "survives removal",
+                  "tone": "teal",
+                  "icon": "check"
+                }
+              }
+            },
+            "flows": [
+              {
+                "path": [
+                  "db",
+                  "vol"
+                ],
+                "kind": "write",
+                "n": 2
+              }
+            ],
+            "look": [
+              "A container's own filesystem is thrown away when it is replaced.",
+              "The named volume pgdata holds the Postgres files, so they survive."
+            ]
           }
-        ]
+        ],
+        "arch": {}
       }
     ],
     "exercise": "Containerise a Django project: write the Dockerfile and .dockerignore above, then a compose file with web and Postgres. Time a clean build, change one line of a view and rebuild, and confirm the dependency layer shows as cached. Then reorder the Dockerfile the wrong way, rebuild after the same edit, and compare the times. Finally recreate the database container and confirm your data is still there.",
@@ -21553,7 +22206,11 @@
         "legend": [
           {
             "kind": "request",
-            "label": "data moves"
+            "label": "request going in"
+          },
+          {
+            "kind": "response",
+            "label": "response coming out"
           },
           {
             "kind": "fail",
@@ -21580,70 +22237,101 @@
         ],
         "nodes": [
           {
-            "id": "n0",
+            "id": "push",
             "kind": "cube",
-            "x": -3.661,
-            "y": 2.411,
-            "label": "Push",
+            "x": 0.65,
+            "y": 1.2,
+            "label": "git push\nthe trigger",
+            "icon": "branch",
+            "tone": "grey",
+            "w": 150
+          },
+          {
+            "id": "ci",
+            "kind": "zone",
+            "x": 3.125,
+            "y": 2.0,
+            "w": 2.95,
+            "h": 3.3,
+            "label": "CI pipeline\nruns on every push",
             "icon": "gear",
             "tone": "blue"
           },
           {
-            "id": "n1",
+            "id": "lint",
             "kind": "cube",
-            "x": -0.971,
-            "y": 2.065,
-            "label": "Lint",
-            "icon": "box",
-            "tone": "blue"
+            "x": 2.3,
+            "y": 1.2,
+            "label": "Lint\nfast checks",
+            "icon": "search",
+            "tone": "blue",
+            "w": 150
           },
           {
-            "id": "n2",
+            "id": "tests",
             "kind": "cube",
-            "x": -0.625,
-            "y": -0.625,
-            "label": "Tests",
-            "icon": "box",
-            "tone": "blue"
+            "x": 3.95,
+            "y": 1.2,
+            "label": "Tests\nmanage.py test",
+            "icon": "flask",
+            "tone": "orange",
+            "w": 150
           },
           {
-            "id": "n3",
+            "id": "build",
             "kind": "cube",
-            "x": 2.065,
-            "y": -0.971,
-            "label": "Build image",
+            "x": 3.95,
+            "y": 3.0,
+            "label": "Build image\ndocker build",
             "icon": "box",
-            "tone": "blue"
+            "tone": "purple",
+            "w": 150
           },
           {
-            "id": "n4",
+            "id": "deploy",
             "kind": "cube",
-            "x": 2.411,
-            "y": -3.661,
-            "label": "Deploy",
+            "x": 2.3,
+            "y": 3.0,
+            "label": "Deploy\nrelease",
+            "icon": "rocket",
+            "tone": "teal",
+            "w": 150
+          },
+          {
+            "id": "prod",
+            "kind": "cube",
+            "x": 0.65,
+            "y": 3.0,
+            "label": "Production\nwhere users are",
             "icon": "cloud",
-            "tone": "blue"
+            "tone": "green",
+            "w": 150
           }
         ],
         "links": [
           {
-            "a": "n0",
-            "b": "n1",
+            "a": "push",
+            "b": "lint",
             "dir": "to"
           },
           {
-            "a": "n1",
-            "b": "n2",
+            "a": "lint",
+            "b": "tests",
             "dir": "to"
           },
           {
-            "a": "n2",
-            "b": "n3",
+            "a": "tests",
+            "b": "build",
             "dir": "to"
           },
           {
-            "a": "n3",
-            "b": "n4",
+            "a": "build",
+            "b": "deploy",
+            "dir": "to"
+          },
+          {
+            "a": "deploy",
+            "b": "prod",
             "dir": "to"
           }
         ],
@@ -21656,25 +22344,35 @@
               "The push event triggers the workflow."
             ],
             "set": {
-              "n0": {
+              "push": {
                 "status": "live",
-                "tone": "orange"
+                "pill": {
+                  "text": "commit pushed",
+                  "tone": "orange"
+                }
               },
-              "n1": {
+              "lint": {
                 "status": "dim",
-                "tone": "blue"
+                "pill": {
+                  "text": "queued",
+                  "tone": "grey"
+                }
               },
-              "n2": {
+              "tests": {
                 "status": "dim",
-                "tone": "blue"
+                "pill": null
               },
-              "n3": {
+              "build": {
                 "status": "dim",
-                "tone": "blue"
+                "pill": null
               },
-              "n4": {
+              "deploy": {
                 "status": "dim",
-                "tone": "blue"
+                "pill": null
+              },
+              "prod": {
+                "status": "dim",
+                "pill": null
               }
             },
             "predict": {
@@ -21686,7 +22384,21 @@
               ],
               "answer": 1,
               "why": "The point of CI/CD gates is that a failing check blocks the release. Later stages depend on earlier ones, so the broken change never ships."
-            }
+            },
+            "flows": [
+              {
+                "path": [
+                  "push",
+                  "lint"
+                ],
+                "kind": "request",
+                "n": 1
+              }
+            ],
+            "look": [
+              "The push event starts the workflow.",
+              "The stages run in order: lint, tests, build, deploy."
+            ]
           },
           {
             "title": "Lint passes",
@@ -21696,35 +22408,52 @@
               "Fast checks run first so cheap failures appear in seconds."
             ],
             "set": {
-              "n0": {
+              "push": {
                 "status": "ok",
-                "tone": "green"
+                "pill": null
               },
-              "n1": {
+              "lint": {
                 "status": "ok",
-                "tone": "green"
+                "pill": {
+                  "text": "passed",
+                  "tone": "green",
+                  "icon": "check"
+                }
               },
-              "n2": {
+              "tests": {
                 "status": "live",
-                "tone": "orange"
+                "pill": {
+                  "text": "running",
+                  "tone": "orange",
+                  "icon": "clock"
+                }
               },
-              "n3": {
+              "build": {
                 "status": "dim",
-                "tone": "blue"
+                "pill": null
               },
-              "n4": {
+              "deploy": {
                 "status": "dim",
-                "tone": "blue"
+                "pill": null
+              },
+              "prod": {
+                "status": "dim",
+                "pill": null
               }
             },
             "flows": [
               {
                 "path": [
-                  "n1",
-                  "n2"
+                  "lint",
+                  "tests"
                 ],
-                "kind": "request"
+                "kind": "request",
+                "n": 2
               }
+            ],
+            "look": [
+              "Lint is quick, so a cheap mistake shows up in seconds.",
+              "The tests start only after lint has passed."
             ]
           },
           {
@@ -21735,34 +22464,56 @@
               "The pipeline stops here. Nothing after this step runs, so the broken change never reaches production."
             ],
             "set": {
-              "n0": {
+              "push": {
                 "status": "ok",
-                "tone": "green"
+                "pill": null
               },
-              "n1": {
+              "lint": {
                 "status": "ok",
-                "tone": "green"
+                "pill": {
+                  "text": "passed",
+                  "tone": "green",
+                  "icon": "check"
+                }
               },
-              "n2": {
+              "tests": {
                 "status": "hot",
-                "tone": "red"
+                "pill": {
+                  "text": "failed",
+                  "tone": "red",
+                  "icon": "alert"
+                }
               },
-              "n3": {
+              "build": {
                 "status": "dim",
-                "tone": "blue"
+                "pill": {
+                  "text": "skipped",
+                  "tone": "grey"
+                }
               },
-              "n4": {
+              "deploy": {
                 "status": "dim",
-                "tone": "blue"
+                "pill": {
+                  "text": "skipped",
+                  "tone": "grey"
+                }
+              },
+              "prod": {
+                "status": "dim",
+                "pill": {
+                  "text": "unchanged",
+                  "tone": "grey"
+                }
               }
             },
             "flows": [
               {
                 "path": [
-                  "n1",
-                  "n2"
+                  "lint",
+                  "tests"
                 ],
-                "kind": "fail"
+                "kind": "fail",
+                "n": 2
               }
             ],
             "card": {
@@ -21771,7 +22522,11 @@
                 "FAIL: test_order_total (orders.tests.OrderTests)",
                 "AssertionError: 120 != 100"
               ]
-            }
+            },
+            "look": [
+              "The tests fail and the pipeline stops here.",
+              "Build and deploy are skipped, so the broken change never reaches production."
+            ]
           },
           {
             "title": "Fix and push again",
@@ -21781,29 +22536,72 @@
               "With the test fixed, every stage passes in turn."
             ],
             "set": {
-              "n0": {
+              "push": {
                 "status": "ok",
-                "tone": "green"
+                "pill": null
               },
-              "n1": {
+              "lint": {
                 "status": "ok",
-                "tone": "green"
+                "pill": {
+                  "text": "passed",
+                  "tone": "green",
+                  "icon": "check"
+                }
               },
-              "n2": {
+              "tests": {
                 "status": "ok",
-                "tone": "green"
+                "pill": {
+                  "text": "passed",
+                  "tone": "green",
+                  "icon": "check"
+                }
               },
-              "n3": {
+              "build": {
                 "status": "ok",
-                "tone": "green"
+                "pill": {
+                  "text": "passed",
+                  "tone": "green",
+                  "icon": "check"
+                }
               },
-              "n4": {
+              "deploy": {
                 "status": "ok",
-                "tone": "green"
+                "pill": {
+                  "text": "passed",
+                  "tone": "green",
+                  "icon": "check"
+                }
+              },
+              "prod": {
+                "status": "ok",
+                "pill": {
+                  "text": "updated",
+                  "tone": "green",
+                  "icon": "check"
+                }
               }
-            }
+            },
+            "flows": [
+              {
+                "path": [
+                  "push",
+                  "lint",
+                  "tests",
+                  "build",
+                  "deploy",
+                  "prod"
+                ],
+                "kind": "response",
+                "n": 2
+              }
+            ],
+            "look": [
+              "With the test fixed, each stage passes in turn.",
+              "Only then does the new version reach production."
+            ]
           }
-        ]
+        ],
+        "arch": {}
       },
       {
         "kind": "stage",
@@ -21812,11 +22610,11 @@
         "legend": [
           {
             "kind": "request",
-            "label": "data moves"
+            "label": "request going in"
           },
           {
-            "kind": "fail",
-            "label": "blocked or failed"
+            "kind": "query",
+            "label": "database query"
           }
         ],
         "learn": [
@@ -21839,70 +22637,107 @@
         ],
         "nodes": [
           {
-            "id": "n0",
+            "id": "browser",
             "kind": "device",
-            "x": -3.661,
-            "y": 2.411,
+            "x": 0.5,
+            "y": 1.3,
             "label": "Browser",
             "icon": "laptop",
-            "tone": "grey"
+            "tone": "grey",
+            "w": 140
           },
           {
-            "id": "n1",
+            "id": "nginx",
             "kind": "cube",
-            "x": -0.971,
-            "y": 2.065,
-            "label": "Nginx",
+            "x": 2.05,
+            "y": 1.3,
+            "label": "Nginx\nreverse proxy",
             "icon": "globe",
-            "tone": "blue"
+            "tone": "green",
+            "w": 176
           },
           {
-            "id": "n2",
+            "id": "static",
             "kind": "cube",
-            "x": -0.625,
-            "y": -0.625,
-            "label": "Gunicorn",
+            "x": 2.05,
+            "y": 3.0,
+            "label": "Static files\nserved directly",
+            "icon": "file",
+            "tone": "grey",
+            "w": 176
+          },
+          {
+            "id": "app",
+            "kind": "zone",
+            "x": 3.85,
+            "y": 1.76,
+            "w": 1.6,
+            "h": 2.9,
+            "label": "App server\nGunicorn and Django",
             "icon": "server",
             "tone": "blue"
           },
           {
-            "id": "n3",
+            "id": "gunicorn",
             "kind": "cube",
-            "x": 2.065,
-            "y": -0.971,
-            "label": "Django",
-            "icon": "server",
-            "tone": "blue"
+            "x": 3.85,
+            "y": 1.3,
+            "label": "Gunicorn\nWSGI server",
+            "icon": "cpu",
+            "tone": "blue",
+            "w": 176
           },
           {
-            "id": "n4",
+            "id": "django",
+            "kind": "cube",
+            "x": 3.85,
+            "y": 2.6,
+            "label": "Django\nyour app",
+            "icon": "layers",
+            "tone": "teal",
+            "w": 176
+          },
+          {
+            "id": "db",
             "kind": "db",
-            "x": 2.411,
-            "y": -3.661,
+            "x": 5.45,
+            "y": 2.6,
             "label": "Database",
-            "tone": "purple"
+            "icon": "db",
+            "tone": "purple",
+            "w": 140
           }
         ],
         "links": [
           {
-            "a": "n0",
-            "b": "n1",
-            "dir": "to"
+            "a": "browser",
+            "b": "nginx",
+            "dir": "both",
+            "label": "HTTPS"
           },
           {
-            "a": "n1",
-            "b": "n2",
-            "dir": "to"
+            "a": "nginx",
+            "b": "gunicorn",
+            "dir": "both",
+            "label": "HTTP"
           },
           {
-            "a": "n2",
-            "b": "n3",
-            "dir": "to"
+            "a": "gunicorn",
+            "b": "django",
+            "dir": "to",
+            "label": "WSGI"
           },
           {
-            "a": "n3",
-            "b": "n4",
-            "dir": "to"
+            "a": "django",
+            "b": "db",
+            "dir": "both",
+            "label": "SQL"
+          },
+          {
+            "a": "nginx",
+            "b": "static",
+            "dir": "both",
+            "dash": true
           }
         ],
         "steps": [
@@ -21920,34 +22755,45 @@
               }
             ],
             "set": {
-              "n0": {
+              "browser": {
                 "status": "ok",
-                "tone": "green"
+                "pill": null
               },
-              "n1": {
+              "nginx": {
                 "status": "live",
-                "tone": "orange"
+                "pill": {
+                  "text": "terminates HTTPS",
+                  "tone": "green"
+                }
               },
-              "n2": {
-                "status": "dim",
-                "tone": "blue"
+              "static": {
+                "status": "ok",
+                "pill": {
+                  "text": "no Django needed",
+                  "tone": "grey"
+                }
               },
-              "n3": {
+              "gunicorn": {
                 "status": "dim",
-                "tone": "blue"
+                "pill": null
               },
-              "n4": {
+              "django": {
                 "status": "dim",
-                "tone": "purple"
+                "pill": null
+              },
+              "db": {
+                "status": "dim",
+                "pill": null
               }
             },
             "flows": [
               {
                 "path": [
-                  "n0",
-                  "n1"
+                  "browser",
+                  "nginx"
                 ],
-                "kind": "request"
+                "kind": "request",
+                "n": 2
               }
             ],
             "predict": {
@@ -21959,7 +22805,11 @@
               ],
               "answer": 1,
               "why": "The docs say that with the default synchronous workers the proxy must buffer slow clients, otherwise Gunicorn is vulnerable to denial-of-service. Nginx holds the slow connection so workers stay free."
-            }
+            },
+            "look": [
+              "Nginx accepts the HTTPS connection and reads the whole request, even from a slow client.",
+              "It serves static files itself, without involving Django."
+            ]
           },
           {
             "title": "Nginx to Gunicorn",
@@ -21969,34 +22819,45 @@
               "Nginx forwards the complete request and adds headers: Host, X-Forwarded-For, X-Forwarded-Proto."
             ],
             "set": {
-              "n0": {
+              "browser": {
                 "status": "ok",
-                "tone": "green"
+                "pill": null
               },
-              "n1": {
+              "nginx": {
                 "status": "ok",
-                "tone": "green"
+                "pill": {
+                  "text": "adds X-Forwarded-*",
+                  "tone": "green"
+                }
               },
-              "n2": {
+              "static": {
+                "status": "ok",
+                "pill": null
+              },
+              "gunicorn": {
                 "status": "live",
-                "tone": "orange"
+                "pill": {
+                  "text": "gets the full request",
+                  "tone": "blue"
+                }
               },
-              "n3": {
+              "django": {
                 "status": "dim",
-                "tone": "blue"
+                "pill": null
               },
-              "n4": {
+              "db": {
                 "status": "dim",
-                "tone": "purple"
+                "pill": null
               }
             },
             "flows": [
               {
                 "path": [
-                  "n1",
-                  "n2"
+                  "nginx",
+                  "gunicorn"
                 ],
-                "kind": "request"
+                "kind": "request",
+                "n": 2
               }
             ],
             "card": {
@@ -22005,7 +22866,11 @@
                 "proxy_set_header X-Forwarded-Proto $scheme;",
                 "proxy_pass http://app_server;"
               ]
-            }
+            },
+            "look": [
+              "Nginx forwards the complete request to Gunicorn.",
+              "It adds Host, X-Forwarded-For and X-Forwarded-Proto so Django knows the original request."
+            ]
           },
           {
             "title": "Gunicorn worker runs Django",
@@ -22015,42 +22880,62 @@
               "One of several worker processes handles the request: middleware, URL routing, view."
             ],
             "set": {
-              "n0": {
+              "browser": {
                 "status": "ok",
-                "tone": "green"
+                "pill": null
               },
-              "n1": {
+              "nginx": {
                 "status": "ok",
-                "tone": "green"
+                "pill": null
               },
-              "n2": {
+              "static": {
                 "status": "ok",
-                "tone": "green"
+                "pill": null
               },
-              "n3": {
+              "gunicorn": {
+                "status": "ok",
+                "pill": {
+                  "text": "one of several workers",
+                  "tone": "blue"
+                }
+              },
+              "django": {
                 "status": "live",
-                "tone": "orange"
+                "pill": {
+                  "text": "middleware, URLs, view",
+                  "tone": "teal"
+                }
               },
-              "n4": {
+              "db": {
                 "status": "live",
-                "tone": "orange"
+                "pill": {
+                  "text": "query runs",
+                  "tone": "purple"
+                }
               }
             },
             "flows": [
               {
                 "path": [
-                  "n2",
-                  "n3"
+                  "gunicorn",
+                  "django"
                 ],
-                "kind": "request"
+                "kind": "request",
+                "n": 1
               },
               {
                 "path": [
-                  "n3",
-                  "n4"
+                  "django",
+                  "db"
                 ],
-                "kind": "request"
+                "kind": "query",
+                "n": 2,
+                "delay": 0.9
               }
+            ],
+            "look": [
+              "One Gunicorn worker process takes the request.",
+              "It runs Django: middleware, URL routing, the view and any database query."
             ]
           },
           {
@@ -22071,9 +22956,70 @@
               "hl": [
                 3
               ]
-            }
+            },
+            "set": {
+              "browser": {
+                "status": "ok",
+                "pill": {
+                  "text": "slow client",
+                  "tone": "orange",
+                  "icon": "clock"
+                }
+              },
+              "nginx": {
+                "status": "live",
+                "pill": {
+                  "text": "buffers slow upload",
+                  "tone": "green"
+                }
+              },
+              "static": {
+                "status": "ok",
+                "pill": null
+              },
+              "gunicorn": {
+                "status": "ok",
+                "pill": {
+                  "text": "workers stay free",
+                  "tone": "green",
+                  "icon": "check"
+                }
+              },
+              "django": {
+                "status": "ok",
+                "pill": null
+              },
+              "db": {
+                "status": "ok",
+                "pill": null
+              }
+            },
+            "flows": [
+              {
+                "path": [
+                  "browser",
+                  "nginx"
+                ],
+                "kind": "request",
+                "n": 1
+              },
+              {
+                "path": [
+                  "nginx",
+                  "gunicorn"
+                ],
+                "kind": "request",
+                "n": 1,
+                "delay": 1.2
+              }
+            ],
+            "look": [
+              "A slow client only keeps Nginx busy.",
+              "Gunicorn gets the request once it is complete, so its workers are not tied up waiting."
+            ]
           }
-        ]
+        ],
+        "arch": {}
       }
     ],
     "exercise": "Add the CI workflow to a repository and push a commit with a deliberately failing test: confirm the pipeline stops and shows red. Fix it and see it pass. Then run the app with Gunicorn behind Nginx using the snippet above (locally or in Docker Compose), set DEBUG = False, fill in ALLOWED_HOSTS and run manage.py check --deploy. Fix every warning you can and write down any you chose to defer and why.",

@@ -709,6 +709,33 @@ describe('stage lessons: isometric step-through diagrams', () => {
     expect(d.querySelector('.insight.cx')).toBeNull()
   })
 
+  it('what to look at follows the step and is not shown until a predict question is answered', async () => {
+    const c = await visit('/concept/django-request-cycle', /Interactive/)
+    await waitFor(() => expect(c.querySelector('.stage')).not.toBeNull())
+    fireEvent.click([...c.querySelectorAll<HTMLButtonElement>('.seg button')].find((b) => /short-circuits/.test(b.textContent ?? ''))!)
+    const lookText = () => c.querySelector('.insight.look')!.textContent ?? ''
+    expect(c.querySelector('.predict')).not.toBeNull()
+    expect(lookText()).toMatch(/Answer the question first/)
+    fireEvent.click([...c.querySelectorAll<HTMLButtonElement>('button')].find((b) => /Skip, just show me/.test(b.textContent ?? ''))!)
+    const first = lookText()
+    expect(first).toMatch(/MIDDLEWARE setting/)
+    fireEvent.click(rail(c)[2])
+    expect(lookText()).not.toBe(first)
+    expect(lookText()).toMatch(/B finds no token/)
+  })
+
+  it('architecture diagrams: the pipeline stops at the failing stage and the later stages are dimmed', async () => {
+    const c = await visit('/concept/ci-cd-deploy', /Interactive/)
+    await waitFor(() => expect(c.querySelector('.arch-svg')).not.toBeNull())
+    expect(c.querySelectorAll('.arch-card').length).toBe(6)
+    fireEvent.click(rail(c)[2])
+    expect(c.querySelector('[data-node="tests"]')!.classList.contains('as-hot')).toBe(true)
+    expect(c.querySelector('[data-node="deploy"]')!.classList.contains('as-dim')).toBe(true)
+    fireEvent.click(rail(c)[3])
+    expect(c.querySelector('[data-node="tests"]')!.classList.contains('as-hot')).toBe(false)
+    expect(c.querySelector('[data-node="prod"]')!.classList.contains('as-ok')).toBe(true)
+  })
+
   it('a predict step hides the explanation until you answer, then reveals it', async () => {
     const c = await visit('/concept/caching-at-scale', /Interactive/)
     await waitFor(() => expect(c.querySelector('.stage')).not.toBeNull())
