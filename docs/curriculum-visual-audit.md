@@ -12,8 +12,8 @@ Reference look: the flat architecture view (`scene.arch`, drawn by `ArchViz.tsx`
 | Class | Lessons |
 |---|---|
 | Correct as is (keep) | 108 |
-| Already compliant | 99 |
-| Needs visual migration | 13 |
+| Already compliant | 101 |
+| Needs visual migration | 11 |
 
 ## By domain
 
@@ -25,10 +25,10 @@ Reference look: the flat architecture view (`scene.arch`, drawn by `ArchViz.tsx`
 | delivery | 4 | 3 | 0 | 1 |
 | devops | 3 | 1 | 2 | 0 |
 | dsa | 100 | 0 | 0 | 100 |
-| frontend | 9 | 4 | 4 | 1 |
+| frontend | 9 | 5 | 3 | 1 |
 | lld | 9 | 8 | 0 | 1 |
 | ml | 8 | 7 | 1 | 0 |
-| python-django | 13 | 11 | 1 | 1 |
+| python-django | 13 | 12 | 0 | 1 |
 | swe-core | 4 | 0 | 4 | 0 |
 | system-design | 39 | 38 | 0 | 1 |
 
@@ -204,7 +204,7 @@ Reference look: the flat architecture view (`scene.arch`, drawn by `ArchViz.tsx`
 
 | Lesson | Title | Scene views | Steps | Class | Priority | Complexity | Fits view | Recommended |
 |---|---|---|---|---|---|---|---|---|
-| `react-rendering` | React: Rendering, State Snapshots, Keys and Effects | iso 3 | 12 | Needs visual migration | P3 | Medium | PipelineView | Process cards: trigger, render, commit; snapshot and keys as before |
+| `react-rendering` | React: Rendering, State Snapshots, Keys and Effects | arch 3 | 12 | Already compliant | Done | Medium | Architecture (ArchViz) | Phase 4E P3: trigger, render, commit strip; update-queue table; keys as two table cards |
 | `web-performance-a11y` | Web Performance and Accessibility | iso 2 | 9 | Needs visual migration | P3 | Medium | SequenceView | Keep; add a timeline for the vitals |
 | `ui-coding-components` | UI Coding Round: Autocomplete, Modal, Tabs | iso 1 | 9 | Needs visual migration | P3 | Medium | Keep or step strip | Step-card strip |
 | `css-layout-responsive` | CSS Layout: Box Model, Flexbox, Grid, Responsive | iso 1 | 10 | Needs visual migration | P3 | Medium | Unchanged (decision) | Left unchanged by decision (Phase 4E): cubes stay; no one-off box-model component |
@@ -246,7 +246,7 @@ Reference look: the flat architecture view (`scene.arch`, drawn by `ArchViz.tsx`
 | Lesson | Title | Scene views | Steps | Class | Priority | Complexity | Fits view | Recommended |
 |---|---|---|---|---|---|---|---|---|
 | `django-model-design` | Designing Django Models | arch 1 | 6 | Already compliant | Done | Low | Architecture (ArchViz) | Phase 4E: ClassCard next to the table card, through-model between |
-| `django-testing` | Testing Django Applications | iso 2 | 9 | Needs visual migration | P3 | Medium | PipelineView | Process diagram for the test database lifecycle; keep the pyramid as a triangle chart |
+| `django-testing` | Testing Django Applications | arch 2 | 9 | Already compliant | Done | Medium | Architecture (ArchViz) | Phase 4E P3: test-database table through each test, pipeline strip; test pyramid as stacked cards |
 | `django-request-cycle` | The Django Request Cycle and Middleware | arch 2 | 9 | Already compliant | - | Medium | done | Flat architecture view (done) |
 | `auth-sessions-jwt` | Authentication: Sessions, Tokens and JWT | arch 3 | 17 | Already compliant | - | High | done | Flat architecture view (done) |
 | `drf-internals` | DRF Internals: Serializers, ViewSets, Routers and Permissions | arch 3 | 13 | Already compliant | - | Medium | done | Flat architecture view (done) |
