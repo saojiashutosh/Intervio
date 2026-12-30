@@ -1254,3 +1254,89 @@ body {
 .stage-insight > :only-child { grid-column: 1 / -1; }
 /* on a phone the cards stack in one column (see useNarrow), so there is nothing to scroll sideways */
 .stage-canvas svg.arch-svg.stack { min-width: 0; }
+
+/* ---- shared flat views built on the architecture parts: database tables, sequence diagrams, state trail, pipeline strip ---- */
+.tbl-head { fill: color-mix(in srgb, var(--ac) 10%, transparent); }
+.tbl-col { fill: var(--muted); font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; }
+.tbl-row { transition: transform .55s cubic-bezier(.4, 0, .2, 1), opacity .4s ease; }
+.tbl-row text { fill: var(--text); font-size: 12px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.tbl-row-bg { fill: transparent; stroke: transparent; stroke-width: 1.4; transition: fill .3s, stroke .3s; }
+.tbl-hot { fill: color-mix(in srgb, #ec8a2c 32%, transparent); }
+.tbl-row.op-insert .tbl-row-bg { fill: color-mix(in srgb, #25a862 15%, transparent); stroke: #25a862; animation: tbl-flash .9s ease both; }
+.tbl-row.op-insert text { animation: arch-pop .5s ease both; }
+.tbl-row.op-insert .tbl-hot { fill: color-mix(in srgb, #25a862 32%, transparent); }
+.tbl-row.op-update .tbl-row-bg { fill: color-mix(in srgb, #ec8a2c 13%, transparent); stroke: #ec8a2c; animation: tbl-flash .9s ease both; }
+.tbl-row.op-delete .tbl-row-bg { fill: color-mix(in srgb, #e5484d 12%, transparent); stroke: #e5484d; }
+.tbl-row.op-delete text { text-decoration: line-through; opacity: .6; }
+.tbl-row.op-delete .tbl-hot { fill: color-mix(in srgb, #e5484d 28%, transparent); }
+.tbl-row.op-read .tbl-row-bg { fill: color-mix(in srgb, #4f86f0 13%, transparent); stroke: #4f86f0; }
+.tbl-row.op-read .tbl-hot { fill: color-mix(in srgb, #4f86f0 30%, transparent); }
+.tbl-row.op-dim { opacity: .42; }
+.cls-line { stroke: var(--line-strong); stroke-width: 1.2; fill: none; }
+.cls-row text { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 11.5px; font-weight: 600; }
+.cls-row.sec-method text { fill: var(--text); }
+.cls-row.sec-field text { fill: var(--muted); }
+
+/* ---- charts (scene.chart) ---- */
+.chart-svg .tone-blue { --ac: #4f86f0; } .chart-svg .tone-orange { --ac: #ec8a2c; } .chart-svg .tone-purple { --ac: #8a6df0; } .chart-svg .tone-green { --ac: #25a862; }
+.chart-svg .tone-yellow { --ac: #cf9a12; } .chart-svg .tone-grey { --ac: #7d879c; } .chart-svg .tone-red { --ac: #e5484d; } .chart-svg .tone-teal { --ac: #17a898; }
+.chart-card-bg { fill: var(--surface); stroke: var(--line-strong); stroke-width: 1.2; }
+.chart-title { fill: var(--text); font-size: 13.5px; font-weight: 700; }
+.chart-grid line { stroke: var(--line); stroke-width: 1; }
+.chart-grid line.v { opacity: .45; }
+.chart-axes path { stroke: var(--muted); stroke-width: 1.4; fill: none; }
+.chart-tick { fill: var(--muted); font-size: 10.5px; font-variant-numeric: tabular-nums; }
+.chart-axis-label { fill: var(--muted); font-size: 11.5px; font-weight: 600; }
+.chart-series { fill: none; stroke: var(--ac); stroke-width: 2.8; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; animation: chart-draw 1s ease both; }
+.chart-series.dash { stroke-dasharray: 6 5; stroke-width: 2.2; opacity: .75; animation: chart-fade .6s ease both; }
+.chart-dots circle { fill: color-mix(in srgb, var(--ac) 80%, transparent); stroke: var(--surface); stroke-width: 1.5; animation: arch-pop .5s ease both; }
+.chart-mark-line { fill: none; stroke: var(--ac); stroke-width: 2.6; stroke-linecap: round; transition: d .6s cubic-bezier(.4, 0, .2, 1); animation: chart-fade .5s ease both; }
+.chart-mark-line.dash { stroke-dasharray: 5 4; stroke-width: 1.8; opacity: .8; }
+.chart-band { fill: color-mix(in srgb, var(--ac) 14%, transparent); stroke: color-mix(in srgb, var(--ac) 45%, transparent); stroke-width: 1; stroke-dasharray: 4 4; transition: x .6s ease, y .6s ease, width .6s ease, height .6s ease; }
+.chart-dot { transition: transform .7s cubic-bezier(.4, 0, .2, 1); }
+.chart-dot circle { fill: var(--ac); stroke: var(--surface); stroke-width: 2.4; filter: drop-shadow(0 1px 3px color-mix(in srgb, var(--ac) 55%, transparent)); }
+.chart-dot text, .chart-label { fill: var(--text); font-size: 11.5px; font-weight: 700; paint-order: stroke; stroke: var(--surface); stroke-width: 3.5px; stroke-linejoin: round; }
+.chart-label { fill: var(--ac); }
+.chart-empty { fill: var(--muted); font-size: 12.5px; font-style: italic; }
+@keyframes chart-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes chart-fade { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .chart-series, .chart-series.dash, .chart-mark-line, .chart-dots circle { animation: none; } .chart-dot, .chart-mark-line, .chart-band { transition: none; } }
+@keyframes tbl-flash { 0% { opacity: 0; stroke-width: 3.4; } 45% { opacity: 1; stroke-width: 3; } 100% { opacity: 1; stroke-width: 1.4; } }
+
+.seq-life path { fill: none; stroke: color-mix(in srgb, var(--st-link) 75%, transparent); stroke-width: 1.4; stroke-dasharray: 5 6; }
+.seq-life { transition: transform .55s cubic-bezier(.4, 0, .2, 1), opacity .4s ease; }
+.seq-life.gone { opacity: 0; }
+.seq-life.down path:first-child { stroke: #ef4444; opacity: .7; }
+.seq-bar { fill: color-mix(in srgb, var(--ac, #4f86f0) 22%, var(--surface)); stroke: var(--ac, #4f86f0); stroke-width: 1.3; animation: arch-pop .35s ease both; }
+.seq-bar.tone-blue { --ac: #4f86f0; } .seq-bar.tone-orange { --ac: #ec8a2c; } .seq-bar.tone-purple { --ac: #8a6df0; } .seq-bar.tone-green { --ac: #25a862; }
+.seq-bar.tone-yellow { --ac: #cf9a12; } .seq-bar.tone-grey { --ac: #7d879c; } .seq-bar.tone-red { --ac: #e5484d; } .seq-bar.tone-teal { --ac: #17a898; }
+.seq-msg { color: var(--pk, var(--st-link)); }
+.seq-msg path { fill: none; stroke: currentColor; stroke-width: 1.8; opacity: .8; }
+.seq-msg.dash path { stroke-dasharray: 5 5; }
+.seq-msg.fresh { animation: seq-in .45s ease both; animation-delay: var(--d, 0s); }
+.seq-msg.fresh path { stroke-width: 2.2; opacity: 1; }
+.seq-msg text { fill: var(--text); font-size: 11.5px; font-weight: 600; paint-order: stroke; stroke: var(--st-bg); stroke-width: 4px; stroke-linejoin: round; }
+@keyframes seq-in { from { opacity: 0; transform: translateY(-5px); } to { opacity: 1; transform: none; } }
+.seq-time path { fill: none; stroke: var(--muted); stroke-width: 1.4; opacity: .6; }
+.seq-time text { fill: var(--muted); font-size: 10.5px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+.seq-note text { fill: var(--text); font-size: 10.5px; font-weight: 600; }
+.seq-note { color: var(--ac); }
+.seq-note text { fill: var(--ac); }
+@media (prefers-reduced-motion: reduce) { .seq-msg.fresh, .seq-bar, .tbl-row-bg, .tbl-row text { animation: none; } .tbl-row, .seq-life { transition: none; } }
+
+.trail, .pipe { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .35rem; margin: .7rem 0 0; padding: .55rem .75rem; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); }
+.trail ol { display: contents; margin: 0; padding: 0; list-style: none; }
+.pipe { list-style: none; margin: 0 0 .7rem; }
+.trail-h { font-size: .72rem; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin-right: .25rem; }
+.trail .chip, .pipe .chip { display: inline-flex; align-items: center; gap: .35rem; padding: .22rem .65rem; font-size: .82rem; transition: background .3s, border-color .3s, opacity .3s; }
+.trail .chip.cur { background: color-mix(in srgb, var(--accent2) 18%, var(--surface)); border-color: var(--accent2); font-weight: 700; }
+.trail .chip.bad { background: color-mix(in srgb, #ef4444 12%, var(--surface)); border-color: #ef4444; }
+.trail-arrow { color: var(--muted); list-style: none; font-weight: 700; }
+.pipe .chip b { font-weight: 700; }
+.pipe .chip span { color: var(--muted); font-size: .76rem; }
+.pipe .chip.st-done { border-color: #25a862; background: color-mix(in srgb, #25a862 10%, var(--surface)); }
+.pipe .chip.st-running { border-color: #4f86f0; background: color-mix(in srgb, #4f86f0 12%, var(--surface)); }
+.pipe .chip.st-retry { border-color: #ec8a2c; background: color-mix(in srgb, #ec8a2c 12%, var(--surface)); }
+.pipe .chip.st-failed { border-color: #ef4444; background: color-mix(in srgb, #ef4444 11%, var(--surface)); }
+.pipe .chip.st-skipped { opacity: .55; border-style: dashed; }
+.pipe .chip.st-waiting { opacity: .8; }
