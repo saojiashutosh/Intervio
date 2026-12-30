@@ -1,7 +1,9 @@
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useContent } from '../context'
+import { LayoutGroup, m } from 'framer-motion'
 import { Cite, Evidence } from '../components/Cite'
+import { Pill, fade } from '../motion'
 import type { DomainTopic, LevelBand } from '../types'
 
 
@@ -28,13 +30,19 @@ export default function DomainsPage() {
       <h1>What to know, by domain and experience</h1>
       <p className="lead">Pick a role and your experience band. Every item cites its sources, and shows whether I read the source or only saw a search summary.</p>
 
-      <div className="seg" role="tablist" aria-label="Domain">
-        {content.domains.map((d) => <button key={d.slug} role="tab" aria-selected={d.slug === slug} className={d.slug === slug ? 'on' : ''} onClick={() => setSlug(d.slug)}>{d.title.split(' (')[0]}</button>)}
-      </div>
-      <div className="seg" role="tablist" aria-label="Experience">
-        {content.level_bands.map((b) => <button key={b.band} role="tab" aria-selected={b.band === band} className={b.band === band ? 'on' : ''} onClick={() => setBand(b.band)}>{b.label}</button>)}
-      </div>
+      <LayoutGroup id="domain">
+        <div className="seg" role="tablist" aria-label="Domain">
+          {content.domains.map((d) => <button key={d.slug} role="tab" aria-selected={d.slug === slug} className={d.slug === slug ? 'on' : ''} onClick={() => setSlug(d.slug)}>{d.slug === slug && <Pill id="seg-pill" className="seg-pill" />}{d.title.split(' (')[0]}</button>)}
+        </div>
+      </LayoutGroup>
+      <LayoutGroup id="band">
+        <div className="seg" role="tablist" aria-label="Experience">
+          {content.level_bands.map((b) => <button key={b.band} role="tab" aria-selected={b.band === band} className={b.band === band ? 'on' : ''} onClick={() => setBand(b.band)}>{b.band === band && <Pill id="seg-pill" className="seg-pill" />}{b.label}</button>)}
+        </div>
+      </LayoutGroup>
 
+      {/* switching domain or band swaps everything below: a short fade marks that the content changed */}
+      <m.div key={`${slug}-${band}`} variants={fade} initial="hidden" animate="show">
       <section className="card">
         <h2 style={{ marginTop: 0 }}>{domain.title}</h2>
         <p>{domain.blurb} <Cite keys={domain.sources} /></p>
@@ -63,6 +71,7 @@ export default function DomainsPage() {
           ))}
         </section>
       ))}
+      </m.div>
 
       <p className="muted small">Numbers like <span className="cite read">3</span> link to the <Link to="/sources">Sources</Link> page. Green = read directly; amber = search summary only.</p>
     </>

@@ -1,4 +1,5 @@
 import { lazy, Suspense } from 'react'
+import { Skeleton } from '../../components/Skeleton'
 
 /** Small visuals embedded inside the reading text with an `@viz:<id>` line. */
 const registry = {
@@ -48,7 +49,7 @@ export function InlineViz({ id }: { id: InlineId }) {
   return (
     <figure className="inline-viz card" aria-label={INLINE_TITLES[id]}>
       <figcaption><span className="tag">Visual</span> {INLINE_TITLES[id]}</figcaption>
-      <Suspense fallback={<p className="muted">Loading visual…</p>}><V /></Suspense>
+      <Suspense fallback={<Skeleton kind="card" label="Loading visual…" />}><V /></Suspense>
     </figure>
   )
 }

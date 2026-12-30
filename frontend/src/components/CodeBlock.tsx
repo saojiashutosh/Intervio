@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 
 const SQL_KW = new Set(('select from where and or not null insert into values update set delete create table index unique primary key foreign references ' +
   'on cascade restrict check default constraint alter add drop begin commit rollback savepoint join left right inner outer full group by having order limit ' +
@@ -40,14 +40,25 @@ function highlight(code: string, lang: Lang) {
 
 export function CodeBlock({ code, lang = 'sql', title }: { code: string; lang?: Lang; title?: string }) {
   const [copied, setCopied] = useState(false)
+  const timer = useRef<ReturnType<typeof setTimeout>>(undefined)
+  useEffect(() => () => clearTimeout(timer.current), [])
   const copy = async () => {
-    try { await navigator.clipboard.writeText(code); setCopied(true); setTimeout(() => setCopied(false), 1200) } catch { /* clipboard blocked */ }
+    try {
+      await navigator.clipboard.writeText(code)
+      setCopied(true)
+      clearTimeout(timer.current)                     // copying again restarts the "Copied" moment instead of cutting it short
+      timer.current = setTimeout(() => setCopied(false), 1200)
+    } catch { /* clipboard blocked */ }
   }
   return (
     <figure className="code">
       <figcaption>
         <span>{title ?? (lang === 'sql' ? 'SQL' : lang === 'sh' ? 'Shell / config' : lang === 'js' ? 'JavaScript' : 'Python')}</span>
-        <button className="ghost small" onClick={copy}>{copied ? 'Copied' : 'Copy'}</button>
+        {/* both labels share one grid cell, so the button keeps its width while the label swaps */}
+        <button className={`ghost small copy-btn ${copied ? 'is-copied' : ''}`} onClick={copy} aria-label={copied ? 'Copied' : 'Copy'}>
+          <span className="swap" aria-hidden="true"><span className="swap-a">Copy</span><span className="swap-b">✓ Copied</span></span>
+        </button>
+        <span className="sr-only" role="status">{copied ? 'Copied to clipboard' : ''}</span>
       </figcaption>
       <pre><code>{highlight(code, lang).map((p, i) => (p.c ? <span key={i} className={p.c}>{p.t}</span> : p.t))}</code></pre>
     </figure>

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useState, useSyncExternalStore } from 'react'
 
 export type Theme = 'light' | 'dark'
 const KEY = 'intervio.theme'
@@ -38,7 +38,9 @@ export function useTheme() {
 }
 
 const MOTION_KEY = 'intervio.motion'
-export const osReducesMotion = () => typeof window !== 'undefined' && typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
+const REDUCE_QUERY = '(prefers-reduced-motion: reduce)'
+const reduceQuery = () => (typeof window !== 'undefined' && typeof window.matchMedia === 'function' ? window.matchMedia(REDUCE_QUERY) : null)
+export const osReducesMotion = () => reduceQuery()?.matches ?? false
 
 /** The saved "play animations anyway" choice (only matters when the system asks for reduced motion). */
 export function motionForced(): boolean {
@@ -50,17 +52,30 @@ export function applyMotion(on: boolean) {
   else delete document.documentElement.dataset.motion
 }
 
-export function useMotion() {
-  const [forced, setForced] = useState(motionForced)
-  useEffect(() => { applyMotion(forced) }, [forced])
-  const set = useCallback((on: boolean) => {
-    try { if (on) localStorage.setItem(MOTION_KEY, 'on'); else localStorage.removeItem(MOTION_KEY) } catch { /* not saved */ }
-    setForced(on)
-  }, [])
-  return { reduced: osReducesMotion() && !forced, systemAsks: osReducesMotion(), set }
+// One shared value for the whole app: the lesson diagrams, the CSS (data-motion) and Framer Motion's MotionConfig all follow it,
+// and they all update together when the learner flips it or the system setting changes.
+let forcedNow = motionForced()
+const motionListeners = new Set<() => void>()
+function subscribeMotion(cb: () => void) {
+  motionListeners.add(cb)
+  const mq = reduceQuery()
+  mq?.addEventListener?.('change', cb)
+  return () => { motionListeners.delete(cb); mq?.removeEventListener?.('change', cb) }
 }
 
-if (typeof document !== 'undefined') applyMotion(motionForced())
+export function useMotion() {
+  const forced = useSyncExternalStore(subscribeMotion, () => forcedNow, () => false)
+  const systemAsks = useSyncExternalStore(subscribeMotion, osReducesMotion, () => false)
+  const set = useCallback((on: boolean) => {
+    try { if (on) localStorage.setItem(MOTION_KEY, 'on'); else localStorage.removeItem(MOTION_KEY) } catch { /* not saved */ }
+    forcedNow = on
+    applyMotion(on)
+    motionListeners.forEach((l) => l())
+  }, [])
+  return { reduced: systemAsks && !forced, systemAsks, forced, set }
+}
+
+if (typeof document !== 'undefined') applyMotion(forcedNow)
 
 /* ---------- colour and font: each learner picks what they like to study with ---------- */
 export type Palette = 'ocean' | 'sage' | 'lavender' | 'paper'
