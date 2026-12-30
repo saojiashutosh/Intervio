@@ -256,7 +256,7 @@ class TrackTests(TestCase):
 
 class StageSceneTests(TestCase):
     """Stage lessons (viz "stage") are data: nodes, links and steps. Bad data would render a broken or empty diagram."""
-    KINDS = {"cube", "db", "crowd", "device", "dot", "zone", "ring"}
+    KINDS = {"cube", "db", "crowd", "device", "dot", "zone", "ring", "table", "class"}
     TAGS = {"problem", "technique", "solution", "insight", "case"}
     CALLOUTS = {"tip", "warn", "insight"}
     TONES = {"blue", "orange", "purple", "green", "yellow", "grey", "red", "teal"}
@@ -323,6 +323,7 @@ class StageSceneTests(TestCase):
                 where = f"{c.slug}/{sc.get('id')}"
                 self.assertEqual(sc.get("kind"), "stage", where)
                 ids = [n["id"] for n in sc["nodes"]]
+                nodes_by_id = {n["id"]: n for n in sc["nodes"]}
                 self.assertEqual(len(ids), len(set(ids)), f"{where}: duplicate node ids")
                 n_steps = len(sc["steps"])
                 self.assertGreaterEqual(n_steps, 3, f"{where}: a lesson needs enough steps to teach")
@@ -335,10 +336,26 @@ class StageSceneTests(TestCase):
                     for k in ("from", "until"):
                         if k in n:
                             self.assertTrue(0 <= n[k] < n_steps, f"{where}: node {n['id']} {k} out of range")
+                    if n["kind"] == "class":
+                        self.assertTrue(n.get("cls", {}).get("members"), f"{where}: class card {n['id']} has no members")
                 for l in sc["links"]:
                     self.assertIn(l["a"], ids, f"{where}: link to unknown node {l['a']}")
                     self.assertIn(l["b"], ids, f"{where}: link to unknown node {l['b']}")
                 kinds = {x["kind"] for x in sc["legend"]}
+                panels = {p["id"]: p for p in (sc.get("chart") or {}).get("panels", [])}
+                if sc.get("chart"):
+                    self.assertTrue(panels, f"{where}: a chart scene needs panels")
+                    for p in panels.values():
+                        sids = [x["id"] for x in p["series"]]
+                        self.assertEqual(len(sids), len(set(sids)), f"{where}: duplicate series ids in panel {p['id']}")
+                        for ax in (p["x"], p["y"]):
+                            self.assertLess(ax["min"], ax["max"], f"{where}: panel {p['id']} axis range")
+                            if ax.get("log"):
+                                self.assertGreater(ax["min"], 0, f"{where}: a log axis starts above zero")
+                        for x in p["series"]:
+                            self.assertTrue(x["pts"], f"{where}: series {x['id']} has no points")
+                            if x.get("tone"):
+                                self.assertIn(x["tone"], self.TONES, f"{where}: series {x['id']}")
                 for i, st in enumerate(sc["steps"]):
                     here = f"{where} step {i + 1} ({st.get('title')})"
                     self.assertTrue(st["title"] and st["body"], here)
@@ -353,6 +370,30 @@ class StageSceneTests(TestCase):
                             self.assertIn(patch["status"], self.STATUS, here)
                         if patch.get("pill"):
                             self.assertTrue(patch["pill"]["text"], here)
+                        for m in (patch.get("members") or []) + (nodes_by_id[nid].get("cls", {}).get("members") or []):
+                            self.assertTrue(m["id"] and m["text"], f"{here}: class member needs an id and text")
+                            self.assertIn(m["sec"], ("field", "method"), f"{here}: class member {m['id']}")
+                            self.assertIn(m.get("op", "read"), ("insert", "update", "delete", "read", "dim"), f"{here}: class member {m['id']}")
+                        if patch.get("members"):
+                            mids = [m["id"] for m in patch["members"]]
+                            self.assertEqual(len(mids), len(set(mids)), f"{here}: duplicate class member ids on {nid}")
+                            self.assertEqual(nodes_by_id[nid]["kind"], "class", f"{here}: members on a node that is not a class card")
+                    for pid, show in (st.get("chart") or {}).items():
+                        self.assertIn(pid, panels, f"{here}: chart step for unknown panel {pid}")
+                        have = {x["id"] for x in panels[pid]["series"]}
+                        for o in show.get("show") or []:
+                            oid = o["id"] if isinstance(o, dict) else o
+                            self.assertIn(oid, have, f"{here}: panel {pid} shows unknown series {oid}")
+                            if isinstance(o, dict):
+                                self.assertTrue(0 < o["upto"] <= len(next(x for x in panels[pid]["series"] if x["id"] == oid)["pts"]), f"{here}: upto out of range")
+                        mids = [m["id"] for m in show.get("marks") or []]
+                        self.assertEqual(len(mids), len(set(mids)), f"{here}: duplicate mark ids in panel {pid}")
+                        for m in show.get("marks") or []:
+                            self.assertIn(m["kind"], ("dot", "line", "band"), f"{here}: mark {m['id']}")
+                            if m["kind"] != "dot":
+                                self.assertTrue(m.get("to"), f"{here}: mark {m['id']} needs a 'to' point")
+                            if m.get("tone"):
+                                self.assertIn(m["tone"], self.TONES, f"{here}: mark {m['id']}")
                     for f in st.get("flows") or []:
                         self.assertGreaterEqual(len(f["path"]), 2, here)
                         for nid in f["path"]:
