@@ -8,6 +8,9 @@ import type { StageScene, StageStep } from '../types'
 import { Icon, IconInline } from './stage/icons'
 import { NetPanel } from './NetViz'
 import { ArchCanvas } from './ArchViz'
+import { SeqCanvas } from './SeqViz'
+import { ChartCanvas } from './ChartViz'
+import { PipelineStrip, StateTrail } from './stage/strips'
 import { NodeView, Packet, type Hop, type Press } from './stage/parts'
 import { OPS_W, anchor, foldState, iso, radiusOf, sceneBounds, visibleAt } from './stage/geometry'
 
@@ -232,12 +235,13 @@ function Scene({ scene, sceneIndex = 0, startStep = 0 }: { scene: StageScene; sc
         </p>
       )}
 
-      <div className="stage-cq"><div className={`stage-main ${scene.net || scene.arch ? 'wide' : ''}`}>
+      <div className="stage-cq"><div className={`stage-main ${scene.net || scene.arch || scene.seq || scene.chart ? 'wide' : ''}`}>
       <div className="stage-visual">
       {diagram && scene.net && <NetPanel scene={scene} step={step} i={i} patch={patch} svgRef={svgRef} replay={replay} still={still} rate={speed} go={seek} />}
-      {diagram && !scene.net && <div className={`stage-canvas ${scene.arch ? 'arch' : ''}`}>
+      {diagram && scene.pipe && <PipelineStrip scene={scene} i={i} patch={patch} />}
+      {diagram && !scene.net && <div className={`stage-canvas ${scene.arch || scene.seq || scene.chart ? 'arch' : ''}`}>
         <div className="stage-caption"><span className={`stag ${step.tag}`}>{TAGS[step.tag]}</span><b>{step.short ?? step.title}</b></div>
-        {scene.arch ? <ArchCanvas scene={scene} step={step} i={i} patch={patch} svgRef={svgRef} replay={replay} still={still} rate={speed} /> : <svg ref={svgRef} viewBox={`${box.x} ${box.y} ${box.w} ${box.h}`} style={{ aspectRatio: `${box.w} / ${box.h}` }} role="img" aria-label={`${scene.title}, step ${i + 1} of ${scene.steps.length}: ${step.title}`}>
+        {scene.chart ? <ChartCanvas scene={scene} step={step} i={i} patch={patch} svgRef={svgRef} replay={replay} still={still} rate={speed} /> : scene.seq ? <SeqCanvas scene={scene} step={step} i={i} patch={patch} svgRef={svgRef} replay={replay} still={still} rate={speed} /> : scene.arch ? <ArchCanvas scene={scene} step={step} i={i} patch={patch} svgRef={svgRef} replay={replay} still={still} rate={speed} /> : <svg ref={svgRef} viewBox={`${box.x} ${box.y} ${box.w} ${box.h}`} style={{ aspectRatio: `${box.w} / ${box.h}` }} role="img" aria-label={`${scene.title}, step ${i + 1} of ${scene.steps.length}: ${step.title}`}>
           <defs>
             <marker id={`${uid}-ah`} viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse">
               <path d="M0,1 L10,5 L0,9 z" fill="currentColor" />
@@ -307,11 +311,12 @@ function Scene({ scene, sceneIndex = 0, startStep = 0 }: { scene: StageScene; sc
         </svg>}
 
         <ul className="sr-only" aria-label="What the diagram shows at this step">
-          {live.map((n) => <li key={n.id}>{[patch[n.id]?.label ?? n.label ?? n.id, patch[n.id]?.status && patch[n.id]!.status !== 'ok' ? patch[n.id]!.status : '', patch[n.id]?.pill?.text ?? ''].filter(Boolean).join(': ')}</li>)}
+          {live.map((n) => <li key={n.id}>{[patch[n.id]?.label ?? n.label ?? n.id, patch[n.id]?.status && patch[n.id]!.status !== 'ok' ? patch[n.id]!.status : '', patch[n.id]?.pill?.text ?? '', (patch[n.id]?.rows ?? n.table?.rows ?? []).map((r) => r.cells.join(' ') + (r.op ? ` (${r.op})` : '')).concat((patch[n.id]?.members ?? n.cls?.members ?? []).map((m) => m.text + (m.op ? ` (${m.op})` : ''))).join('; ')].filter(Boolean).join(': ')}</li>)}
         </ul>
       </div>}
 
-      {diagram && !scene.arch && <p className="swipe-hint">Swipe the diagram sideways to see all of it. The text below describes every step.</p>}
+      {diagram && scene.state && <StateTrail scene={scene} i={i} />}
+      {diagram && !scene.arch && !scene.seq && !scene.chart && <p className="swipe-hint">Swipe the diagram sideways to see all of it. The text below describes every step.</p>}
       {diagram && !scene.net && (
         <ul className="stage-legend" aria-label="Legend">
           {scene.legend.map((l) => <li key={l.kind}><span className={`swatch pk-${l.kind}`} />{l.label}</li>)}
