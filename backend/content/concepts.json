@@ -40658,36 +40658,49 @@
           {
             "id": "n0",
             "kind": "cube",
-            "x": -2.902,
-            "y": 1.652,
-            "label": "manage.py test",
+            "x": 1.3,
+            "y": 3.2,
+            "label": "manage.py test\nthe runner",
             "icon": "box",
-            "tone": "blue"
+            "tone": "blue",
+            "w": 200
           },
           {
             "id": "n1",
-            "kind": "db",
-            "x": -0.212,
-            "y": 1.306,
-            "label": "Create test DB",
-            "tone": "purple"
+            "kind": "table",
+            "x": 4.8,
+            "y": 1.6,
+            "label": "Test database\nusers table",
+            "icon": "db",
+            "tone": "green",
+            "table": {
+              "cols": [
+                "id",
+                "name"
+              ],
+              "rows": []
+            },
+            "w": 250
           },
           {
             "id": "n2",
             "kind": "cube",
-            "x": 0.134,
-            "y": -1.384,
-            "label": "Run tests",
+            "x": 8.0,
+            "y": 3.2,
+            "label": "Run tests\ntest_a, test_b",
             "icon": "box",
-            "tone": "blue"
+            "tone": "orange",
+            "w": 210
           },
           {
             "id": "n3",
-            "kind": "db",
-            "x": 2.824,
-            "y": -1.73,
-            "label": "Destroy test DB",
-            "tone": "purple"
+            "kind": "cube",
+            "x": 4.8,
+            "y": 4.8,
+            "label": "Destroy\nthe test database",
+            "icon": "x",
+            "tone": "red",
+            "w": 220
           }
         ],
         "links": [
@@ -40718,19 +40731,25 @@
             "set": {
               "n0": {
                 "status": "live",
-                "tone": "orange"
+                "pill": {
+                  "text": "start the run",
+                  "tone": "blue"
+                }
               },
               "n1": {
-                "status": "live",
-                "tone": "orange"
+                "status": "ok",
+                "pill": {
+                  "text": "blank, separate",
+                  "tone": "grey"
+                }
               },
               "n2": {
-                "status": "dim",
-                "tone": "blue"
+                "status": "ok",
+                "pill": null
               },
               "n3": {
-                "status": "dim",
-                "tone": "purple"
+                "status": "ok",
+                "pill": null
               }
             },
             "flows": [
@@ -40739,7 +40758,8 @@
                   "n0",
                   "n1"
                 ],
-                "kind": "request"
+                "kind": "request",
+                "n": 1
               }
             ],
             "card": {
@@ -40764,7 +40784,12 @@
               ],
               "answer": 0,
               "why": "TestCase wraps each test in a transaction and rolls it back, so every test starts from the same clean state regardless of order."
-            }
+            },
+            "look": [
+              "Your real database is never touched.",
+              "A separate, blank database is created for the run.",
+              "It has the same tables, with no rows."
+            ]
           },
           {
             "title": "Test A: inside a transaction",
@@ -40793,6 +40818,50 @@
                   "    self.assertEqual(User.objects.count(), 1)"
                 ]
               }
+            ],
+            "set": {
+              "n0": {
+                "status": "ok",
+                "pill": {
+                  "text": "ran",
+                  "tone": "green",
+                  "icon": "check"
+                }
+              },
+              "n1": {
+                "status": "ok",
+                "pill": {
+                  "text": "1 row, uncommitted",
+                  "tone": "orange"
+                },
+                "rows": [
+                  {
+                    "id": "u1",
+                    "cells": [
+                      "1",
+                      "asha"
+                    ],
+                    "op": "insert"
+                  }
+                ]
+              },
+              "n2": {
+                "status": "live",
+                "pill": {
+                  "text": "test_a running",
+                  "tone": "blue"
+                }
+              },
+              "n3": {
+                "status": "ok",
+                "pill": null
+              }
+            },
+            "flows": [],
+            "look": [
+              "TestCase starts a transaction before the test.",
+              "The test creates a user, and queries see it.",
+              "The transaction has not been committed."
             ]
           },
           {
@@ -40812,7 +40881,51 @@
               "hl": [
                 2
               ]
-            }
+            },
+            "set": {
+              "n0": {
+                "status": "ok",
+                "pill": {
+                  "text": "ran",
+                  "tone": "green",
+                  "icon": "check"
+                }
+              },
+              "n1": {
+                "status": "ok",
+                "pill": {
+                  "text": "rolled back",
+                  "tone": "orange"
+                },
+                "rows": [
+                  {
+                    "id": "u1",
+                    "cells": [
+                      "1",
+                      "asha"
+                    ],
+                    "op": "delete"
+                  }
+                ]
+              },
+              "n2": {
+                "status": "live",
+                "pill": {
+                  "text": "test_a finished",
+                  "tone": "blue"
+                }
+              },
+              "n3": {
+                "status": "ok",
+                "pill": null
+              }
+            },
+            "flows": [],
+            "look": [
+              "When the test finishes, the transaction is rolled back.",
+              "It is not committed, so the row never really existed.",
+              "The table is empty again."
+            ]
           },
           {
             "title": "Test B starts clean",
@@ -40840,6 +40953,42 @@
                   "    self.assertEqual(User.objects.count(), 0)   # passes in any order"
                 ]
               }
+            ],
+            "set": {
+              "n0": {
+                "status": "ok",
+                "pill": {
+                  "text": "ran",
+                  "tone": "green",
+                  "icon": "check"
+                }
+              },
+              "n1": {
+                "status": "ok",
+                "pill": {
+                  "text": "users: 0",
+                  "tone": "green",
+                  "icon": "check"
+                },
+                "rows": []
+              },
+              "n2": {
+                "status": "live",
+                "pill": {
+                  "text": "test_b running",
+                  "tone": "blue"
+                }
+              },
+              "n3": {
+                "status": "ok",
+                "pill": null
+              }
+            },
+            "flows": [],
+            "look": [
+              "Test B sees none of test A's data, whatever order they run in.",
+              "That isolation is why tests do not break each other.",
+              "Each test starts from the same blank tables."
             ]
           },
           {
@@ -40852,23 +41001,69 @@
             "set": {
               "n0": {
                 "status": "ok",
-                "tone": "green"
+                "pill": {
+                  "text": "ran",
+                  "tone": "green",
+                  "icon": "check"
+                }
               },
               "n1": {
                 "status": "ok",
-                "tone": "green"
+                "pill": {
+                  "text": "used",
+                  "tone": "green",
+                  "icon": "check"
+                }
               },
               "n2": {
                 "status": "ok",
-                "tone": "green"
+                "pill": {
+                  "text": "2 tests passed",
+                  "tone": "green",
+                  "icon": "check"
+                }
               },
               "n3": {
-                "status": "ok",
-                "tone": "green"
+                "status": "live",
+                "pill": {
+                  "text": "pass or fail",
+                  "tone": "blue"
+                }
               }
-            }
+            },
+            "flows": [
+              {
+                "path": [
+                  "n2",
+                  "n3"
+                ],
+                "kind": "request",
+                "n": 1
+              }
+            ],
+            "look": [
+              "The test database is destroyed whether the tests passed or failed.",
+              "The next run creates a fresh one.",
+              "Nothing is left behind."
+            ]
           }
-        ]
+        ],
+        "arch": {
+          "order": [
+            "n0",
+            "n1",
+            "n2",
+            "n3"
+          ]
+        },
+        "pipe": {
+          "stages": [
+            "n0",
+            "n1",
+            "n2",
+            "n3"
+          ]
+        }
       },
       {
         "kind": "stage",
@@ -40902,39 +41097,43 @@
           {
             "id": "e2e",
             "kind": "cube",
-            "x": -2.679,
-            "y": -2.321,
+            "x": 4.5,
+            "y": 1.4,
             "label": "End-to-end\n(few, slow)",
             "icon": "globe",
-            "tone": "red"
+            "tone": "orange",
+            "w": 200
           },
           {
             "id": "int",
             "kind": "cube",
-            "x": 0.446,
-            "y": 0.804,
+            "x": 4.5,
+            "y": 2.9,
             "label": "Integration\n(some)",
             "icon": "link",
-            "tone": "orange"
+            "tone": "blue",
+            "w": 300
           },
           {
             "id": "unit",
             "kind": "cube",
-            "x": 3.571,
-            "y": 3.929,
+            "x": 4.5,
+            "y": 4.4,
             "label": "Unit\n(many, fast)",
             "icon": "box",
-            "tone": "green"
+            "tone": "green",
+            "w": 420
           },
           {
             "id": "fail",
             "kind": "cube",
-            "x": 3.571,
-            "y": -2.321,
-            "label": "failure paths",
+            "x": 8.7,
+            "y": 2.9,
+            "label": "Failure paths\nwhere bugs live",
             "icon": "alert",
-            "tone": "purple",
-            "from": 3
+            "tone": "red",
+            "from": 3,
+            "w": 230
           }
         ],
         "links": [
@@ -40980,12 +41179,19 @@
               ]
             },
             "set": {
+              "e2e": {
+                "status": "dim",
+                "pill": null
+              },
+              "int": {
+                "status": "dim",
+                "pill": null
+              },
               "unit": {
-                "load": 90,
+                "status": "live",
                 "pill": {
-                  "text": "milliseconds each",
-                  "tone": "green",
-                  "icon": "check"
+                  "text": "milliseconds",
+                  "tone": "green"
                 }
               }
             },
@@ -40995,6 +41201,12 @@
                 "v": "many, fast",
                 "tone": "good"
               }
+            ],
+            "flows": [],
+            "look": [
+              "Small and fast, with no database or network.",
+              "Each one tests a single function or class.",
+              "Write many of them."
             ]
           },
           {
@@ -41015,13 +41227,20 @@
               ]
             },
             "set": {
+              "e2e": {
+                "status": "dim",
+                "pill": null
+              },
               "int": {
-                "load": 50,
+                "status": "live",
                 "pill": {
-                  "text": "a few components together",
-                  "tone": "orange",
-                  "icon": "link"
+                  "text": "tens of ms",
+                  "tone": "blue"
                 }
+              },
+              "unit": {
+                "status": "ok",
+                "pill": null
               }
             },
             "hud": [
@@ -41029,6 +41248,12 @@
                 "k": "integration",
                 "v": "fewer, slower"
               }
+            ],
+            "flows": [],
+            "look": [
+              "The test client sends a request through middleware, URLs, view and database.",
+              "It catches wiring bugs between the layers.",
+              "Fewer than unit tests, a good number."
             ]
           },
           {
@@ -41050,12 +41275,19 @@
             },
             "set": {
               "e2e": {
-                "load": 15,
+                "status": "live",
                 "pill": {
-                  "text": "whole system, slow, brittle",
-                  "tone": "red",
-                  "icon": "clock"
+                  "text": "seconds, can flake",
+                  "tone": "orange"
                 }
+              },
+              "int": {
+                "status": "ok",
+                "pill": null
+              },
+              "unit": {
+                "status": "ok",
+                "pill": null
               }
             },
             "hud": [
@@ -41064,6 +41296,12 @@
                 "v": "a few",
                 "tone": "warn"
               }
+            ],
+            "flows": [],
+            "look": [
+              "A real browser clicks through the key journeys.",
+              "Slow and more fragile: timing, network, data.",
+              "Keep only the most valuable few."
             ]
           },
           {
@@ -41083,10 +41321,26 @@
               ]
             },
             "set": {
-              "fail": {
+              "e2e": {
+                "status": "ok",
+                "pill": null
+              },
+              "int": {
+                "status": "live",
                 "pill": {
-                  "text": "403, 404, 400, rollbacks",
-                  "tone": "purple",
+                  "text": "test the sad path",
+                  "tone": "blue"
+                }
+              },
+              "unit": {
+                "status": "ok",
+                "pill": null
+              },
+              "fail": {
+                "status": "live",
+                "pill": {
+                  "text": "400, 403, timeout",
+                  "tone": "red",
                   "icon": "alert"
                 }
               }
@@ -41097,7 +41351,8 @@
                   "fail",
                   "int"
                 ],
-                "kind": "request"
+                "kind": "request",
+                "n": 1
               }
             ],
             "hud": [
@@ -41106,9 +41361,22 @@
                 "v": "what fails",
                 "tone": "good"
               }
+            ],
+            "look": [
+              "Most bugs live where the input is wrong or a dependency fails.",
+              "Invalid input, forbidden objects, provider timeouts, double submits.",
+              "Test these on purpose."
             ]
           }
-        ]
+        ],
+        "arch": {
+          "order": [
+            "unit",
+            "int",
+            "e2e",
+            "fail"
+          ]
+        }
       }
     ],
     "exercise": "Take a view or API from one of your projects and write four tests: the happy path, an unauthenticated request, a request for another user's object, and an external-service failure using mock.patch. Add an assertNumQueries test and confirm it fails if you remove a select_related. Finally run the suite twice in different orders (manage.py test --reverse) to prove the tests do not depend on each other.",
@@ -46340,29 +46608,32 @@
           {
             "id": "n0",
             "kind": "cube",
-            "x": -2.143,
-            "y": 0.893,
-            "label": "Trigger",
+            "x": 1.3,
+            "y": 3.2,
+            "label": "Trigger\na state update",
             "icon": "gear",
-            "tone": "blue"
+            "tone": "blue",
+            "w": 200
           },
           {
             "id": "n1",
             "kind": "cube",
-            "x": 0.547,
-            "y": 0.547,
-            "label": "Render",
+            "x": 4.5,
+            "y": 1.8,
+            "label": "Render\ncall the components",
             "icon": "gear",
-            "tone": "blue"
+            "tone": "orange",
+            "w": 220
           },
           {
             "id": "n2",
             "kind": "cube",
-            "x": 0.893,
-            "y": -2.143,
-            "label": "Commit",
+            "x": 7.7,
+            "y": 3.2,
+            "label": "Commit\nchange the DOM",
             "icon": "gear",
-            "tone": "blue"
+            "tone": "green",
+            "w": 200
           }
         ],
         "links": [
@@ -46388,15 +46659,18 @@
             "set": {
               "n0": {
                 "status": "live",
-                "tone": "orange"
+                "pill": {
+                  "text": "setCount(count + 1)",
+                  "tone": "blue"
+                }
               },
               "n1": {
-                "status": "dim",
-                "tone": "blue"
+                "status": "ok",
+                "pill": null
               },
               "n2": {
-                "status": "dim",
-                "tone": "blue"
+                "status": "ok",
+                "pill": null
               }
             },
             "card": {
@@ -46404,7 +46678,13 @@
               "lines": [
                 "setCount(count + 1)   // a click handler"
               ]
-            }
+            },
+            "flows": [],
+            "look": [
+              "Something asks React to render.",
+              "It is the first mount, or a state update such as setCount.",
+              "Nothing has been calculated yet."
+            ]
           },
           {
             "title": "Render: React calls your components",
@@ -46416,15 +46696,22 @@
             "set": {
               "n0": {
                 "status": "ok",
-                "tone": "green"
+                "pill": {
+                  "text": "state is now 1",
+                  "tone": "green",
+                  "icon": "check"
+                }
               },
               "n1": {
                 "status": "live",
-                "tone": "orange"
+                "pill": {
+                  "text": "calling Counter()",
+                  "tone": "blue"
+                }
               },
               "n2": {
-                "status": "dim",
-                "tone": "blue"
+                "status": "ok",
+                "pill": null
               }
             },
             "flows": [
@@ -46433,7 +46720,8 @@
                   "n0",
                   "n1"
                 ],
-                "kind": "request"
+                "kind": "request",
+                "n": 1
               }
             ],
             "card": {
@@ -46447,7 +46735,12 @@
               "hl": [
                 3
               ]
-            }
+            },
+            "look": [
+              "React calls Counter() again with the new state.",
+              "This is only a calculation that returns a description of the UI.",
+              "Nothing on the screen has changed yet."
+            ]
           },
           {
             "title": "Commit: update only what differs",
@@ -46471,15 +46764,26 @@
             "set": {
               "n0": {
                 "status": "ok",
-                "tone": "green"
+                "pill": {
+                  "text": "state is now 1",
+                  "tone": "green",
+                  "icon": "check"
+                }
               },
               "n1": {
                 "status": "ok",
-                "tone": "green"
+                "pill": {
+                  "text": "output: button 1",
+                  "tone": "green",
+                  "icon": "check"
+                }
               },
               "n2": {
                 "status": "live",
-                "tone": "orange"
+                "pill": {
+                  "text": "1 text node",
+                  "tone": "green"
+                }
               }
             },
             "flows": [
@@ -46488,8 +46792,14 @@
                   "n1",
                   "n2"
                 ],
-                "kind": "request"
+                "kind": "request",
+                "n": 1
               }
+            ],
+            "look": [
+              "React compares the new output with the previous one.",
+              "It changes just the DOM nodes that differ: here, the button text.",
+              "Everything else on the page is left alone."
             ]
           },
           {
@@ -46510,9 +46820,55 @@
               "hl": [
                 2
               ]
-            }
+            },
+            "set": {
+              "n0": {
+                "status": "ok",
+                "pill": {
+                  "text": "state is now 1",
+                  "tone": "green",
+                  "icon": "check"
+                }
+              },
+              "n1": {
+                "status": "live",
+                "pill": {
+                  "text": "may run twice",
+                  "tone": "orange",
+                  "icon": "alert"
+                }
+              },
+              "n2": {
+                "status": "ok",
+                "pill": {
+                  "text": "committed",
+                  "tone": "green",
+                  "icon": "check"
+                }
+              }
+            },
+            "flows": [],
+            "look": [
+              "React may call your component more than once, and at times you do not control.",
+              "If rendering changed outside variables, results would differ run to run.",
+              "So a render must be a pure calculation."
+            ]
           }
-        ]
+        ],
+        "arch": {
+          "order": [
+            "n0",
+            "n1",
+            "n2"
+          ]
+        },
+        "pipe": {
+          "stages": [
+            "n0",
+            "n1",
+            "n2"
+          ]
+        }
       },
       {
         "kind": "stage",
@@ -46550,38 +46906,77 @@
           {
             "id": "rend",
             "kind": "cube",
-            "x": -2.812,
-            "y": 4.688,
-            "label": "this render\ncount = 0",
+            "x": 1.3,
+            "y": 3.2,
+            "label": "This render\nnumber = 0",
             "icon": "gear",
-            "tone": "blue"
+            "tone": "blue",
+            "w": 200
           },
           {
             "id": "h",
             "kind": "cube",
-            "x": -2.232,
-            "y": -0.268,
-            "label": "click handler",
+            "x": 4.5,
+            "y": 1.8,
+            "label": "Click handler\nthree setNumber calls",
             "icon": "bolt",
-            "tone": "orange"
+            "tone": "orange",
+            "w": 230
           },
           {
             "id": "q",
-            "kind": "cube",
-            "x": 2.143,
-            "y": 4.107,
-            "label": "update queue",
+            "kind": "table",
+            "x": 7.9,
+            "y": 3.5,
+            "label": "Update queue\nwhat React will apply",
             "icon": "queue",
-            "tone": "teal"
+            "tone": "purple",
+            "from": 1,
+            "table": {
+              "cols": [
+                "call",
+                "computed",
+                "queued"
+              ],
+              "rows": [
+                {
+                  "id": "c1",
+                  "cells": [
+                    "1st",
+                    "0 + 1",
+                    "set to 1"
+                  ]
+                },
+                {
+                  "id": "c2",
+                  "cells": [
+                    "2nd",
+                    "0 + 1",
+                    "set to 1"
+                  ]
+                },
+                {
+                  "id": "c3",
+                  "cells": [
+                    "3rd",
+                    "0 + 1",
+                    "set to 1"
+                  ]
+                }
+              ]
+            },
+            "w": 300
           },
           {
             "id": "nx",
             "kind": "cube",
-            "x": 3.08,
-            "y": -1.205,
-            "label": "next render",
+            "x": 7.9,
+            "y": 0.9,
+            "label": "Next render\nnumber = 1",
             "icon": "gear",
-            "tone": "green"
+            "tone": "green",
+            "from": 2,
+            "w": 200
           }
         ],
         "links": [
@@ -46593,12 +46988,14 @@
           {
             "a": "h",
             "b": "q",
-            "dir": "to"
+            "dir": "to",
+            "from": 1
           },
           {
             "a": "q",
             "b": "nx",
-            "dir": "to"
+            "dir": "to",
+            "from": 2
           }
         ],
         "steps": [
@@ -46636,21 +47033,27 @@
               "why": "The docs: in this render's event handler number is always 0, so you set the state to 1 three times. Use setNumber(n => n + 1) to accumulate."
             },
             "set": {
-              "h": {
+              "rend": {
+                "status": "live",
                 "pill": {
-                  "text": "setCount(count + 1) x 3",
-                  "tone": "orange",
-                  "icon": "bolt"
+                  "text": "number is 0",
+                  "tone": "blue"
                 }
               },
-              "rend": {
+              "h": {
+                "status": "live",
                 "pill": {
-                  "text": "count is 0 for the whole render",
-                  "tone": "blue",
-                  "icon": "clock"
+                  "text": "runs inside it",
+                  "tone": "orange"
                 }
               }
-            }
+            },
+            "flows": [],
+            "look": [
+              "In this render, number is 0.",
+              "It is a constant for the whole function call.",
+              "The click handler runs inside this one render."
+            ]
           },
           {
             "title": "Each call sets the same value",
@@ -46670,12 +47073,49 @@
               ]
             },
             "set": {
+              "rend": {
+                "status": "ok",
+                "pill": null
+              },
+              "h": {
+                "status": "ok",
+                "pill": null
+              },
               "q": {
+                "status": "live",
                 "pill": {
-                  "text": "set 1, set 1, set 1",
-                  "tone": "teal",
-                  "icon": "queue"
-                }
+                  "text": "three writes",
+                  "tone": "blue"
+                },
+                "rows": [
+                  {
+                    "id": "c1",
+                    "cells": [
+                      "1st",
+                      "0 + 1",
+                      "set to 1"
+                    ],
+                    "op": "insert"
+                  },
+                  {
+                    "id": "c2",
+                    "cells": [
+                      "2nd",
+                      "0 + 1",
+                      "set to 1"
+                    ],
+                    "op": "insert"
+                  },
+                  {
+                    "id": "c3",
+                    "cells": [
+                      "3rd",
+                      "0 + 1",
+                      "set to 1"
+                    ],
+                    "op": "insert"
+                  }
+                ]
               }
             },
             "flows": [
@@ -46685,7 +47125,7 @@
                   "q"
                 ],
                 "kind": "write",
-                "n": 3
+                "n": 2
               }
             ],
             "hud": [
@@ -46693,6 +47133,11 @@
                 "k": "each call",
                 "v": "sets 0 + 1 = 1"
               }
+            ],
+            "look": [
+              "number + 1 is 0 + 1 every time.",
+              "number never changes inside this render.",
+              "So all three calls queue the same value."
             ]
           },
           {
@@ -46710,13 +47155,51 @@
               }
             ],
             "set": {
+              "rend": {
+                "status": "ok",
+                "pill": null
+              },
+              "h": {
+                "status": "ok",
+                "pill": null
+              },
+              "q": {
+                "status": "ok",
+                "pill": null,
+                "rows": [
+                  {
+                    "id": "c1",
+                    "cells": [
+                      "1st",
+                      "0 + 1",
+                      "set to 1"
+                    ]
+                  },
+                  {
+                    "id": "c2",
+                    "cells": [
+                      "2nd",
+                      "0 + 1",
+                      "set to 1"
+                    ]
+                  },
+                  {
+                    "id": "c3",
+                    "cells": [
+                      "3rd",
+                      "0 + 1",
+                      "set to 1"
+                    ]
+                  }
+                ]
+              },
               "nx": {
+                "status": "live",
                 "pill": {
-                  "text": "count = 1, not 3",
-                  "tone": "red",
+                  "text": "number = 1",
+                  "tone": "orange",
                   "icon": "alert"
-                },
-                "status": "hot"
+                }
               }
             },
             "flows": [
@@ -46725,8 +47208,14 @@
                   "q",
                   "nx"
                 ],
-                "kind": "response"
+                "kind": "response",
+                "n": 1
               }
+            ],
+            "look": [
+              "After the re-render number is 1, not 3.",
+              "Three updates, each saying \"set to 1\", end as one.",
+              "The handler never saw the new value."
             ]
           },
           {
@@ -46752,25 +47241,76 @@
               ]
             },
             "set": {
+              "rend": {
+                "status": "ok",
+                "pill": null
+              },
+              "h": {
+                "status": "ok",
+                "pill": null
+              },
               "q": {
+                "status": "live",
                 "pill": {
-                  "text": "setCount(c => c + 1): 1, 2, 3",
-                  "tone": "green",
-                  "icon": "check"
-                }
+                  "text": "builds on the last",
+                  "tone": "green"
+                },
+                "rows": [
+                  {
+                    "id": "c1",
+                    "cells": [
+                      "1st",
+                      "n => n + 1",
+                      "0 → 1"
+                    ],
+                    "op": "update"
+                  },
+                  {
+                    "id": "c2",
+                    "cells": [
+                      "2nd",
+                      "n => n + 1",
+                      "1 → 2"
+                    ],
+                    "op": "update"
+                  },
+                  {
+                    "id": "c3",
+                    "cells": [
+                      "3rd",
+                      "n => n + 1",
+                      "2 → 3"
+                    ],
+                    "op": "update"
+                  }
+                ]
               },
               "nx": {
                 "status": "ok",
-                "tone": "green",
                 "pill": {
-                  "text": "count = 3",
+                  "text": "number = 3",
                   "tone": "green",
                   "icon": "check"
-                }
+                },
+                "label": "Next render\nnumber = 3"
               }
-            }
+            },
+            "flows": [],
+            "look": [
+              "Passing a function says: take the latest queued value and compute the next one.",
+              "Updates apply in order.",
+              "So the three calls end at 3."
+            ]
           }
-        ]
+        ],
+        "arch": {
+          "order": [
+            "rend",
+            "h",
+            "q",
+            "nx"
+          ]
+        }
       },
       {
         "kind": "stage",
@@ -46802,78 +47342,91 @@
         ],
         "nodes": [
           {
-            "id": "r1",
-            "kind": "cube",
-            "x": -4.688,
-            "y": 2.812,
-            "label": "row: Ana",
-            "icon": "box",
-            "tone": "blue"
+            "id": "idx",
+            "kind": "table",
+            "x": 2.6,
+            "y": 2.7,
+            "label": "Rows, key = array index\nReact matches by position",
+            "icon": "grid",
+            "tone": "orange",
+            "table": {
+              "cols": [
+                "key",
+                "label",
+                "typed text"
+              ],
+              "rows": [
+                {
+                  "id": "r0",
+                  "cells": [
+                    "0",
+                    "Buy",
+                    "milk"
+                  ]
+                },
+                {
+                  "id": "r1",
+                  "cells": [
+                    "1",
+                    "Call",
+                    ""
+                  ]
+                },
+                {
+                  "id": "r2",
+                  "cells": [
+                    "2",
+                    "Pay",
+                    ""
+                  ]
+                }
+              ]
+            },
+            "w": 360
           },
           {
-            "id": "r2",
-            "kind": "cube",
-            "x": -2.188,
-            "y": 5.312,
-            "label": "row: Bo",
-            "icon": "box",
-            "tone": "blue"
-          },
-          {
-            "id": "r3",
-            "kind": "cube",
-            "x": 0.312,
-            "y": 7.812,
-            "label": "row: Cy",
-            "icon": "box",
-            "tone": "blue"
-          },
-          {
-            "id": "st",
-            "kind": "db",
-            "x": 1.384,
-            "y": 1.741,
-            "label": "state by position\n[typed text]",
-            "tone": "purple"
-          },
-          {
-            "id": "ok",
-            "kind": "db",
-            "x": 4.509,
-            "y": -1.384,
-            "label": "state by id",
+            "id": "ids",
+            "kind": "table",
+            "x": 7.3,
+            "y": 2.7,
+            "label": "Rows, key = todo.id\nReact matches by identity",
+            "icon": "check",
             "tone": "green",
-            "from": 3
+            "from": 3,
+            "table": {
+              "cols": [
+                "key",
+                "label",
+                "typed text"
+              ],
+              "rows": [
+                {
+                  "id": "a1",
+                  "cells": [
+                    "a1",
+                    "Call",
+                    ""
+                  ]
+                },
+                {
+                  "id": "b2",
+                  "cells": [
+                    "b2",
+                    "Pay",
+                    ""
+                  ]
+                }
+              ]
+            },
+            "w": 360
           }
         ],
         "links": [
           {
-            "a": "r1",
-            "b": "st",
-            "dash": true
-          },
-          {
-            "a": "r2",
-            "b": "st",
-            "dash": true
-          },
-          {
-            "a": "r3",
-            "b": "st",
-            "dash": true
-          },
-          {
-            "a": "r1",
-            "b": "ok",
+            "a": "idx",
+            "b": "ids",
             "dir": "to",
-            "dash": true,
-            "from": 3
-          },
-          {
-            "a": "r2",
-            "b": "ok",
-            "dir": "to",
-            "dash": true,
+            "label": "the fix",
             "from": 3
           }
         ],
@@ -46909,12 +47462,44 @@
               "why": "The docs warn that index keys lead to subtle bugs when items are inserted, deleted or reordered, because React matches components by key. Use a stable id."
             },
             "set": {
-              "r1": {
+              "idx": {
+                "status": "live",
                 "pill": {
-                  "text": "input holds 'x'",
-                  "tone": "blue",
-                  "icon": "terminal"
-                }
+                  "text": "3 rows, key = index",
+                  "tone": "blue"
+                },
+                "rows": [
+                  {
+                    "id": "r0",
+                    "cells": [
+                      "0",
+                      "Buy",
+                      "milk"
+                    ],
+                    "op": "insert",
+                    "hot": [
+                      2
+                    ]
+                  },
+                  {
+                    "id": "r1",
+                    "cells": [
+                      "1",
+                      "Call",
+                      ""
+                    ],
+                    "op": "insert"
+                  },
+                  {
+                    "id": "r2",
+                    "cells": [
+                      "2",
+                      "Pay",
+                      ""
+                    ],
+                    "op": "insert"
+                  }
+                ]
               }
             },
             "hud": [
@@ -46923,6 +47508,12 @@
                 "v": "index (position)",
                 "tone": "warn"
               }
+            ],
+            "flows": [],
+            "look": [
+              "Three rows, each with an input.",
+              "The user has typed 'milk' into the first row's input.",
+              "Each row has a key, here its position in the array."
             ]
           },
           {
@@ -46942,12 +47533,44 @@
               ]
             },
             "set": {
-              "r1": {
-                "hidden": true
-              },
-              "r2": {
-                "label": "row: Bo",
-                "pill": null
+              "idx": {
+                "status": "live",
+                "pill": {
+                  "text": "Buy row deleted",
+                  "tone": "orange"
+                },
+                "rows": [
+                  {
+                    "id": "r0",
+                    "cells": [
+                      "0",
+                      "Call",
+                      "milk"
+                    ],
+                    "op": "update",
+                    "hot": [
+                      2
+                    ]
+                  },
+                  {
+                    "id": "r1",
+                    "cells": [
+                      "1",
+                      "Pay",
+                      ""
+                    ],
+                    "op": "update"
+                  },
+                  {
+                    "id": "r2",
+                    "cells": [
+                      "2",
+                      "Pay",
+                      ""
+                    ],
+                    "op": "delete"
+                  }
+                ]
               }
             },
             "hud": [
@@ -46955,6 +47578,12 @@
                 "k": "delete",
                 "v": "Ana's row"
               }
+            ],
+            "flows": [],
+            "look": [
+              "The data is now [Call, Pay].",
+              "With index keys, React matches by position: key 0 is now Call.",
+              "The typed text stays with key 0."
             ]
           },
           {
@@ -46972,15 +47601,42 @@
               }
             ],
             "set": {
-              "r2": {
+              "idx": {
+                "status": "hot",
                 "pill": {
-                  "text": "Bo now shows 'x' (Ana's text)",
+                  "text": "milk is in Call",
                   "tone": "red",
                   "icon": "alert"
                 },
-                "status": "hot"
+                "rows": [
+                  {
+                    "id": "r0",
+                    "cells": [
+                      "0",
+                      "Call",
+                      "milk"
+                    ],
+                    "hot": [
+                      2
+                    ]
+                  },
+                  {
+                    "id": "r1",
+                    "cells": [
+                      "1",
+                      "Pay",
+                      ""
+                    ]
+                  }
+                ]
               }
-            }
+            },
+            "flows": [],
+            "look": [
+              "The text 'milk' belongs to the deleted row.",
+              "It now appears inside 'Call'.",
+              "React reused the first component instance because the key matched."
+            ]
           },
           {
             "title": "Fix: stable ids",
@@ -47004,23 +47660,63 @@
               ]
             },
             "set": {
-              "r1": {
-                "hidden": false
+              "idx": {
+                "status": "dim",
+                "pill": null,
+                "rows": [
+                  {
+                    "id": "r0",
+                    "cells": [
+                      "0",
+                      "Call",
+                      "milk"
+                    ],
+                    "op": "dim"
+                  },
+                  {
+                    "id": "r1",
+                    "cells": [
+                      "1",
+                      "Pay",
+                      ""
+                    ],
+                    "op": "dim"
+                  }
+                ]
               },
-              "r2": {
-                "status": "ok",
+              "ids": {
+                "status": "live",
                 "pill": {
-                  "text": "key = id: state follows the row",
+                  "text": "stable keys",
                   "tone": "green",
                   "icon": "check"
-                }
-              },
-              "ok": {
-                "pill": {
-                  "text": "one state per id",
-                  "tone": "green",
-                  "icon": "check"
-                }
+                },
+                "rows": [
+                  {
+                    "id": "a1",
+                    "cells": [
+                      "a1",
+                      "Call",
+                      ""
+                    ],
+                    "op": "insert",
+                    "hot": [
+                      0
+                    ]
+                  },
+                  {
+                    "id": "b2",
+                    "cells": [
+                      "b2",
+                      "Pay",
+                      ""
+                    ],
+                    "op": "insert",
+                    "hot": [
+                      0
+                    ]
+                  }
+                ]
               }
             },
             "hud": [
@@ -47029,9 +47725,21 @@
                 "v": "stable ids as keys",
                 "tone": "good"
               }
+            ],
+            "flows": [],
+            "look": [
+              "With key = todo.id, React matches each row to its own instance.",
+              "Deleting one row does not disturb the others.",
+              "Keys must be unique among siblings, must not change, and are not made while rendering."
             ]
           }
-        ]
+        ],
+        "arch": {
+          "order": [
+            "idx",
+            "ids"
+          ]
+        }
       }
     ],
     "exercise": "Build a to-do list where every row has a text input. Use the array index as the key, type in the first row's input and delete it, and watch the wrong row keep the text. Switch to a stable id and confirm it is fixed. Then add a search box that fetches results in an effect and reproduce the race (type fast against a slow endpoint), and fix it with the ignore flag in the cleanup.",
