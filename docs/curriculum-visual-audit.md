@@ -12,18 +12,18 @@ Reference look: the flat architecture view (`scene.arch`, drawn by `ArchViz.tsx`
 | Class | Lessons |
 |---|---|
 | Correct as is (keep) | 108 |
-| Already compliant | 104 |
-| Needs visual migration | 8 |
+| Already compliant | 106 |
+| Needs visual migration | 6 |
 
 ## By domain
 
 | Domain (track) | Lessons | Compliant | Migrate | Keep |
 |---|---|---|---|---|
-| cs-core | 4 | 3 | 1 | 0 |
+| cs-core | 4 | 4 | 0 | 0 |
 | data | 6 | 4 | 0 | 2 |
 | database | 21 | 20 | 0 | 1 |
 | delivery | 4 | 3 | 0 | 1 |
-| devops | 3 | 2 | 1 | 0 |
+| devops | 3 | 3 | 0 | 0 |
 | dsa | 100 | 0 | 0 | 100 |
 | frontend | 9 | 6 | 2 | 1 |
 | lld | 9 | 8 | 0 | 1 |
@@ -36,7 +36,7 @@ Reference look: the flat architecture view (`scene.arch`, drawn by `ArchViz.tsx`
 
 | Lesson | Title | Scene views | Steps | Class | Priority | Complexity | Fits view | Recommended |
 |---|---|---|---|---|---|---|---|---|
-| `os-processes-memory` | Operating Systems: Processes, Scheduling, Virtual Memory | iso 1 | 8 | Needs visual migration | P3 | Low | Keep or step strip | Keep, optionally add a page-table diagram |
+| `os-processes-memory` | Operating Systems: Processes, Scheduling, Virtual Memory | arch 1 | 8 | Already compliant | Done | Low | Architecture (ArchViz) | Phase 4E P3: processes, CPU, RAM frames and swap, with one table per step (context switch, jobs, replacement, recap) |
 | `http-networking-basics` | HTTP and Networking Basics | net 3 | 14 | Already compliant | - | Medium | done | Blueprint network view (done) |
 | `tcp-tls-networking` | TCP, TLS and HTTP Connections | net 1 | 7 | Already compliant | - | Low | done | Blueprint network view (done) |
 | `concurrency-basics` | Concurrency: Threads, Locks, Deadlock, the GIL | seq 1 | 10 | Already compliant | Done | Medium | done | Done in 4E: SequenceView (two threads, counter, two locks) |
@@ -91,7 +91,7 @@ Reference look: the flat architecture view (`scene.arch`, drawn by `ArchViz.tsx`
 
 | Lesson | Title | Scene views | Steps | Class | Priority | Complexity | Fits view | Recommended |
 |---|---|---|---|---|---|---|---|---|
-| `observability-slos` | Observability, SLIs, SLOs and Error Budgets | iso 3 | 12 | Needs visual migration | P3 | Medium | Chart (not built) | Gauge and budget chart; decision tree for what pages a human |
+| `observability-slos` | Observability, SLIs, SLOs and Error Budgets | arch 3 | 12 | Already compliant | Done | Medium | Architecture (ArchViz) | Phase 4E P3: three signals as tables with a strip, error budget rows, page-or-not decision table |
 | `incident-management` | Incident Management and Blameless Postmortems | arch 2 | 9 | Already compliant | Done | Medium | Architecture (ArchViz) | Phase 4E P3: six-stage timeline strip with checklist and roles tables; blame versus blameless cards |
 | `infrastructure-as-code` | Infrastructure as Code with Terraform | arch 3 | 11 | Already compliant | Done | Medium | done | Done in 4E: PipelineView, declarative versus script, drift plan table |
 
