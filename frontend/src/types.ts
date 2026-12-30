@@ -95,7 +95,7 @@ export interface Domain { slug: string; title: string; blurb: string; sources: s
 
 /* ---- Stage: a data-driven isometric diagram you step through (viz: "stage") ---- */
 export type Tone = 'blue' | 'orange' | 'purple' | 'green' | 'yellow' | 'grey' | 'red' | 'teal'
-export type NodeKind = 'cube' | 'db' | 'crowd' | 'device' | 'dot' | 'zone' | 'ring'
+export type NodeKind = 'cube' | 'db' | 'crowd' | 'device' | 'dot' | 'zone' | 'ring' | 'table' | 'class'
 export interface StageNode {
   id: string; kind: NodeKind; x: number; y: number
   /** Height above the floor in px, so items can be piled up (a stack). */
@@ -110,7 +110,24 @@ export interface StageNode {
   // Architecture scenes (scene.arch): a zone's w and h are in columns and rows; a card's w, if set, is its width in px so cards in one column line up.
   /** When this node moves between steps it flies in an arc instead of gliding in a straight line. */
   arc?: boolean
+  /** kind "table" (architecture scenes): a database table drawn as a card with its columns and rows. Each step can replace the rows through `patch.rows`. */
+  table?: { cols: string[]; rows: TableRow[] }
+  /** kind "class" (architecture scenes): a class drawn as a card with its fields above a line and its methods below it. Each step can replace the members through `patch.members`. */
+  cls?: { members: ClassMember[] }
 }
+/** One line of a class card: a field or a method, as the code would write it. `op` says what is happening to it on this step. */
+export interface ClassMember { id: string; text: string; sec: 'field' | 'method'; op?: TableRow['op'] }
+/** One row of a table card. `op` says what is happening to it on this step; `hot` lists the cells (by index) that just changed or are being read. */
+export interface TableRow { id: string; cells: string[]; op?: 'insert' | 'update' | 'delete' | 'read' | 'dim'; hot?: number[] }
+/** Chart scenes (scene.chart). An axis: its label, its range, optional tick values, and whether it is a log scale (then `ticks` should be given). */
+export interface ChartAxis { label: string; min: number; max: number; ticks?: number[]; log?: boolean }
+/** A named run of points. `dots` draws a scatter; the default draws a line through them. */
+export interface ChartSeries { id: string; label?: string; tone?: Tone; kind?: 'line' | 'dots'; dash?: boolean; pts: [number, number][] }
+export interface ChartPanel { id: string; title: string; x: ChartAxis; y: ChartAxis; series: ChartSeries[] }
+/** Something drawn over the series on one step. dot: a point at `at`. line: from `at` to `to`. band: the box with corners `at` and `to`. The id is kept from step to step, so a mark moves instead of jumping. */
+export interface ChartMark { id: string; kind: 'dot' | 'line' | 'band'; at: [number, number]; to?: [number, number]; label?: string; tone?: Tone; dash?: boolean }
+/** What one panel shows on one step. A step that does not mention a panel leaves it as it was. `show` lists the series on view (an id, or an id with the number of points to draw). */
+export interface ChartShow { title?: string; x?: ChartAxis; y?: ChartAxis; note?: string; show?: (string | { id: string; upto: number })[]; marks?: ChartMark[] }
 export interface Pill { text: string; tone?: Tone; icon?: string }
 export interface NodePatch {
   x?: number; y?: number; z?: number; label?: string; tone?: Tone
@@ -119,9 +136,16 @@ export interface NodePatch {
   load?: number | null
   status?: 'ok' | 'down' | 'hot' | 'dim' | 'live'
   hidden?: boolean
+  /** Table cards: the rows shown from this step on (a new list replaces the old one; the row order is the display order), and the column the rows are sorted by. */
+  rows?: TableRow[]
+  /** Class cards: the fields and methods shown from this step on (a new list replaces the old one). */
+  members?: ClassMember[]
+  sort?: { col: number; dir: 'asc' | 'desc' }
 }
 export interface StageLink {
   a: string; b: string; dir?: 'to' | 'both' | 'none'; dash?: boolean; label?: string; from?: number; until?: number
+  /** Sequence scenes: the message's colour (a legend kind), and whether it opens (true) or does not open (false) an activation bar on its receiver. A dashed message is a reply. */
+  kind?: string; act?: boolean
   /** Architecture scenes: draw this arrow (and any packet that follows it) as a lane around the outside, so a return path does not cross the cards between. */
   via?: 'below' | 'above' | 'left' | 'right'
 }
@@ -147,6 +171,8 @@ export interface StageStep {
   /** The id of the operation this step is doing: it lights up in the scene's operations panel. */
   op?: string
   set?: Record<string, NodePatch>
+  /** Chart scenes: what each panel (by id) shows from this step on. */
+  chart?: Record<string, ChartShow>
   flows?: Flow[]
   card?: { title: string; lines: string[]; hl?: number[] }
   /** Further cards for a step that needs more than one (for example a table and a snippet). */
@@ -169,7 +195,15 @@ export interface StageScene {
   /** Marks a networking scene: a dark blueprint canvas with line-art devices, labelled packets, a packet table and a sequence view. */
   net?: { title?: string }
   /** Marks an architecture scene: labelled component cards inside grouped containers, drawn flat (nodes x and y are columns and rows). */
-  arch?: { title?: string }
+  arch?: { title?: string; /** The order of the cards in the one-column phone layout. Without it, cards follow the order the traffic first reaches them. */ order?: string[] }
+  /** Marks a sequence diagram: nodes are the participants (left to right by x), links are the messages (top to bottom, in order). A message shows only on its own step unless `keep` is set, which makes the diagram grow. */
+  seq?: { keep?: boolean }
+  /** Marks a state diagram (drawn as an architecture scene): the node ids that are states. The one with status "live" is the current state; a trail of visited states sits under the picture. */
+  state?: { states: string[] }
+  /** Marks a pipeline (drawn as an architecture scene): the node ids of the stages in order. A strip above the picture shows each stage as done, running, retrying, failed or skipped. */
+  pipe?: { stages: string[] }
+  /** Marks a chart scene: the panels (axes and series) drawn instead of cards. Each step says what to show through `step.chart`. */
+  chart?: { panels: ChartPanel[] }
   complexity?: Complexity
   nodes: StageNode[]
   links: StageLink[]
