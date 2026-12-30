@@ -2088,6 +2088,58 @@ describe('stage lessons: isometric step-through diagrams', () => {
     expect(stages().every((s) => s.includes('st-done'))).toBe(true)
   })
 
+  it('React rendering (cards and tables): the trigger, render and commit strip fills in, the queue table shows three equal writes, and the index-key bug turns red', async () => {
+    const c = await visit('/concept/react-rendering', /Interactive/)
+    await waitFor(() => expect(c.querySelector('.arch-svg')).not.toBeNull())
+    const node = (id: string) => c.querySelector(`[data-node="${id}"]`)!
+    const scene = async (name: RegExp) => { fireEvent.click([...c.querySelectorAll<HTMLButtonElement>('.seg button')].find((b) => name.test(b.textContent ?? ''))!); await waitFor(() => expect(c.querySelector('.stage')).not.toBeNull()) }
+    expect(c.querySelectorAll('.pipe .chip').length).toBe(3)
+    expect(c.querySelectorAll('.pipe .chip.st-running').length).toBe(1)
+    fireEvent.click(rail(c)[2])
+    expect(c.querySelectorAll('.pipe .chip.st-done').length).toBe(2)
+    await scene(/snapshot/i)
+    await waitFor(() => expect(c.querySelector('[data-node="rend"]')).not.toBeNull())
+    expect(c.querySelector('.predict')).not.toBeNull()
+    expect(node('q').classList.contains('gone')).toBe(true)
+    fireEvent.click(rail(c)[1])
+    expect(node('q').querySelectorAll('.tbl-row').length).toBe(3)
+    expect(node('nx').classList.contains('gone')).toBe(true)
+    fireEvent.click(rail(c)[3])
+    expect(node('nx').textContent).toMatch(/number = 3/)
+    await scene(/keys/i)
+    await waitFor(() => expect(c.querySelector('[data-node="idx"]')).not.toBeNull())
+    expect(c.querySelector('.predict')).not.toBeNull()
+    expect(node('ids').classList.contains('gone')).toBe(true)
+    fireEvent.click(rail(c)[2])
+    expect(node('idx').classList.contains('as-hot')).toBe(true)
+    fireEvent.click(rail(c)[3])
+    expect(node('ids').classList.contains('gone')).toBe(false)
+    expect(node('ids').querySelectorAll('.tbl-row').length).toBe(2)
+  })
+
+  it('Django testing (table cards): the test database fills and empties with each test, the question is not answered, and the pyramid grows from the bottom', async () => {
+    const c = await visit('/concept/django-testing', /Interactive/)
+    await waitFor(() => expect(c.querySelector('.arch-svg')).not.toBeNull())
+    const node = (id: string) => c.querySelector(`[data-node="${id}"]`)!
+    const scene = async (name: RegExp) => { fireEvent.click([...c.querySelectorAll<HTMLButtonElement>('.seg button')].find((b) => name.test(b.textContent ?? ''))!); await waitFor(() => expect(c.querySelector('.stage')).not.toBeNull()) }
+    expect(c.querySelector('.predict')).not.toBeNull()
+    expect(node('n1').querySelectorAll('.tbl-row').length).toBe(0)
+    expect(c.querySelector('.stage-canvas')!.textContent).not.toMatch(/rolled back/i)
+    fireEvent.click(rail(c)[1])
+    expect(node('n1').querySelectorAll('.tbl-row.op-insert').length).toBe(1)
+    fireEvent.click(rail(c)[2])
+    expect(node('n1').querySelectorAll('.tbl-row.op-delete').length).toBe(1)
+    fireEvent.click(rail(c)[3])
+    expect(node('n1').querySelectorAll('.tbl-row').length).toBe(0)
+    fireEvent.click(rail(c)[4])
+    expect(c.querySelectorAll('.pipe .chip.st-done').length).toBe(3)
+    await scene(/what to test/i)
+    await waitFor(() => expect(c.querySelector('[data-node="unit"]')).not.toBeNull())
+    expect(node('fail').classList.contains('gone')).toBe(true)
+    fireEvent.click(rail(c)[3])
+    expect(node('fail').classList.contains('gone')).toBe(false)
+  })
+
   it('design patterns (class cards): the five patterns open and close the lesson, each pattern gets its own cards, and the fourth-subscriber question is not answered', async () => {
     const c = await visit('/concept/design-patterns', /Interactive/)
     await waitFor(() => expect(c.querySelector('.arch-svg')).not.toBeNull())
