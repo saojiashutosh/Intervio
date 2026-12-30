@@ -820,6 +820,1319 @@ describe('stage lessons: isometric step-through diagrams', () => {
     expect(c.querySelector('[data-node="n6"]')!.classList.contains('as-hot')).toBe(false)
   })
 
+  it('replication: lag shows on the replica, a failover promotes a replica, and a failed replica leaves the rotation', async () => {
+    const c = await visit('/concept/replication', /Interactive/)
+    await waitFor(() => expect(c.querySelector('.arch-svg')).not.toBeNull())
+    const node = (id: string) => c.querySelector(`[data-node="${id}"]`)!
+    expect(node('r1').classList.contains('gone')).toBe(true)       // one database at first
+    fireEvent.click(rail(c)[3])
+    expect(node('r1').textContent).toMatch(/2 s behind/)
+    expect(c.querySelector('.hud')!.parentElement!.textContent).not.toMatch(/Stale reads/)   // the predict step does not state its own answer
+    fireEvent.click(rail(c)[5])
+    expect(node('p').classList.contains('as-down')).toBe(true)
+    fireEvent.click(rail(c)[6])
+    expect(node('r1').textContent).toMatch(/Primary/)              // replica 1 was promoted
+    expect(node('r2').classList.contains('gone')).toBe(false)
+    const tab = (re: RegExp) => [...c.querySelectorAll<HTMLButtonElement>('.seg button')].find((b) => re.test(b.textContent ?? ''))!
+    fireEvent.click(tab(/replica fails/i))
+    fireEvent.click(rail(c)[1])
+    expect(node('r2').classList.contains('as-down')).toBe(true)
+    fireEvent.click(rail(c)[3])
+    expect(node('r1').classList.contains('as-hot')).toBe(true)     // the other replica carries all the reads
+    expect(node('r2').classList.contains('as-down')).toBe(true)
+  })
+
+  it('consistency: strong waits for the replica, eventual shows a stale read, and the practice scene shows a stale cache', async () => {
+    const c = await visit('/concept/consistency', /Interactive/)
+    await waitFor(() => expect(c.querySelector('.arch-svg')).not.toBeNull())
+    const node = (id: string) => c.querySelector(`[data-node="${id}"]`)!
+    const tab = (re: RegExp) => [...c.querySelectorAll<HTMLButtonElement>('.seg button')].find((b) => re.test(b.textContent ?? ''))!
+    fireEvent.click(tab(/^Strong/))
+    fireEvent.click(rail(c)[3])
+    expect(node('rep').textContent).toMatch(/balance = 80/)        // the replica has it before Alice is told
+    expect(node('alice').textContent).toMatch(/told: saved/)
+    fireEvent.click(rail(c)[5])
+    expect(node('rep').classList.contains('as-down')).toBe(true)   // the price: a down copy blocks the write
+    expect(node('p').classList.contains('as-hot')).toBe(true)
+    fireEvent.click(tab(/^Eventual/))
+    fireEvent.click(rail(c)[3])
+    expect(node('rep').textContent).toMatch(/100 \(old\)/)
+    expect(node('bob').classList.contains('as-hot')).toBe(true)    // a stale read
+    fireEvent.click(rail(c)[5])
+    expect(node('bob').textContent).toMatch(/sees 80/)             // once the copy arrives, the copies agree
+    fireEvent.click(rail(c)[6])
+    expect(node('rep').classList.contains('as-down')).toBe(true)   // the benefit: a write still works with a copy down
+    expect(node('alice').textContent).toMatch(/told: saved/)
+    fireEvent.click(tab(/cache and replicas/))
+    fireEvent.click(rail(c)[1])
+    expect(node('cache').classList.contains('as-hot')).toBe(true)
+    expect(node('rep').classList.contains('gone')).toBe(true)      // the replica only joins at the read-your-writes step
+    fireEvent.click(rail(c)[4])
+    expect(node('rep').classList.contains('gone')).toBe(false)
+  })
+
+  it('sharding: the router splits one database into shards, resharding adds a fourth, and a skewed key makes a hot shard', async () => {
+    const c = await visit('/concept/sharding', /Interactive/)
+    await waitFor(() => expect(c.querySelector('.arch-svg')).not.toBeNull())
+    const node = (id: string) => c.querySelector(`[data-node="${id}"]`)!
+    const tab = (re: RegExp) => [...c.querySelectorAll<HTMLButtonElement>('.seg button')].find((b) => re.test(b.textContent ?? ''))!
+    expect(node('s0').classList.contains('gone')).toBe(false)      // one database to begin with
+    expect(node('router').classList.contains('gone')).toBe(true)
+    fireEvent.click(rail(c)[1])
+    expect(node('s0').classList.contains('gone')).toBe(true)       // replaced by the router and three shards
+    expect(node('router').classList.contains('gone')).toBe(false)
+    expect(node('s2').textContent).toMatch(/33% of writes/)
+    fireEvent.click(rail(c)[3])
+    expect(node('router').textContent).toMatch(/shard by country/)
+    expect(c.querySelector('.hud')!.parentElement!.textContent).not.toMatch(/Biggest shard/)   // the predict step does not state its own answer
+    fireEvent.click(rail(c)[4])
+    expect(node('s3').textContent).toMatch(/scans its slice/)      // scatter-gather: every shard is asked
+    fireEvent.click(rail(c)[5])
+    expect(node('s4').classList.contains('gone')).toBe(false)
+    expect(node('s1').textContent).toMatch(/most rows move/)
+    fireEvent.click(tab(/hot shard/i))
+    fireEvent.click(rail(c)[2])
+    expect(node('s1').classList.contains('as-hot')).toBe(true)     // the hot shard
+    expect(node('s2').classList.contains('as-hot')).toBe(false)
+    expect(node('s2').textContent).toMatch(/idle/)
+    fireEvent.click(rail(c)[3])
+    expect(node('s1').classList.contains('as-hot')).toBe(false)    // a better key spreads the load
+  })
+
+  it('read replicas: writes go to the primary, reads to the replicas, a lagging replica serves a stale read, a recent writer reads the primary', async () => {
+    const c = await visit('/concept/sd-read-replicas', /Interactive/)
+    await waitFor(() => expect(c.querySelector('.arch-svg')).not.toBeNull())
+    const node = (id: string) => c.querySelector(`[data-node="${id}"]`)!
+    expect(c.querySelector('.net-node')).toBeNull()                // drawn as an architecture diagram now
+    expect(node('router').classList.contains('gone')).toBe(true)   // one primary at first
+    fireEvent.click(rail(c)[1])
+    expect(node('router').classList.contains('gone')).toBe(false)
+    expect(node('primary').textContent).toMatch(/writes only/)
+    expect(node('r1').textContent).toMatch(/serves reads/)
+    fireEvent.click(rail(c)[3])
+    expect(node('primary').textContent).toMatch(/committed: name = Anna/)
+    expect(node('r1').textContent).toMatch(/still: name = Ann/)    // the replica is behind
+    fireEvent.click(rail(c)[4])
+    expect(node('r1').classList.contains('as-hot')).toBe(true)     // and serves the old name
+    expect(node('app').textContent).toMatch(/sees the old name/)
+    fireEvent.click(rail(c)[5])
+    expect(node('primary').textContent).toMatch(/serves Ann briefly/)
+    expect(node('r1').classList.contains('as-hot')).toBe(false)
+    fireEvent.click(rail(c)[6])
+    expect(node('r2').classList.contains('as-hot')).toBe(true)     // a long replica query is canceled
+  })
+
+  it('django caching: a hit skips the database, LocMem gives two workers two prices, and the patterns scene shows a stale cache and a failed write-through', async () => {
+    const c = await visit('/concept/django-caching', /Interactive/)
+    await waitFor(() => expect(c.querySelector('.arch-svg')).not.toBeNull())
+    const node = (id: string) => c.querySelector(`[data-node="${id}"]`)!
+    const tab = (re: RegExp) => [...c.querySelectorAll<HTMLButtonElement>('.seg button')].find((b) => re.test(b.textContent ?? ''))!
+    expect(node('cache').classList.contains('gone')).toBe(true)    // no cache at first: every request pays for the query
+    expect(node('db').classList.contains('as-hot')).toBe(true)
+    fireEvent.click(rail(c)[2])
+    expect(node('cache').textContent).toMatch(/hit: from memory/)
+    expect(node('db').classList.contains('as-dim')).toBe(true)     // a hit never touches the database
+    fireEvent.click(rail(c)[3])
+    expect(node('view').classList.contains('gone')).toBe(true)     // two workers instead
+    expect(node('w1').textContent).toMatch(/price = 10/)
+    expect(node('w2').textContent).toMatch(/price = 12/)
+    fireEvent.click(rail(c)[4])
+    expect(node('view').classList.contains('gone')).toBe(false)
+    expect(node('w1').classList.contains('gone')).toBe(true)
+    expect(node('cache').textContent).toMatch(/deleted after commit/)
+    fireEvent.click(tab(/Cache patterns/))
+    fireEvent.click(rail(c)[1])
+    expect(c.querySelector('.predict')).not.toBeNull()             // read-through: who runs the query?
+    expect(node('db').classList.contains('as-dim')).toBe(true)     // and the canvas does not show the answer yet
+    fireEvent.click(rail(c)[4])
+    expect(node('cache').classList.contains('as-down')).toBe(true) // write-through fails when the cache is down
+    fireEvent.click(rail(c)[5])
+    expect(node('job').classList.contains('gone')).toBe(false)
+    expect(node('cache').textContent).toMatch(/10 \(old\)/)         // the stale cache
+  })
+
+  it('message queues: the queue buffers a spike, a dead worker returns its job, a crash before the ack does not reveal the answer, and a poison message is parked', async () => {
+    const c = await visit('/concept/message-queues', /Interactive/)
+    await waitFor(() => expect(c.querySelector('.arch-svg')).not.toBeNull())
+    const node = (id: string) => c.querySelector(`[data-node="${id}"]`)!
+    expect(c.querySelector('.net-node')).toBeNull()
+    expect(node('queue').classList.contains('gone')).toBe(true)    // no queue yet: the web server does the slow work itself
+    expect(node('web').classList.contains('as-hot')).toBe(true)
+    fireEvent.click(rail(c)[3])
+    expect(node('queue').textContent).toMatch(/backlog: 320 jobs/) // a spike becomes a backlog
+    expect(node('web').textContent).toMatch(/80 ms/)               // while the web server stays fast
+    fireEvent.click(rail(c)[4])
+    expect(node('w3').classList.contains('gone')).toBe(false)      // add workers to drain it
+    fireEvent.click(rail(c)[5])
+    expect(node('w2').classList.contains('as-down')).toBe(true)
+    expect(node('queue').textContent).toMatch(/job 42 returned/)   // the unacknowledged job comes back
+    fireEvent.click(rail(c)[7])
+    expect(c.querySelector('.predict')).not.toBeNull()
+    expect(c.querySelector('.stage-hud')!.textContent).not.toMatch(/Duplicate/)   // the predict step does not state its own answer
+    expect(node('w1').textContent).not.toMatch(/skipped/)
+    fireEvent.click(rail(c)[8])
+    expect(node('w1').textContent).toMatch(/job 77 again: skipped/)
+    fireEvent.click(rail(c)[9])
+    expect(node('dlq').classList.contains('gone')).toBe(false)
+    expect(node('dlq').textContent).toMatch(/parked after 5 tries/)
+  })
+
+  it('events: a task goes to one worker, an event fans out to every subscriber, one failing subscriber does not stop the rest, and the log lets a reader replay', async () => {
+    const c = await visit('/concept/sd-event-streaming', /Interactive/)
+    await waitFor(() => expect(c.querySelector('.arch-svg')).not.toBeNull())
+    const node = (id: string) => c.querySelector(`[data-node="${id}"]`)!
+    const tab = (re: RegExp) => [...c.querySelectorAll<HTMLButtonElement>('.seg button')].find((b) => re.test(b.textContent ?? ''))!
+    expect(c.querySelector('.net-node')).toBeNull()
+    expect(node('bus').textContent).toMatch(/Job queue/)           // a task queue: one worker per job
+    expect(node('billing').classList.contains('as-dim')).toBe(true)
+    fireEvent.click(rail(c)[1])
+    expect(node('bus').textContent).toMatch(/Event bus/)           // the same box is now an event bus
+    expect(c.querySelector('.predict')).not.toBeNull()
+    expect(node('billing').textContent).not.toMatch(/charges the card/)   // the predict step does not show the fan-out yet
+    fireEvent.click(rail(c)[2])
+    expect(node('billing').textContent).toMatch(/charges the card/)
+    expect(node('email').textContent).toMatch(/sends the receipt/) // every subscriber got a copy
+    fireEvent.click(rail(c)[3])
+    expect(node('stats').classList.contains('gone')).toBe(false)   // a new subscriber, no change to the producer
+    fireEvent.click(rail(c)[4])
+    expect(node('email').classList.contains('as-down')).toBe(true)
+    expect(node('billing').textContent).toMatch(/done/)            // the others carry on
+    expect(node('prod').textContent).toMatch(/not blocked/)
+    fireEvent.click(rail(c)[6])
+    expect(node('dlq').textContent).toMatch(/parked #99/)
+    fireEvent.click(tab(/queue to a log/i))
+    expect(node('q').classList.contains('gone')).toBe(false)       // a queue gives each message to one reader
+    expect(node('rb').textContent).toMatch(/none left/)
+    fireEvent.click(rail(c)[1])
+    expect(node('q').classList.contains('gone')).toBe(true)
+    expect(node('p0').textContent).toMatch(/e0, e1, e2/)
+    fireEvent.click(rail(c)[5])
+    expect(node('rb').textContent).toMatch(/reset to position 0/)  // replay
+  })
+
+  it('load balancing: traffic is shared by the balancer, a crashed server is taken out and brought back, and a standby takes over a dead balancer', async () => {
+    const c = await visit('/concept/load-balancing', /Interactive/)
+    await waitFor(() => expect(c.querySelector('.arch-svg')).not.toBeNull())
+    const node = (id: string) => c.querySelector(`[data-node="${id}"]`)!
+    expect(c.querySelector('.net-node')).toBeNull()
+    expect(rail(c).length).toBe(13)
+    expect(node('a0').textContent).toMatch(/CPU 96%/)               // one server takes everything
+    expect(node('lb').classList.contains('gone')).toBe(true)
+    fireEvent.click(rail(c)[1])
+    expect(node('a0').classList.contains('gone')).toBe(true)        // the single server card gives way to the pool
+    expect(node('lb').classList.contains('gone')).toBe(false)
+    expect(node('lb').textContent).toMatch(/one address/)
+    fireEvent.click(rail(c)[2])
+    expect(node('a').textContent).toMatch(/gets 1, 4, 7/)           // round robin: take turns
+    expect(node('b').textContent).toMatch(/gets 2, 5, 8/)
+    fireEvent.click(rail(c)[3])
+    expect(node('a').classList.contains('as-hot')).toBe(true)       // heavy requests pile onto one server
+    fireEvent.click(rail(c)[6])
+    expect(node('c').classList.contains('as-down')).toBe(true)      // a failed server is taken out of rotation
+    expect(node('lb').textContent).toMatch(/C removed from pool/)
+    fireEvent.click(rail(c)[7])
+    expect(node('c').classList.contains('as-down')).toBe(false)     // and it rejoins when its probe succeeds
+    expect(node('c').textContent).toMatch(/rejoining/)
+    fireEvent.click(rail(c)[8])
+    expect(node('lb').classList.contains('as-down')).toBe(true)     // the balancer itself is a single point of failure
+    expect(node('users').textContent).toMatch(/cannot connect/)
+    expect(node('lb2').classList.contains('gone')).toBe(true)
+    fireEvent.click(rail(c)[9])
+    expect(node('lb2').textContent).toMatch(/took over the address/)
+    expect(node('users').textContent).not.toMatch(/cannot connect/)
+    fireEvent.click(rail(c)[10])
+    expect(node('store').classList.contains('gone')).toBe(false)    // sessions live in a shared store
+    expect(node('b').textContent).toMatch(/asks the store/)
+    fireEvent.click(rail(c)[11])
+    expect(node('static').textContent).toMatch(/serves \/static/)
+  })
+
+  it('acid (table view): the accounts table changes row by row, a crash loses money, rollback restores it, and the log and a second session appear later', async () => {
+    const c = await visit('/concept/acid', /Interactive/)
+    await waitFor(() => expect(c.querySelector('.arch-svg')).not.toBeNull())
+    const node = (id: string) => c.querySelector(`[data-node="${id}"]`)!
+    const rows = () => [...node('acc').querySelectorAll('.tbl-row')].map((r) => r.textContent)
+    expect(c.querySelector('.net-node')).toBeNull()
+    expect(rows()).toEqual(['Ana500', 'Bo200'])
+    expect(node('wal').classList.contains('gone')).toBe(true)
+    fireEvent.click(rail(c)[1])
+    expect(node('app').classList.contains('as-down')).toBe(true)            // the app crashed half-way
+    expect(rows()).toEqual(['Ana400', 'Bo200'])                             // only the first update was applied
+    expect(node('acc').querySelector('.tbl-row.op-update')?.textContent).toBe('Ana400')
+    expect(node('acc').textContent).toMatch(/total \$600/)
+    fireEvent.click(rail(c)[2])
+    expect(rows()).toEqual(['Ana500', 'Bo200'])                             // rolled back
+    expect(node('app').classList.contains('as-down')).toBe(false)
+    fireEvent.click(rail(c)[3])
+    expect(rows()).toEqual(['Ana400', 'Bo300'])                             // committed together
+    expect(node('acc').querySelectorAll('.tbl-row.op-update').length).toBe(2)
+    fireEvent.click(rail(c)[5])
+    expect(node('wal').classList.contains('gone')).toBe(false)
+    expect(node('disk').classList.contains('gone')).toBe(false)
+    expect(node('other').classList.contains('gone')).toBe(true)
+    fireEvent.click(rail(c)[6])
+    expect(node('other').textContent).toMatch(/reads Ana 400/)              // isolation: another session still sees the committed value
+  })
+
+  it('django orm (table view): one query for the list, then a query per order, then a JOIN, then a second query on a different table', async () => {
+    const c = await visit('/concept/django-orm', /Interactive/)
+    await waitFor(() => expect(c.querySelector('.arch-svg')).not.toBeNull())
+    const node = (id: string) => c.querySelector(`[data-node="${id}"]`)!
+    expect(node('orders').querySelectorAll('.tbl-row').length).toBe(5)
+    expect(node('items').classList.contains('gone')).toBe(true)
+    expect(node('customers').classList.contains('gone')).toBe(false)
+    fireEvent.click(rail(c)[1])
+    expect(node('orders').querySelectorAll('.tbl-row.op-read').length).toBe(4)   // the one query reads the orders
+    expect(node('orm').textContent).toMatch(/1 query: orders/)
+    fireEvent.click(rail(c)[2])
+    expect(node('customers').classList.contains('as-hot')).toBe(true)            // the customers table is hit again and again
+    expect(node('orm').textContent).toMatch(/a query per order/)
+    fireEvent.click(rail(c)[3])
+    expect(node('orm').textContent).toMatch(/one JOIN/)
+    expect(node('customers').textContent).toMatch(/joined in SQL/)
+    fireEvent.click(rail(c)[4])
+    expect(node('customers').classList.contains('gone')).toBe(true)              // many-to-many: another table, and 2 queries
+    expect(node('items').classList.contains('gone')).toBe(false)
+    expect(node('orm').textContent).toMatch(/2 queries total/)
+  })
+
+  it('asyncio (sequence view): each step is one exchange, a participant joins late, a question does not show its answer, an error is its own colour', async () => {
+    const c = await visit('/concept/python-asyncio', /Interactive/)
+    await waitFor(() => expect(c.querySelector('.seq-svg')).not.toBeNull())
+    const node = (id: string) => c.querySelector(`[data-node="${id}"]`)!
+    const said = () => [...c.querySelectorAll('.seq-msg text')].map((t) => t.textContent).join(' ')
+    expect(c.querySelector('.net-node')).toBeNull()
+    expect(said()).toMatch(/asyncio\.run\(main\(\)\)/)
+    expect(node('t1').classList.contains('gone')).toBe(true)
+    fireEvent.click(rail(c)[1])
+    expect(c.querySelector('.predict')).not.toBeNull()
+    expect(said()).toMatch(/create_task/)
+    expect(said()).not.toMatch(/asyncio\.run/)                                  // the first exchange is gone
+    expect(c.querySelector('.stage-hud')?.textContent ?? '').not.toMatch(/~2 s/) // the answer to the question is not on screen
+    expect(node('t1').classList.contains('gone')).toBe(false)
+    fireEvent.click(rail(c)[2])
+    expect(c.querySelector('.seq-msg.pk-fail')).not.toBeNull()
+    expect(node('t1').classList.contains('as-down')).toBe(true)                  // the failed task
+    expect(c.querySelector('.stage-hud')?.textContent).toMatch(/~2 s/)
+    expect(c.querySelector('.seq-life.down')).not.toBeNull()
+    fireEvent.click(rail(c)[5])
+    expect(node('thread').classList.contains('gone')).toBe(false)                // the worker thread joins for the blocking call
+    expect(node('main').classList.contains('gone')).toBe(true)
+    expect(node('loop').classList.contains('as-hot')).toBe(true)
+  })
+
+  it('vending machine (state diagram): the trail follows the current state, refusing a request is shown, and a state can be added', async () => {
+    const c = await visit('/concept/lld-vending-machine', /Interactive/)
+    await waitFor(() => expect(c.querySelector('.arch-svg')).not.toBeNull())
+    const node = (id: string) => c.querySelector(`[data-node="${id}"]`)!
+    const trail = () => [...c.querySelectorAll('.trail li.chip:not(.bad)')].map((e) => e.textContent)
+    expect(c.querySelector('.trail')).not.toBeNull()
+    expect(node('machine').classList.contains('gone')).toBe(false)               // the if-chain machine
+    expect(node('idle').classList.contains('gone')).toBe(true)
+    expect(trail()).toEqual([])
+    fireEvent.click(rail(c)[1])
+    expect(node('machine').classList.contains('gone')).toBe(true)
+    expect(trail()).toEqual(['Idle'])
+    fireEvent.click(rail(c)[2])
+    expect(c.querySelector('.predict')).not.toBeNull()
+    expect(trail()).toEqual(['Idle', 'HasMoney'])
+    expect(c.querySelector('.trail li.cur')?.textContent).toBe('HasMoney')
+    fireEvent.click(rail(c)[4])
+    expect(trail()).toEqual(['Idle', 'HasMoney', 'Idle'])                        // a refund goes back
+    expect(c.querySelector('.trail li.bad')).toBeNull()
+    expect(node('oos').classList.contains('gone')).toBe(true)
+    fireEvent.click(rail(c)[5])
+    expect(trail()).toEqual(['Idle', 'HasMoney', 'Idle', 'OutOfService'])
+    expect(c.querySelector('.trail li.bad')?.textContent).toMatch(/rejects all actions/)   // the new state refuses the coin
+  })
+
+  it('data pipelines (pipeline view): a re-run duplicates rows without a key, batch and streaming lanes differ, and a failed quality gate skips the publish', async () => {
+    const c = await visit('/concept/data-pipelines', /Interactive/)
+    await waitFor(() => expect(c.querySelector('.arch-svg')).not.toBeNull())
+    const node = (id: string) => c.querySelector(`[data-node="${id}"]`)!
+    const tab = (re: RegExp) => [...c.querySelectorAll<HTMLButtonElement>('.seg button')].find((b) => re.test(b.textContent ?? ''))!
+    const chips = () => [...c.querySelectorAll('.pipe li.chip')].map((e) => e.className.replace('chip ', ''))
+    expect(c.querySelector('.net-node')).toBeNull()
+    // scene 1: the same load twice
+    expect(c.querySelector('.pipe')).not.toBeNull()
+    expect(node('tbl').querySelectorAll('.tbl-row').length).toBe(2)
+    expect(c.querySelector('.predict')).not.toBeNull()
+    expect(node('tbl').textContent).not.toMatch(/360/)               // the question has not been answered, so no duplicates on screen
+    fireEvent.click(rail(c)[1])
+    expect(chips()).toEqual(['st-retry', 'st-retry'])                // the same job runs again
+    expect(node('tbl').querySelectorAll('.tbl-row').length).toBe(2)
+    fireEvent.click(rail(c)[2])
+    expect(node('tbl').querySelectorAll('.tbl-row').length).toBe(4)  // plain INSERT doubles the rows
+    expect(node('tbl').textContent).toMatch(/revenue 360, not 180/)
+    expect(chips()[1]).toBe('st-failed')
+    fireEvent.click(rail(c)[3])
+    expect(node('tbl').querySelectorAll('.tbl-row').length).toBe(2)  // upsert: same two rows
+    expect(node('tbl').textContent).toMatch(/revenue stays 180/)
+    // scene 2: batch versus streaming
+    fireEvent.click(tab(/Batch versus streaming/))
+    expect(node('n5').classList.contains('gone')).toBe(true)
+    fireEvent.click(rail(c)[1])
+    expect(node('n5').querySelectorAll('.tbl-row').length).toBe(3)   // events appended to the topic
+    fireEvent.click(rail(c)[2])
+    expect(node('n5').querySelectorAll('.tbl-row.op-read').length).toBe(3)   // reading does not delete them
+    expect(chips()).toEqual(['st-waiting', 'st-retry'])              // the consumer replays from offset 0
+    // scene 3: a quality gate
+    fireEvent.click(tab(/quality gate/i))
+    expect(node('fin').querySelectorAll('.tbl-row').length).toBe(1)
+    fireEvent.click(rail(c)[2])
+    expect(chips()).toEqual(['st-done', 'st-done', 'st-failed', 'st-skipped'])   // the check fails and publish is skipped
+    expect(node('fin').textContent).toMatch(/untouched/)
+    expect(node('fin').querySelectorAll('.tbl-row').length).toBe(1)
+    fireEvent.click(rail(c)[3])
+    expect(chips()).toEqual(['st-retry', 'st-done', 'st-done', 'st-done'])        // fixed and run again
+    expect(node('fin').querySelectorAll('.tbl-row').length).toBe(2)
+  })
+
+  it('class-based views (architecture): the form is unbound on GET, bound with errors on a bad POST, and the predict steps do not give the answer away', async () => {
+    const c = await visit('/concept/django-class-based-views-forms', /Interactive/)
+    await waitFor(() => expect(c.querySelector('.arch-svg')).not.toBeNull())
+    const node = (id: string) => c.querySelector(`[data-node="${id}"]`)!
+    expect(c.querySelector('.net-node')).toBeNull()
+    expect(node('form').classList.contains('gone')).toBe(true)       // no form yet at as_view()
+    fireEvent.click(rail(c)[1])
+    expect(c.querySelector('.predict')).not.toBeNull()
+    expect(c.querySelector('.stage-canvas')!.textContent).not.toMatch(/405|not allowed/i)
+    fireEvent.click(rail(c)[2])
+    expect(node('form').textContent).toMatch(/unbound/)
+    fireEvent.click(rail(c)[3])
+    expect(node('form').textContent).toMatch(/errors/)
+    expect(node('db').classList.contains('gone')).toBe(true)         // a bad POST saves nothing
+    fireEvent.click(rail(c)[4])
+    expect(c.querySelector('.predict')).not.toBeNull()
+    expect(node('db').textContent).toMatch(/1 row saved/)
+    expect(c.querySelector('.stage-canvas')!.textContent).not.toMatch(/redirect/i)
+    fireEvent.click(rail(c)[5])
+    expect(node('guard').classList.contains('gone')).toBe(false)
+    expect(node('guard').textContent).toMatch(/login required/)
+  })
+
+  it('async Django (architecture): one thread pool turns into an event loop, gather is not spoiled, and a blocking call stalls the loop', async () => {
+    const c = await visit('/concept/django-async-asgi', /Interactive/)
+    await waitFor(() => expect(c.querySelector('.arch-svg')).not.toBeNull())
+    const node = (id: string) => c.querySelector(`[data-node="${id}"]`)!
+    expect(c.querySelector('.net-node')).toBeNull()
+    expect(node('loop').textContent).toMatch(/Thread pool/)
+    fireEvent.click(rail(c)[1])
+    expect(node('loop').textContent).toMatch(/Event loop/)           // the same card changes meaning
+    fireEvent.click(rail(c)[2])
+    expect(c.querySelector('.predict')).not.toBeNull()
+    expect(c.querySelector('.stage-canvas')!.textContent).not.toMatch(/~200 ms, not 400/)
+    expect(node('api1').textContent).toMatch(/waiting 200 ms/)
+    expect(node('api2').textContent).toMatch(/waiting 200 ms/)
+    fireEvent.click(rail(c)[3])
+    expect(node('mw').textContent).toMatch(/thread hop/)
+    fireEvent.click(rail(c)[4])
+    expect(c.querySelector('.predict')).not.toBeNull()
+    expect(node('db').classList.contains('gone')).toBe(false)
+    fireEvent.click(rail(c)[5])
+    expect(node('blk').textContent).toMatch(/holds the loop/)
+    expect(node('loop').textContent).toMatch(/stuck/)
+  })
+
+  it('signals and on_commit (architecture): the naive receiver races the commit, a rollback leaves a stray task, on_commit waits', async () => {
+    const c = await visit('/concept/django-signals-transactions', /Interactive/)
+    await waitFor(() => expect(c.querySelector('.arch-svg')).not.toBeNull())
+    const node = (id: string) => c.querySelector(`[data-node="${id}"]`)!
+    expect(c.querySelector('.net-node')).toBeNull()
+    expect(node('db').querySelectorAll('.tbl-row').length).toBe(1)
+    expect(node('db').textContent).toMatch(/txn open/)
+    expect(node('queue').classList.contains('gone')).toBe(true)      // no task before the receiver queues one
+    fireEvent.click(rail(c)[1])
+    expect(node('queue').textContent).toMatch(/task waiting/)
+    fireEvent.click(rail(c)[2])
+    expect(c.querySelector('.predict')).not.toBeNull()
+    expect(c.querySelector('.stage-canvas')!.textContent).not.toMatch(/not committed|uncommitted|txn open/i)   // why the worker finds nothing is the question
+    expect(node('worker').textContent).toMatch(/not found/)
+    fireEvent.click(rail(c)[3])
+    expect(node('db').querySelector('.tbl-row.op-delete')).not.toBeNull()
+    expect(node('queue').textContent).toMatch(/cannot take it back/)
+    fireEvent.click(rail(c)[4])
+    expect(node('db').textContent).toMatch(/committed/)
+    expect(node('queue').textContent).toMatch(/after commit/)
+    fireEvent.click(rail(c)[5])
+    expect(c.querySelector('.predict')).not.toBeNull()
+    expect(c.querySelector('.stage-canvas')!.textContent).not.toMatch(/TransactionManagementError|broken/i)
+    fireEvent.click(rail(c)[6])
+    expect(node('rcv').textContent).toMatch(/hidden listener/)
+  })
+
+  it('production settings (architecture): runserver becomes Gunicorn, nginx joins at HTTPS, static files go around Django', async () => {
+    const c = await visit('/concept/django-deployment-settings', /Interactive/)
+    await waitFor(() => expect(c.querySelector('.arch-svg')).not.toBeNull())
+    const node = (id: string) => c.querySelector(`[data-node="${id}"]`)!
+    expect(c.querySelector('.net-node')).toBeNull()
+    expect(node('app').textContent).toMatch(/runserver/)
+    expect(node('nginx').classList.contains('gone')).toBe(true)
+    fireEvent.click(rail(c)[1])
+    expect(node('app').textContent).toMatch(/Gunicorn/)
+    expect(node('env').classList.contains('gone')).toBe(false)
+    fireEvent.click(rail(c)[2])
+    expect(node('nginx').textContent).toMatch(/terminates HTTPS/)
+    fireEvent.click(rail(c)[3])
+    expect(c.querySelector('.predict')).not.toBeNull()
+    expect(c.querySelector('.stage-canvas')!.textContent).not.toMatch(/forge|only when your own/i)
+    fireEvent.click(rail(c)[4])
+    expect(node('static').textContent).toMatch(/served by nginx/)
+    fireEvent.click(rail(c)[6])
+    expect(node('app').textContent).toMatch(/0 warnings/)
+  })
+
+  it('cloud basics (architecture): one zone holds everything, then two zones survive a failure, and a role replaces the stored key', async () => {
+    const c = await visit('/concept/cloud-basics', /Interactive/)
+    await waitFor(() => expect(c.querySelector('.arch-svg')).not.toBeNull())
+    const node = (id: string) => c.querySelector(`[data-node="${id}"]`)!
+    const tab = (re: RegExp) => [...c.querySelectorAll<HTMLButtonElement>('.seg button')].find((b) => re.test(b.textContent ?? ''))!
+    expect(c.querySelector('.net-node')).toBeNull()
+    expect(c.querySelector('.predict')).not.toBeNull()
+    expect(c.querySelector('.stage-canvas')!.textContent).not.toMatch(/failover only|read traffic/i)
+    expect(node('appa').classList.contains('gone')).toBe(true)
+    fireEvent.click(rail(c)[1])
+    expect(node('appa').textContent).toMatch(/the only app/)
+    fireEvent.click(rail(c)[2])
+    expect(node('aza').textContent).toMatch(/AZ a is down/)
+    fireEvent.click(rail(c)[3])
+    expect(node('stby').classList.contains('gone')).toBe(false)
+    expect(node('db').textContent).toMatch(/DB primary/)
+    fireEvent.click(rail(c)[4])
+    expect(node('appb').textContent).toMatch(/takes all traffic/)
+    expect(node('stby').textContent).toMatch(/promoted/)
+    fireEvent.click(tab(/Least privilege/))
+    expect(node('key').classList.contains('gone')).toBe(false)
+    expect(node('role').classList.contains('gone')).toBe(true)
+    fireEvent.click(rail(c)[2])
+    expect(node('role').textContent).toMatch(/short-lived/)
+    expect(node('key').textContent).toMatch(/delete it/)
+    fireEvent.click(rail(c)[3])
+    expect(node('mfa').textContent).toMatch(/MFA required/)
+  })
+
+  it('frontend system design (architecture): a posts table, a cache that appears at step 3, a windowing question without the answer, a cursor', async () => {
+    const c = await visit('/concept/frontend-system-design', /Interactive/)
+    await waitFor(() => expect(c.querySelector('.arch-svg')).not.toBeNull())
+    const node = (id: string) => c.querySelector(`[data-node="${id}"]`)!
+    expect(c.querySelector('.net-node')).toBeNull()
+    expect(node('db').querySelectorAll('.tbl-row').length).toBe(4)
+    expect(node('cache').classList.contains('gone')).toBe(true)
+    fireEvent.click(rail(c)[1])
+    expect(node('db').querySelectorAll('.tbl-row.op-read').length).toBe(4)
+    fireEvent.click(rail(c)[2])
+    expect(node('cache').textContent).toMatch(/stale/)
+    fireEvent.click(rail(c)[3])
+    expect(c.querySelector('.predict')).not.toBeNull()
+    expect(c.querySelector('.stage-canvas')!.textContent).not.toMatch(/about 20|12 plus/i)
+    fireEvent.click(rail(c)[4])
+    expect(node('db').querySelectorAll('.tbl-row').length).toBe(4)
+    expect(node('db').querySelector('.tbl-row.op-insert')).not.toBeNull()
+    expect(node('browser').textContent).toMatch(/after=p_9731/)
+    fireEvent.click(rail(c)[6])
+    expect(node('rt').textContent).toMatch(/SSE/)
+  })
+
+  it('ML in production (architecture): skew keeps the question open, drift shows a monitor table, a rollout ends on the previous version', async () => {
+    const c = await visit('/concept/ml-production', /Interactive/)
+    await waitFor(() => expect(c.querySelector('.arch-svg')).not.toBeNull())
+    const node = (id: string) => c.querySelector(`[data-node="${id}"]`)!
+    const tab = (re: RegExp) => [...c.querySelectorAll<HTMLButtonElement>('.seg button')].find((b) => re.test(b.textContent ?? ''))!
+    expect(c.querySelector('.net-node')).toBeNull()
+    // scene 1: training-serving skew
+    expect(c.querySelector('.predict')).not.toBeNull()
+    expect(c.querySelector('.stage-canvas')!.textContent).not.toMatch(/skew/i)
+    expect(node('sf').classList.contains('gone')).toBe(true)
+    fireEvent.click(rail(c)[1])
+    expect(node('sf').textContent).toMatch(/240/)
+    fireEvent.click(rail(c)[2])
+    expect(node('md').textContent).toMatch(/no error, no alert/)
+    fireEvent.click(rail(c)[3])
+    expect(node('lg').classList.contains('gone')).toBe(false)
+    // scene 2: drift
+    fireEvent.click(tab(/Drift/))
+    expect(node('mon').querySelectorAll('.tbl-row').length).toBe(3)
+    expect(node('mon').querySelectorAll('.tbl-row.op-update').length).toBe(0)
+    fireEvent.click(rail(c)[1])
+    expect(node('mon').querySelectorAll('.tbl-row.op-update').length).toBe(2)   // amounts and mobile share moved, recall is not known yet
+    expect(node('mon').textContent).toMatch(/unknown/)
+    // scene 3: rollout
+    fireEvent.click(tab(/Shadow, canary/))
+    expect(node('cmp').classList.contains('gone')).toBe(true)
+    fireEvent.click(rail(c)[1])
+    expect(node('cmp').querySelectorAll('.tbl-row').length).toBe(3)
+    fireEvent.click(rail(c)[3])
+    expect(node('n3').textContent).toMatch(/serves again/)
+  })
+
+  it('LLM system design (architecture): the index table, a chunk that loses context and then regains it, guardrails and evals appear in order', async () => {
+    const c = await visit('/concept/llm-system-design', /Interactive/)
+    await waitFor(() => expect(c.querySelector('.arch-svg')).not.toBeNull())
+    const node = (id: string) => c.querySelector(`[data-node="${id}"]`)!
+    expect(c.querySelector('.net-node')).toBeNull()
+    expect(node('vdb').classList.contains('gone')).toBe(true)
+    fireEvent.click(rail(c)[1])
+    expect(node('vdb').querySelectorAll('.tbl-row').length).toBe(4)
+    expect(node('vdb').querySelectorAll('.tbl-row.op-read').length).toBe(1)
+    fireEvent.click(rail(c)[3])
+    expect(node('vdb').textContent).toMatch(/chunk lost its context/)
+    fireEvent.click(rail(c)[4])
+    expect(node('vdb').querySelector('.tbl-row.op-update')).not.toBeNull()
+    expect(node('vdb').textContent).toMatch(/ACME/)
+    expect(node('guard').classList.contains('gone')).toBe(true)
+    fireEvent.click(rail(c)[5])
+    expect(node('guard').textContent).toMatch(/filter and validate/)
+    expect(node('eval').classList.contains('gone')).toBe(true)
+    fireEvent.click(rail(c)[7])
+    expect(node('eval').textContent).toMatch(/measures changes/)
+  })
+
+  it('recommender (architecture): a three-stage funnel, a collaborative-filtering question without the answer, and a feedback loop at the end', async () => {
+    const c = await visit('/concept/recommender-system-design', /Interactive/)
+    await waitFor(() => expect(c.querySelector('.arch-svg')).not.toBeNull())
+    const node = (id: string) => c.querySelector(`[data-node="${id}"]`)!
+    expect(c.querySelector('.net-node')).toBeNull()
+    expect(node('cg').classList.contains('gone')).toBe(true)
+    fireEvent.click(rail(c)[1])
+    expect(node('cg').textContent).toMatch(/millions to hundreds/)
+    expect(node('feed').textContent).toMatch(/10 to 50/)
+    expect(node('log').classList.contains('gone')).toBe(true)
+    fireEvent.click(rail(c)[3])
+    expect(c.querySelector('.predict')).not.toBeNull()
+    expect(c.querySelector('.stage-canvas')!.textContent).not.toMatch(/video 7|recommends it/i)
+    fireEvent.click(rail(c)[6])
+    expect(node('rr').textContent).toMatch(/seen out/)
+    fireEvent.click(rail(c)[7])
+    expect(node('log').classList.contains('gone')).toBe(false)
+    expect(node('score').textContent).toMatch(/retrained on logs/)
+  })
+
+  it('ER modelling (table view): tables appear as the model grows, the junction holds the pair facts, the key question is not answered', async () => {
+    const c = await visit('/concept/er-modelling', /Interactive/)
+    await waitFor(() => expect(c.querySelector('.arch-svg')).not.toBeNull())
+    const node = (id: string) => c.querySelector(`[data-node="${id}"]`)!
+    expect(c.querySelector('.net-node')).toBeNull()
+    expect(node('cust').querySelectorAll('.tbl-row').length).toBe(2)
+    expect(node('order').classList.contains('gone')).toBe(true)
+    fireEvent.click(rail(c)[1])
+    expect(node('order').textContent).toMatch(/customer_id/i)
+    fireEvent.click(rail(c)[2])
+    expect(node('prod').classList.contains('gone')).toBe(false)
+    expect(node('item').classList.contains('gone')).toBe(true)       // the junction is the answer to the M:N problem
+    fireEvent.click(rail(c)[3])
+    expect(node('item').querySelectorAll('.tbl-row').length).toBe(3)
+    fireEvent.click(rail(c)[4])
+    expect(c.querySelector('.predict')).not.toBeNull()
+    expect(node('item').querySelectorAll('.tbl-row.op-read').length).toBe(3)
+  })
+
+  it('primary and foreign keys (table view): the delete does not reveal whether the column is indexed until the index step', async () => {
+    const c = await visit('/concept/keys', /Interactive/)
+    await waitFor(() => expect(c.querySelector('.arch-svg')).not.toBeNull())
+    const node = (id: string) => c.querySelector(`[data-node="${id}"]`)!
+    expect(c.querySelector('.net-node')).toBeNull()
+    expect(node('users').textContent).toMatch(/PK/)
+    expect(node('idx').classList.contains('gone')).toBe(true)
+    fireEvent.click(rail(c)[1])
+    expect(node('orders').textContent).toMatch(/user_id/)
+    fireEvent.click(rail(c)[2])
+    expect(c.querySelector('.predict')).not.toBeNull()
+    expect(node('users').querySelector('.tbl-row.op-delete')).not.toBeNull()
+    expect(node('idx').classList.contains('gone')).toBe(true)
+    expect(c.querySelector('.stage-canvas')!.textContent).not.toMatch(/full scan/i)
+    fireEvent.click(rail(c)[3])
+    expect(node('idx').classList.contains('gone')).toBe(false)
+    expect(node('orders').textContent).toMatch(/index lookup/)
+  })
+
+  it('normalization (table view): one wide table with an update that touches two rows, then four tables with each fact once', async () => {
+    const c = await visit('/concept/normalization', /Interactive/)
+    await waitFor(() => expect(c.querySelector('.arch-svg')).not.toBeNull())
+    const node = (id: string) => c.querySelector(`[data-node="${id}"]`)!
+    expect(c.querySelector('.net-node')).toBeNull()
+    expect(node('wide').querySelectorAll('.tbl-row').length).toBe(4)
+    expect(node('cust').classList.contains('gone')).toBe(true)
+    fireEvent.click(rail(c)[1])
+    expect(c.querySelector('.predict')).not.toBeNull()
+    expect(node('wide').querySelectorAll('.tbl-row.op-update').length).toBe(2)
+    expect(node('wide').textContent).not.toMatch(/Mumbai/)           // the contradiction is the question
+    fireEvent.click(rail(c)[2])
+    expect(node('wide').textContent).toMatch(/Mumbai/)
+    fireEvent.click(rail(c)[5])
+    expect(node('wide').classList.contains('gone')).toBe(true)
+    expect(node('cust').classList.contains('gone')).toBe(false)
+    expect(node('ord').querySelectorAll('.tbl-row').length).toBe(4)
+    expect(node('line').textContent).toMatch(/unit_price/i)
+  })
+
+  it('denormalization (table view): a summary table appears, the refresh question has no answer on screen, a counter drifts', async () => {
+    const c = await visit('/concept/denormalization', /Interactive/)
+    await waitFor(() => expect(c.querySelector('.arch-svg')).not.toBeNull())
+    const node = (id: string) => c.querySelector(`[data-node="${id}"]`)!
+    expect(c.querySelector('.net-node')).toBeNull()
+    expect(node('orders').querySelectorAll('.tbl-row').length).toBe(3)
+    expect(node('sum').classList.contains('gone')).toBe(true)
+    fireEvent.click(rail(c)[2])
+    expect(node('sum').querySelectorAll('.tbl-row').length).toBe(2)
+    expect(node('app').textContent).toMatch(/365 rows/)
+    fireEvent.click(rail(c)[3])
+    expect(c.querySelector('.predict')).not.toBeNull()
+    expect(node('job').textContent).toMatch(/nightly/)
+    expect(c.querySelector('.stage-canvas')!.textContent).not.toMatch(/old total|without the refund/i)
+    fireEvent.click(rail(c)[5])
+    expect(node('posts').textContent).toMatch(/counter drifted/)
+  })
+
+  it('constraints (table view): a bad row gets in until the CHECK rejects it, and the duplicate payment is shown without the fix', async () => {
+    const c = await visit('/concept/constraints', /Interactive/)
+    await waitFor(() => expect(c.querySelector('.arch-svg')).not.toBeNull())
+    const node = (id: string) => c.querySelector(`[data-node="${id}"]`)!
+    expect(c.querySelector('.net-node')).toBeNull()
+    expect(node('db').querySelectorAll('.tbl-row').length).toBe(2)
+    expect(node('script').classList.contains('gone')).toBe(true)
+    fireEvent.click(rail(c)[1])
+    expect(node('db').querySelectorAll('.tbl-row').length).toBe(3)
+    expect(node('db').textContent).toMatch(/-5/)
+    fireEvent.click(rail(c)[2])
+    expect(node('db').querySelectorAll('.tbl-row').length).toBe(2)   // the same insert is now rejected
+    expect(node('script').textContent).toMatch(/INSERT rejected/)
+    expect(node('rule').classList.contains('gone')).toBe(false)
+    fireEvent.click(rail(c)[3])
+    expect(c.querySelector('.predict')).not.toBeNull()
+    expect(node('pay').querySelectorAll('.tbl-row').length).toBe(2)
+    expect(node('pay').textContent).not.toMatch(/UNIQUE/)
+  })
+
+  it('SQL vs NoSQL (table view): stores join one at a time, the document store shows varying shapes, the cheapest step is not named', async () => {
+    const c = await visit('/concept/sql-vs-nosql', /Interactive/)
+    await waitFor(() => expect(c.querySelector('.arch-svg')).not.toBeNull())
+    const node = (id: string) => c.querySelector(`[data-node="${id}"]`)!
+    expect(c.querySelector('.net-node')).toBeNull()
+    expect(node('redis').classList.contains('gone')).toBe(true)
+    fireEvent.click(rail(c)[1])
+    expect(node('redis').classList.contains('gone')).toBe(false)
+    fireEvent.click(rail(c)[2])
+    expect(c.querySelector('.predict')).not.toBeNull()
+    expect(node('doc').querySelectorAll('.tbl-row').length).toBe(2)
+    expect(c.querySelector('.stage-canvas')!.textContent).not.toMatch(/JSONB|GIN/)
+    fireEvent.click(rail(c)[3])
+    expect(node('col').textContent).toMatch(/reads few columns/)
+  })
+
+  it('star schema (table view): the dimensions surround one fact table, the grain and type questions stay open, type 2 shows at the recap', async () => {
+    const c = await visit('/concept/data-star-schema', /Interactive/)
+    await waitFor(() => expect(c.querySelector('.arch-svg')).not.toBeNull())
+    const node = (id: string) => c.querySelector(`[data-node="${id}"]`)!
+    expect(c.querySelector('.net-node')).toBeNull()
+    expect(node('oltp').classList.contains('gone')).toBe(false)
+    expect(node('fact').classList.contains('gone')).toBe(true)
+    fireEvent.click(rail(c)[1])
+    expect(node('oltp').classList.contains('gone')).toBe(true)
+    expect(node('dcust').querySelectorAll('.tbl-row').length).toBe(2)
+    fireEvent.click(rail(c)[2])
+    expect(node('fact').querySelectorAll('.tbl-row').length).toBe(3)
+    fireEvent.click(rail(c)[3])
+    expect(c.querySelector('.predict')).not.toBeNull()
+    expect(node('fact').textContent).not.toMatch(/order_total/)
+    fireEvent.click(rail(c)[7])
+    expect(c.querySelector('.predict')).not.toBeNull()
+    expect(node('dcust').querySelectorAll('.tbl-row').length).toBe(2)   // no second version of the row yet
+    fireEvent.click(rail(c)[8])
+    expect(node('dcust').querySelectorAll('.tbl-row').length).toBe(3)
+    expect(node('dcust').querySelector('.tbl-row.op-insert')).not.toBeNull()
+  })
+
+  it('EXPLAIN (pipeline view): the strip follows query, planner and table; a seq scan reads everything, an index scan only two rows; ANALYZE does not delete anything', async () => {
+    const c = await visit('/concept/explain', /Interactive/)
+    await waitFor(() => expect(c.querySelector('.arch-svg')).not.toBeNull())
+    const node = (id: string) => c.querySelector(`[data-node="${id}"]`)!
+    expect(c.querySelector('.net-node')).toBeNull()
+    expect(c.querySelector('.pipe')).not.toBeNull()
+    expect(c.querySelectorAll('.pipe li.chip').length).toBe(3)
+    fireEvent.click(rail(c)[1])
+    expect(node('table').querySelectorAll('.tbl-row.op-read').length).toBe(4)
+    expect(node('plan').textContent).toMatch(/Seq Scan/)
+    fireEvent.click(rail(c)[2])
+    expect(node('table').querySelectorAll('.tbl-row.op-read').length).toBe(2)
+    expect(node('table').querySelectorAll('.tbl-row.op-dim').length).toBe(2)
+    expect(node('idx').classList.contains('gone')).toBe(false)
+    fireEvent.click(rail(c)[3])
+    expect(c.querySelector('.predict')).not.toBeNull()
+    expect(node('q').textContent).toMatch(/EXPLAIN ANALYZE DELETE/)
+    expect(node('table').querySelector('.tbl-row.op-delete')).toBeNull()
+  })
+
+  it('OOP and SOLID (class cards): a God class is split, an interface appears, a new channel adds a class, and the predict step does not give the answer away', async () => {
+    const c = await visit('/concept/oop-solid', /Interactive/)
+    await waitFor(() => expect(c.querySelector('.arch-svg')).not.toBeNull())
+    const node = (id: string) => c.querySelector(`[data-node="${id}"]`)!
+    expect(node('svc').classList.contains('arch-class')).toBe(true)
+    expect(node('svc').querySelectorAll('.cls-row').length).toBe(8)       // the God class: 3 fields and 5 methods
+    expect(node('notif').classList.contains('gone')).toBe(true)
+    fireEvent.click(rail(c)[1])
+    expect(node('notif').classList.contains('gone')).toBe(false)
+    expect(node('svc').querySelectorAll('.cls-row.op-delete').length).toBe(3)    // the messaging code leaves
+    expect(node('notif').querySelectorAll('.cls-row.op-insert').length).toBe(2)  // and arrives in its own class
+    fireEvent.click(rail(c)[2])
+    expect(node('notif').textContent).toMatch(/«interface»/)
+    expect(node('email').classList.contains('gone')).toBe(false)
+    expect(node('push').classList.contains('gone')).toBe(true)
+    fireEvent.click(rail(c)[3])
+    expect(c.querySelector('.predict')).not.toBeNull()
+    expect(node('push').classList.contains('gone')).toBe(false)
+    expect(c.querySelector('.stage-canvas')!.textContent).not.toMatch(/none of them|no existing class|does not change/i)
+    fireEvent.click(rail(c)[5])
+    expect(node('x').textContent).toMatch(/too wide/)
+    expect(node('refund').classList.contains('gone')).toBe(false)
+    fireEvent.click(rail(c)[6])
+    expect(node('x').textContent).toMatch(/FakeNotifier/)
+    expect(node('svc').textContent).toMatch(/notifier is injected/)
+  })
+
+  it('gradient descent (charts): the line moves toward the data as the loss falls, a tiny rate crawls, a huge rate blows up, and the predict steps keep their answers off the screen', async () => {
+    const c = await visit('/concept/ml-gradient-descent', /Interactive/)
+    await waitFor(() => expect(c.querySelector('.chart-svg')).not.toBeNull())
+    const panel = (id: string) => c.querySelector(`[data-panel="${id}"]`)!
+    expect(c.querySelectorAll('.chart-card').length).toBe(2)
+    expect(c.querySelector('.arch-card')).toBeNull()
+    expect(panel('loss').querySelector('.chart-empty')).not.toBeNull()            // no loss yet at the first step
+    expect(panel('fit').querySelectorAll('.chart-dots circle').length).toBe(5)    // the five training examples
+    expect(c.querySelector('.pipe')!.textContent).toMatch(/Training/)
+    fireEvent.click(rail(c)[1])
+    expect(panel('loss').textContent).toMatch(/loss 57/)
+    expect(panel('fit').querySelectorAll('.chart-mark-line').length).toBe(6)      // the model line and one error bar per example
+    fireEvent.click(rail(c)[2])
+    expect(panel('loss').querySelector('.chart-title')!.textContent).toBe('One slice of the bowl')
+    fireEvent.click(rail(c)[3])
+    expect(panel('loss').textContent).toMatch(/slope -50/)
+    fireEvent.click(rail(c)[4])
+    expect(panel('loss').textContent).toMatch(/1\.94/)
+    expect(panel('fit').textContent).toMatch(/w 2\.5, b 0\.7/)
+    fireEvent.click(rail(c)[5])                                                     // predict: the symptom is on screen, the fix is not
+    expect(c.querySelector('.predict')).not.toBeNull()
+    expect(panel('loss').textContent).toMatch(/about 35/)
+    expect(c.querySelector('.stage-hud')!.textContent).not.toMatch(/0\.0001|warn/i)
+    expect(c.querySelector('.stage-canvas')!.textContent).not.toMatch(/0\.0001|rate 0\.05/)
+    fireEvent.click(rail(c)[6])
+    expect(panel('loss').textContent).toMatch(/about 794/)
+    expect(panel('loss').textContent).toMatch(/1e6/)                                // a log axis: the loss climbs by powers of ten
+    fireEvent.click(rail(c)[7])                                                     // predict: the number of updates is not shown
+    expect(c.querySelector('.predict')).not.toBeNull()
+    expect(c.querySelector('.stage-hud')!.textContent).not.toMatch(/per epoch\s*10/i)
+    fireEvent.click(rail(c)[8])
+    expect(panel('loss').querySelector('.chart-band')).not.toBeNull()
+    expect(panel('fit').textContent).toMatch(/w 2, b 1/)
+  })
+
+  it('ML fundamentals (chart, matrix, pipeline): the gap opens on the held-out score, the matrix changes with the threshold, and the leaky scaler is red until the pipeline', async () => {
+    const c = await visit('/concept/ml-fundamentals', /Interactive/)
+    await waitFor(() => expect(c.querySelector('.chart-svg')).not.toBeNull())
+    const panel = (id: string) => c.querySelector(`[data-panel="${id}"]`)!
+    expect(c.querySelector('.predict')).not.toBeNull()
+    expect(panel('sc').textContent).toMatch(/train 100%/)
+    expect(c.querySelector('.stage-canvas')!.textContent).not.toMatch(/overfit/i)
+    fireEvent.click(rail(c)[1])
+    expect(panel('sc').textContent).toMatch(/test 71%/)
+    fireEvent.click(rail(c)[2])
+    expect(c.querySelector('.stage-hud')!.textContent).toMatch(/29 points/)
+    expect(panel('sc').textContent).toMatch(/too simple/)
+    const scene = async (name: RegExp) => { fireEvent.click([...c.querySelectorAll<HTMLButtonElement>('.seg button')].find((b) => name.test(b.textContent ?? ''))!); await waitFor(() => expect(c.querySelector('.stage')).not.toBeNull()) }
+    await scene(/Precision/)
+    await waitFor(() => expect(c.querySelector('[data-node="cm"]')).not.toBeNull())
+    expect(c.querySelector('[data-node="cm"]')!.querySelectorAll('.tbl-row').length).toBe(2)
+    expect(c.querySelector('[data-node="p"]')!.classList.contains('gone')).toBe(true)
+    fireEvent.click(rail(c)[4])
+    expect(c.querySelector('[data-node="cm"]')!.textContent).toMatch(/TP = 51/)
+    expect(c.querySelector('[data-node="rc"]')!.textContent).toMatch(/0\.85/)
+    await scene(/leakage/i)
+    await waitFor(() => expect(c.querySelector('[data-node="pl"]')).not.toBeNull())
+    expect(c.querySelector('[data-node="sc"]')!.classList.contains('as-hot')).toBe(true)
+    expect(c.querySelector('[data-node="pl"]')!.classList.contains('gone')).toBe(true)
+    fireEvent.click(rail(c)[1])
+    expect(c.querySelector('[data-node="sc"]')!.classList.contains('as-hot')).toBe(false)
+    fireEvent.click(rail(c)[2])
+    expect(c.querySelector('[data-node="pl"]')!.classList.contains('gone')).toBe(false)
+  })
+
+  it('generalization and regularization (charts): the overfit gap, five fold scores, a leaked score, shrinking coefficients and one alpha chosen by cross-validation', async () => {
+    const c = await visit('/concept/ml-generalization-regularization', /Interactive/)
+    await waitFor(() => expect(c.querySelector('.chart-svg')).not.toBeNull())
+    const panel = (id: string) => c.querySelector(`[data-panel="${id}"]`)!
+    expect(c.querySelectorAll('.chart-card').length).toBe(2)
+    expect(panel('sc').textContent).toMatch(/test 62%/)
+    expect(c.querySelector('.pipe')!.textContent).toMatch(/Training/)
+    fireEvent.click(rail(c)[2])
+    expect(c.querySelector('.predict')).not.toBeNull()
+    expect(panel('b').querySelectorAll('.chart-dots circle').length).toBe(5)
+    expect(panel('b').textContent).toMatch(/average 86%/)
+    fireEvent.click(rail(c)[3])
+    expect(panel('sc').textContent).toMatch(/leaked 95%/)
+    expect(c.querySelector('.pipe .chip.st-failed')).not.toBeNull()
+    fireEvent.click(rail(c)[4])
+    expect(panel('sc').querySelectorAll('.chart-band').length).toBe(2)
+    fireEvent.click(rail(c)[5])
+    expect(panel('b').querySelector('.chart-title')!.textContent).toMatch(/Ridge/)
+    fireEvent.click(rail(c)[6])
+    expect(panel('b').querySelector('.chart-title')!.textContent).toMatch(/Lasso/)
+    expect(panel('b').textContent).toMatch(/x4 is zero/)
+    fireEvent.click(rail(c)[7])
+    expect(panel('sc').querySelector('.chart-title')!.textContent).toMatch(/Validation error/)
+    expect(panel('sc').textContent).toMatch(/best alpha 0\.25/)
+    expect(panel('b').querySelector('.chart-title')!.textContent).toMatch(/once/)
+    expect(c.querySelectorAll('.pipe .chip.st-done').length).toBeGreaterThan(3)
+  })
+
+  it('ML metrics and A/B tests (charts): the threshold line moves, precision and recall are a question first, the ROC curve replaces the scores, and the peeking answer only appears after the question', async () => {
+    const c = await visit('/concept/ml-metrics-experimentation', /Interactive/)
+    await waitFor(() => expect(c.querySelector('.chart-svg')).not.toBeNull())
+    const panel = (id: string) => c.querySelector(`[data-panel="${id}"]`)!
+    const hud = () => c.querySelector('.stage-hud')?.textContent ?? ''
+    expect(panel('a').textContent).toMatch(/flag nothing/)
+    fireEvent.click(rail(c)[2])
+    expect(c.querySelector('.predict')).not.toBeNull()
+    expect(hud()).toMatch(/85/)
+    expect(hud()).not.toMatch(/75%|15%/)
+    expect(c.querySelector('.stage-canvas')!.textContent).not.toMatch(/75%/)
+    fireEvent.click(rail(c)[3])
+    expect(hud()).toMatch(/75%/)
+    expect(panel('b').textContent).toMatch(/75%/)
+    fireEvent.click(rail(c)[4])
+    expect(panel('a').querySelector('.chart-title')!.textContent).toBe('ROC curve')
+    fireEvent.click(rail(c)[6])
+    expect(c.querySelector('.predict')).not.toBeNull()
+    expect(hud()).not.toMatch(/20-26|26%/)
+    expect(panel('b').textContent).not.toMatch(/with peeking/)
+    expect(panel('b').textContent).toMatch(/stop here\?/)
+    fireEvent.click(rail(c)[7])
+    expect(hud()).toMatch(/20-26/)
+    expect(panel('b').textContent).toMatch(/with peeking/)
+    expect(panel('a').textContent).toMatch(/n = 10,000/)
+  })
+
+  it('isolation (sequence): the second read is a question first, a snapshot keeps A at 100, and the answer is not on screen before you predict', async () => {
+    const c = await visit('/concept/isolation', /Interactive/)
+    await waitFor(() => expect(c.querySelector('.seq-svg')).not.toBeNull())
+    const msgs = () => c.querySelectorAll('.seq-msg').length
+    const node = (id: string) => c.querySelector(`[data-node="${id}"]`)!
+    expect(msgs()).toBe(0)
+    expect(node('snap').classList.contains('gone')).toBe(true)
+    fireEvent.click(rail(c)[1])
+    expect(msgs()).toBe(2)
+    fireEvent.click(rail(c)[3])
+    expect(c.querySelector('.predict')).not.toBeNull()
+    expect(msgs()).toBe(1)                                                       // the question, not the reply
+    expect(c.querySelector('.stage-hud')!.textContent).not.toMatch(/second read/i)
+    fireEvent.click(rail(c)[4])
+    expect(c.querySelector('.stage-hud')!.textContent).toMatch(/second read\s*150/i)
+    fireEvent.click(rail(c)[5])
+    expect(node('snap').classList.contains('gone')).toBe(false)
+    expect(msgs()).toBe(3)
+  })
+
+  it('locks and MVCC (sequence): both buyers read 1, both write, a row lock makes B wait, and a deadlock is two opposite waits', async () => {
+    const c = await visit('/concept/locks-mvcc', /Interactive/)
+    await waitFor(() => expect(c.querySelector('.seq-svg')).not.toBeNull())
+    const msgs = () => c.querySelectorAll('.seq-msg').length
+    const node = (id: string) => c.querySelector(`[data-node="${id}"]`)!
+    expect(msgs()).toBe(2)
+    fireEvent.click(rail(c)[1])
+    expect(msgs()).toBe(4)
+    fireEvent.click(rail(c)[2])
+    expect(node('db').textContent).toMatch(/stock = 0/)
+    expect(node('db').textContent).toMatch(/oversold/)
+    fireEvent.click(rail(c)[3])
+    expect(node('db').textContent).toMatch(/row locked by A/)
+    expect(c.querySelector('.seq-svg')!.textContent).toMatch(/B waits for the row lock/)
+    fireEvent.click(rail(c)[5])
+    expect(c.querySelector('.seq-svg')!.textContent).toMatch(/no waiting/)
+    fireEvent.click(rail(c)[6])
+    expect(c.querySelector('.seq-svg')!.textContent).toMatch(/deadlock found/)
+  })
+
+  it('concurrency basics (sequence): the lost update is not spoiled, a lock appears at the fix, and the deadlock needs a second lock', async () => {
+    const c = await visit('/concept/concurrency-basics', /Interactive/)
+    await waitFor(() => expect(c.querySelector('.seq-svg')).not.toBeNull())
+    const msgs = () => c.querySelectorAll('.seq-msg').length
+    const node = (id: string) => c.querySelector(`[data-node="${id}"]`)!
+    expect(node('lock').classList.contains('gone')).toBe(true)
+    fireEvent.click(rail(c)[1])
+    expect(msgs()).toBe(4)
+    fireEvent.click(rail(c)[2])
+    expect(c.querySelector('.predict')).not.toBeNull()
+    expect(c.querySelector('.stage-hud')!.textContent).not.toMatch(/51/)
+    expect(c.querySelector('.seq-svg')!.textContent).not.toMatch(/51/)
+    fireEvent.click(rail(c)[3])
+    expect(c.querySelector('.stage-hud')!.textContent).toMatch(/51/)
+    fireEvent.click(rail(c)[4])
+    expect(node('lock').classList.contains('gone')).toBe(false)
+    expect(node('counter').textContent).toMatch(/counter = 52/)
+    expect(msgs()).toBe(6)
+    fireEvent.click(rail(c)[5])
+    expect(node('lockb').classList.contains('gone')).toBe(false)
+    expect(c.querySelectorAll('.seq-msg.pk-fail').length).toBe(2)               // each thread waits for the other's lock
+  })
+
+  it('production migrations (sequence): v2 is not there until the deploy, the one-step rename breaks v1, and expand keeps it working', async () => {
+    const c = await visit('/concept/prod-ops', /Interactive/)
+    await waitFor(() => expect(c.querySelector('.seq-svg')).not.toBeNull())
+    const node = (id: string) => c.querySelector(`[data-node="${id}"]`)!
+    expect(node('v2').classList.contains('gone')).toBe(true)
+    fireEvent.click(rail(c)[1])
+    expect(node('v2').classList.contains('gone')).toBe(false)
+    expect(c.querySelector('.seq-svg')!.textContent).toMatch(/column does not exist/)
+    fireEvent.click(rail(c)[2])
+    expect(c.querySelector('.seq-svg')!.textContent).toMatch(/rows, still works/)
+    fireEvent.click(rail(c)[5])
+    expect(c.querySelector('.seq-svg')!.textContent).toMatch(/DROP COLUMN total/)
+  })
+
+  it('ticket booking (sequence): the double hold is shown as a race, the lock makes Bob wait, the payment callback repeats and books once', async () => {
+    const c = await visit('/concept/lld-ticket-booking', /Interactive/)
+    await waitFor(() => expect(c.querySelector('.seq-svg')).not.toBeNull())
+    const node = (id: string) => c.querySelector(`[data-node="${id}"]`)!
+    expect(node('lock').classList.contains('gone')).toBe(true)
+    expect(node('pay').classList.contains('gone')).toBe(true)
+    fireEvent.click(rail(c)[1])
+    expect(c.querySelector('.predict')).not.toBeNull()
+    expect(c.querySelectorAll('.seq-msg').length).toBe(4)
+    fireEvent.click(rail(c)[2])
+    expect(node('lock').classList.contains('gone')).toBe(false)
+    expect(c.querySelector('.seq-svg')!.textContent).toMatch(/A2 is taken/)
+    fireEvent.click(rail(c)[5])
+    expect(node('pay').classList.contains('gone')).toBe(false)
+    expect(c.querySelector('.seq-svg')!.textContent).toMatch(/callback again: same key/)
+  })
+
+  it('JavaScript utilities (sequence): five keystrokes make five calls, debounce makes one, and the throttle question does not show its answer', async () => {
+    const c = await visit('/concept/js-utility-functions', /Interactive/)
+    await waitFor(() => expect(c.querySelector('.seq-svg')).not.toBeNull())
+    const msgs = () => c.querySelectorAll('.seq-msg').length
+    expect(msgs()).toBe(0)
+    fireEvent.click(rail(c)[1])
+    expect(msgs()).toBe(5)
+    expect(c.querySelectorAll('.seq-msg.pk-fail').length).toBe(5)               // four of them wasted
+    fireEvent.click(rail(c)[2])
+    expect(c.querySelector('.seq-svg')!.textContent).toMatch(/one call: q=react/)
+    fireEvent.click(rail(c)[3])
+    expect(c.querySelector('.predict')).not.toBeNull()
+    expect(msgs()).toBe(5)
+    expect(c.querySelector('.seq-svg')!.textContent).toMatch(/Throttle/)
+    expect(c.querySelector('.stage-hud')!.textContent).not.toMatch(/Calls out|2 of 5/)
+    fireEvent.click(rail(c)[4])
+    expect(c.querySelector('.seq-svg')!.textContent).toMatch(/from the cache/)
+  })
+
+  it('vending machine states (state diagram): Idle first, the walkthrough question is neutral, and OutOfStock is a new card in the trail', async () => {
+    const c = await visit('/concept/lld-state-machine', /Interactive/)
+    await waitFor(() => expect(c.querySelector('.arch-svg')).not.toBeNull())
+    const node = (id: string) => c.querySelector(`[data-node="${id}"]`)!
+    expect(c.querySelector('.trail')!.textContent).toMatch(/Idle/)
+    expect(node('out').classList.contains('gone')).toBe(true)
+    fireEvent.click(rail(c)[2])
+    expect(node('idle').textContent).toMatch(/every method checks/)
+    fireEvent.click(rail(c)[4])
+    expect(c.querySelector('.predict')).not.toBeNull()
+    expect(c.querySelector('.stage-canvas')!.textContent).not.toMatch(/ignored|nothing happens|invalid/i)
+    fireEvent.click(rail(c)[5])
+    expect(node('out').classList.contains('gone')).toBe(false)
+    expect(c.querySelector('.trail')!.textContent).toMatch(/OutOfStock/)
+    expect(c.querySelector('.stage-hud')!.textContent).toMatch(/OutOfStock/)
+    expect(c.querySelector('.trail .chip.bad')).toBeNull()          // entering OutOfStock is a transition, not a refused event
+  })
+
+  it('system design (architecture): the cache, replica and queue appear one at a time, and the rate is a question before it is an answer', async () => {
+    const c = await visit('/concept/system-design', /Interactive/)
+    await waitFor(() => expect(c.querySelector('.arch-svg')).not.toBeNull())
+    const node = (id: string) => c.querySelector(`[data-node="${id}"]`)!
+    expect(node('cache').classList.contains('gone')).toBe(true)
+    expect(node('q').classList.contains('gone')).toBe(true)
+    fireEvent.click(rail(c)[1])
+    expect(c.querySelector('.predict')).not.toBeNull()
+    expect(c.querySelector('.stage-hud')!.textContent).toMatch(/1,000,000/)
+    expect(c.querySelector('.stage-hud')!.textContent).not.toMatch(/about 12|about 35/)
+    fireEvent.click(rail(c)[2])
+    expect(c.querySelector('.stage-hud')!.textContent).toMatch(/about 12/)
+    fireEvent.click(rail(c)[3])
+    expect(node('cache').classList.contains('gone')).toBe(false)
+    expect(node('rep').classList.contains('gone')).toBe(false)
+    expect(node('q').classList.contains('gone')).toBe(true)
+    fireEvent.click(rail(c)[4])
+    expect(node('q').classList.contains('gone')).toBe(false)
+  })
+
+  it('web security (architecture): the attack is a red path, the parameterised query is a normal one, and the XSS question is not answered on screen', async () => {
+    const c = await visit('/concept/web-security', /Interactive/)
+    await waitFor(() => expect(c.querySelector('.arch-svg')).not.toBeNull())
+    const node = (id: string) => c.querySelector(`[data-node="${id}"]`)!
+    expect(node('bad').textContent).toMatch(/OR/)
+    expect(node('db').textContent).toMatch(/every row returned/)
+    fireEvent.click(rail(c)[1])
+    expect(node('db').textContent).toMatch(/treated as data/)
+    fireEvent.click(rail(c)[2])
+    expect(c.querySelector('.predict')).not.toBeNull()
+    expect(c.querySelector('.stage-canvas')!.textContent).not.toMatch(/escape|safe|script/i)
+    fireEvent.click(rail(c)[4])
+    expect(node('app').textContent).toMatch(/CSRF token checked/)
+  })
+
+  it('frontend testing (architecture): the end-to-end layer and the stub arrive later, and the query question is not answered on screen', async () => {
+    const c = await visit('/concept/frontend-testing', /Interactive/)
+    await waitFor(() => expect(c.querySelector('.arch-svg')).not.toBeNull())
+    const node = (id: string) => c.querySelector(`[data-node="${id}"]`)!
+    expect(node('pw').classList.contains('gone')).toBe(true)
+    expect(node('stub').classList.contains('gone')).toBe(true)
+    fireEvent.click(rail(c)[1])
+    expect(node('test').textContent).toMatch(/fails after a rename/)
+    fireEvent.click(rail(c)[3])
+    expect(c.querySelector('.predict')).not.toBeNull()
+    expect(c.querySelector('.stage-canvas')!.textContent).not.toMatch(/queryBy|findBy|throws/i)
+    fireEvent.click(rail(c)[5])
+    expect(node('pw').classList.contains('gone')).toBe(false)
+    expect(node('stub').classList.contains('gone')).toBe(true)
+    fireEvent.click(rail(c)[6])
+    expect(node('stub').classList.contains('gone')).toBe(false)
+  })
+
+  it('React state (architecture): the reducer and context arrive late, and the two-booleans question is not answered on screen', async () => {
+    const c = await visit('/concept/react-state-management', /Interactive/)
+    await waitFor(() => expect(c.querySelector('.arch-svg')).not.toBeNull())
+    const node = (id: string) => c.querySelector(`[data-node="${id}"]`)!
+    expect(node('red').classList.contains('gone')).toBe(true)
+    expect(node('ctx').classList.contains('gone')).toBe(true)
+    fireEvent.click(rail(c)[2])
+    expect(c.querySelector('.predict')).not.toBeNull()
+    expect(c.querySelector('.stage-hud')!.textContent).not.toMatch(/impossible|4 states|four/i)
+    fireEvent.click(rail(c)[7])
+    expect(node('red').classList.contains('gone')).toBe(false)
+    expect(node('ctx').classList.contains('gone')).toBe(true)
+    fireEvent.click(rail(c)[8])
+    expect(node('ctx').classList.contains('gone')).toBe(false)
+    expect(node('deep').classList.contains('gone')).toBe(false)
+  })
+
+  it('pandas ingestion (pipeline): stages finish one by one, the three questions are not answered on screen, and every stage is done at the end', async () => {
+    const c = await visit('/concept/pandas-ingestion', /Interactive/)
+    await waitFor(() => expect(c.querySelector('.arch-svg')).not.toBeNull())
+    const node = (id: string) => c.querySelector(`[data-node="${id}"]`)!
+    expect(c.querySelectorAll('.pipe .chip').length).toBe(2)                       // file and DataFrame only at first
+    expect(node('clean').classList.contains('gone')).toBe(true)
+    fireEvent.click(rail(c)[3])
+    expect(c.querySelector('.predict')).not.toBeNull()
+    expect(c.querySelector('.stage-hud')!.textContent).not.toMatch(/category|float32/i)
+    fireEvent.click(rail(c)[4])
+    expect(c.querySelector('.stage-hud')!.textContent).toMatch(/category/i)
+    fireEvent.click(rail(c)[5])
+    expect(c.querySelector('.predict')).not.toBeNull()
+    expect(node('df').textContent).toMatch(/NaN/)
+    expect(c.querySelector('.stage-canvas')!.textContent).not.toMatch(/skips|skipna/i)
+    fireEvent.click(rail(c)[6])
+    expect(c.querySelector('.predict')).not.toBeNull()
+    expect(c.querySelector('.stage-hud')!.textContent).not.toMatch(/validate/i)
+    expect(node('join').classList.contains('gone')).toBe(false)
+    fireEvent.click(rail(c)[9])
+    expect(c.querySelectorAll('.pipe .chip').length).toBe(6)
+    expect(c.querySelectorAll('.pipe .chip.st-done').length).toBe(6)
+  })
+
+  it('Spark (pipeline, partitions, cache): nothing is "run" before the action, a shuffle moves rows into one partition per key, and the cache saves the second clean', async () => {
+    const c = await visit('/concept/spark-batch', /Interactive/)
+    await waitFor(() => expect(c.querySelector('.arch-svg')).not.toBeNull())
+    expect(c.querySelectorAll('.pipe .chip').length).toBe(5)
+    expect(c.querySelectorAll('.pipe .chip.st-running').length).toBe(0)
+    expect(c.querySelector('.predict')).not.toBeNull()
+    expect(c.querySelector('.stage-hud')!.textContent).not.toMatch(/lazy|do no work/i)
+    fireEvent.click(rail(c)[1])
+    expect(c.querySelectorAll('.pipe .chip.st-running').length).toBe(5)
+    fireEvent.click(rail(c)[2])
+    expect(c.querySelectorAll('.pipe .chip.st-failed').length).toBe(2)            // the typo and the action that exposed it
+    fireEvent.click([...c.querySelectorAll<HTMLButtonElement>('.seg button')].find((b) => /shuffle/i.test(b.textContent ?? ''))!)
+    await waitFor(() => expect(c.querySelector('[data-node="n3"] .tbl-row')).not.toBeNull())
+    expect(c.querySelector('[data-node="n3"]')!.textContent).toMatch(/B/)
+  })
+
+  it('infrastructure as code (pipeline, plan table): the second apply is a question first, the state is written at apply, and drift shows as one plan row', async () => {
+    const c = await visit('/concept/infrastructure-as-code', /Interactive/)
+    await waitFor(() => expect(c.querySelector('.arch-svg')).not.toBeNull())
+    const node = (id: string) => c.querySelector(`[data-node="${id}"]`)!
+    expect(c.querySelector('.predict')).not.toBeNull()
+    expect(c.querySelector('.stage-canvas')!.textContent).not.toMatch(/no changes|nothing to do/i)
+    expect(node('st').classList.contains('gone')).toBe(true)
+    fireEvent.click(rail(c)[2])
+    expect(node('st').classList.contains('gone')).toBe(false)
+    fireEvent.click(rail(c)[3])
+    expect(c.querySelector('.stage-canvas')!.textContent).toMatch(/No changes/)
+    expect(c.querySelectorAll('.pipe .chip.st-done').length).toBe(3)
+  })
+
+  it('Python internals (default list, names, GIL): the default list grows across calls, the GIL is held by one thread at a time, and the predict steps do not give the answer away', async () => {
+    const c = await visit('/concept/python-internals', /Interactive/)
+    await waitFor(() => expect(c.querySelector('.arch-svg')).not.toBeNull())
+    const node = (id: string) => c.querySelector(`[data-node="${id}"]`)!
+    expect(c.querySelector('.predict')).not.toBeNull()
+    expect(c.querySelector('.stage-canvas')!.textContent).not.toMatch(/\[1, 2\]/)
+    expect(node('c1').classList.contains('gone')).toBe(true)
+    fireEvent.click(rail(c)[2])
+    expect(node('dflt').textContent).toMatch(/same object/)
+    expect(node('dflt').querySelectorAll('.tbl-row').length).toBe(2)
+    fireEvent.click(rail(c)[3])
+    expect(node('n1').classList.contains('gone')).toBe(false)
+  })
+
+  it('Python internals, GIL scene: one thread holds the lock, the others are blocked, and an I/O wait hands it over', async () => {
+    const c = await visit('/concept/python-internals', /Interactive/)
+    await waitFor(() => expect(c.querySelector('.arch-svg')).not.toBeNull())
+    fireEvent.click([...c.querySelectorAll<HTMLButtonElement>('.seg button')].find((b) => /GIL/.test(b.textContent ?? ''))!)
+    await waitFor(() => expect(c.querySelector('.seq-svg')).not.toBeNull())
+    const msgs = () => c.querySelectorAll('.seq-msg').length
+    expect(c.querySelector('.predict')).not.toBeNull()
+    expect(msgs()).toBe(3)
+    expect(c.querySelectorAll('.seq-msg.pk-fail').length).toBe(2)                 // two threads waiting for the GIL
+    fireEvent.click(rail(c)[1])
+    expect(c.querySelector('.stage-hud')!.textContent).toMatch(/Thread 2/)
+    expect(msgs()).toBe(3)
+    fireEvent.click(rail(c)[2])
+    expect(msgs()).toBe(4)
+  })
+
+  it('indexing (B-tree cards): the tree appears at the index step, one leaf is read, a composite question has no answer on screen, and writes touch every index', async () => {
+    const c = await visit('/concept/indexing', /Interactive/)
+    await waitFor(() => expect(c.querySelector('.arch-svg')).not.toBeNull())
+    const node = (id: string) => c.querySelector(`[data-node="${id}"]`)!
+    const hud = () => c.querySelector('.stage-hud')?.textContent ?? ''
+    expect(node('root').classList.contains('gone')).toBe(true)
+    expect(node('table').querySelectorAll('.tbl-row.op-read').length).toBe(4)                  // no index: every row is read
+    fireEvent.click(rail(c)[1])
+    expect(node('root').classList.contains('gone')).toBe(false)
+    expect(node('l1').classList.contains('as-dim')).toBe(true)
+    expect(node('l2').classList.contains('as-dim')).toBe(false)
+    expect(node('table').textContent).toMatch(/about 50 rows/)
+    fireEvent.click(rail(c)[2])
+    expect(c.querySelector('.predict')).not.toBeNull()
+    expect(hud()).not.toMatch(/about 50/)
+    fireEvent.click(rail(c)[3])
+    expect(hud()).toMatch(/10,000,000/)
+    fireEvent.click(rail(c)[4])
+    expect(node('l1').textContent).toMatch(/Partial index/)
+    expect(node('l3').textContent).toMatch(/Covering index/)
+    fireEvent.click(rail(c)[5])
+    expect(node('root').textContent).toMatch(/also updated/)
+    expect(node('l2').textContent).toMatch(/also updated/)
+  })
+
+  it('parking lot (class cards): classes appear as the nouns are found, the unpark question is not answered, trucks are data, and the double booking is red', async () => {
+    const c = await visit('/concept/lld-parking-lot', /Interactive/)
+    await waitFor(() => expect(c.querySelector('.arch-svg')).not.toBeNull())
+    const node = (id: string) => c.querySelector(`[data-node="${id}"]`)!
+    expect(node('lot').classList.contains('arch-class')).toBe(true)
+    expect(node('spot').classList.contains('gone')).toBe(true)
+    expect(node('lot').querySelectorAll('.cls-row').length).toBe(2)
+    fireEvent.click(rail(c)[1])
+    expect(node('spot').classList.contains('gone')).toBe(false)
+    expect(node('lot').querySelectorAll('.cls-row.op-insert').length).toBe(1)
+    fireEvent.click(rail(c)[2])
+    expect(node('tick').classList.contains('gone')).toBe(false)
+    expect(node('price').classList.contains('gone')).toBe(true)
+    fireEvent.click(rail(c)[3])
+    expect(c.querySelector('.predict')).not.toBeNull()
+    expect(c.querySelector('.stage-canvas')!.textContent).not.toMatch(/already used|raise/i)
+    fireEvent.click(rail(c)[4])
+    expect(node('price').textContent).toMatch(/«interface»/)
+    expect(node('rate').classList.contains('gone')).toBe(false)
+    fireEvent.click(rail(c)[5])
+    expect(node('spot').textContent).toMatch(/TRUCK/)
+    fireEvent.click(rail(c)[6])
+    expect(node('spot').classList.contains('as-hot')).toBe(true)
+  })
+
+  it('elevator (state cards): the cars appear as they are introduced, the stop question is not answered, the car modes get a state trail and the lock arrives last', async () => {
+    const c = await visit('/concept/lld-elevator', /Interactive/)
+    await waitFor(() => expect(c.querySelector('.arch-svg')).not.toBeNull())
+    const node = (id: string) => c.querySelector(`[data-node="${id}"]`)!
+    expect(node('btn').classList.contains('gone')).toBe(false)
+    expect(node('ctl').classList.contains('gone')).toBe(true)
+    fireEvent.click(rail(c)[1])
+    expect(node('ctl').classList.contains('gone')).toBe(false)
+    fireEvent.click(rail(c)[2])
+    expect(c.querySelector('.predict')).not.toBeNull()
+    expect(node('e2').classList.contains('gone')).toBe(true)
+    fireEvent.click(rail(c)[3])
+    expect(node('e2').classList.contains('gone')).toBe(false)
+    expect(node('idle').classList.contains('gone')).toBe(true)
+    fireEvent.click(rail(c)[4])
+    expect(node('btn').classList.contains('gone')).toBe(true)
+    expect(node('idle').classList.contains('gone')).toBe(false)
+    expect([...c.querySelectorAll('.trail li.chip')].map((e) => e.textContent)).toEqual(['Idle'])
+    expect(node('lock').classList.contains('gone')).toBe(true)
+    fireEvent.click(rail(c)[5])
+    expect(node('lock').classList.contains('gone')).toBe(false)
+    expect(node('oos').classList.contains('as-hot')).toBe(true)
+  })
+
+  it('splitwise (table cards): the money tables fill in step by step, the whole-cent question is not answered, and the pipeline strip ends all done', async () => {
+    const c = await visit('/concept/lld-splitwise', /Interactive/)
+    await waitFor(() => expect(c.querySelector('.arch-svg')).not.toBeNull())
+    const node = (id: string) => c.querySelector(`[data-node="${id}"]`)!
+    const stages = () => [...c.querySelectorAll('.pipe .chip')].map((e) => e.className)
+    expect(node('exp').querySelectorAll('.tbl-row').length).toBe(1)
+    expect(node('strat').classList.contains('gone')).toBe(true)
+    fireEvent.click(rail(c)[2])
+    expect(c.querySelector('.predict')).not.toBeNull()
+    expect(c.querySelector('.stage-canvas')!.textContent).not.toMatch(/34, 33/)
+    fireEvent.click(rail(c)[3])
+    expect(node('ledger').querySelectorAll('.tbl-row.op-insert').length).toBe(3)
+    expect(node('strat').textContent).toMatch(/34, 33, 33/)
+    fireEvent.click(rail(c)[4])
+    expect(node('pay').querySelectorAll('.tbl-row').length).toBe(2)
+    fireEvent.click(rail(c)[5])
+    expect(stages().length).toBe(5)
+    expect(stages().every((s) => s.includes('st-done'))).toBe(true)
+  })
+
+  it('design patterns (class cards): the five patterns open and close the lesson, each pattern gets its own cards, and the fourth-subscriber question is not answered', async () => {
+    const c = await visit('/concept/design-patterns', /Interactive/)
+    await waitFor(() => expect(c.querySelector('.arch-svg')).not.toBeNull())
+    const node = (id: string) => c.querySelector(`[data-node="${id}"]`)!
+    for (let k = 0; k < 5; k++) expect(node(`p${k}`).classList.contains('gone'), `p${k}`).toBe(false)
+    expect(node('sc').classList.contains('gone')).toBe(true)
+    fireEvent.click(rail(c)[1])
+    expect(node('sc').classList.contains('gone')).toBe(false)
+    expect(node('p0').classList.contains('gone')).toBe(true)
+    fireEvent.click(rail(c)[3])
+    for (const id of ['pub', 's1', 's2', 's3']) expect(node(id).classList.contains('gone'), id).toBe(false)
+    fireEvent.click(rail(c)[4])
+    expect(c.querySelector('.predict')).not.toBeNull()
+    expect(c.querySelector('[data-node="s4"]')).toBeNull()
+    fireEvent.click(rail(c)[6])
+    expect(node('g2').textContent).toMatch(/A's change/)
+    fireEvent.click(rail(c)[7])
+    expect(node('r0').classList.contains('gone')).toBe(false)
+    expect(node('sg').classList.contains('gone')).toBe(true)
+  })
+
+  it('Django model design (class cards): the model grows a field per step, the through model and rules arrive, and only the inheritance step shows the three kinds', async () => {
+    const c = await visit('/concept/django-model-design', /Interactive/)
+    await waitFor(() => expect(c.querySelector('.arch-svg')).not.toBeNull())
+    const node = (id: string) => c.querySelector(`[data-node="${id}"]`)!
+    expect(node('cls').classList.contains('arch-class')).toBe(true)
+    expect(node('author').classList.contains('gone')).toBe(true)
+    fireEvent.click(rail(c)[1])
+    expect(c.querySelector('.predict')).not.toBeNull()
+    expect(node('cls').textContent).toMatch(/subtitle/)
+    expect(node('form').classList.contains('gone')).toBe(false)
+    fireEvent.click(rail(c)[2])
+    expect(node('credit').textContent).toMatch(/UniqueConstraint/)
+    expect(node('form').classList.contains('gone')).toBe(true)
+    fireEvent.click(rail(c)[3])
+    expect(node('meta').classList.contains('gone')).toBe(false)
+    fireEvent.click(rail(c)[4])
+    expect(c.querySelector('.predict')).not.toBeNull()
+    for (const id of ['ab', 'mt', 'px']) expect(node(id).classList.contains('gone'), id).toBe(false)
+    expect(node('author').classList.contains('gone')).toBe(true)
+    fireEvent.click(rail(c)[5])
+    expect(node('qs').classList.contains('gone')).toBe(false)
+    expect(node('px').classList.contains('gone')).toBe(true)
+  })
+
   it('on a phone-width screen an architecture diagram stacks into one column instead of scrolling sideways', async () => {
     const real = window.matchMedia
     window.matchMedia = ((q: string) => ({ matches: /max-width: 760px/.test(q), media: q, addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {}, onchange: null, dispatchEvent: () => false })) as unknown as typeof window.matchMedia
