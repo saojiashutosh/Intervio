@@ -12,8 +12,8 @@ Reference look: the flat architecture view (`scene.arch`, drawn by `ArchViz.tsx`
 | Class | Lessons |
 |---|---|
 | Correct as is (keep) | 108 |
-| Already compliant | 101 |
-| Needs visual migration | 11 |
+| Already compliant | 104 |
+| Needs visual migration | 8 |
 
 ## By domain
 
@@ -23,11 +23,11 @@ Reference look: the flat architecture view (`scene.arch`, drawn by `ArchViz.tsx`
 | data | 6 | 4 | 0 | 2 |
 | database | 21 | 20 | 0 | 1 |
 | delivery | 4 | 3 | 0 | 1 |
-| devops | 3 | 1 | 2 | 0 |
+| devops | 3 | 2 | 1 | 0 |
 | dsa | 100 | 0 | 0 | 100 |
-| frontend | 9 | 5 | 3 | 1 |
+| frontend | 9 | 6 | 2 | 1 |
 | lld | 9 | 8 | 0 | 1 |
-| ml | 8 | 7 | 1 | 0 |
+| ml | 8 | 8 | 0 | 0 |
 | python-django | 13 | 12 | 0 | 1 |
 | swe-core | 4 | 0 | 4 | 0 |
 | system-design | 39 | 38 | 0 | 1 |
@@ -92,7 +92,7 @@ Reference look: the flat architecture view (`scene.arch`, drawn by `ArchViz.tsx`
 | Lesson | Title | Scene views | Steps | Class | Priority | Complexity | Fits view | Recommended |
 |---|---|---|---|---|---|---|---|---|
 | `observability-slos` | Observability, SLIs, SLOs and Error Budgets | iso 3 | 12 | Needs visual migration | P3 | Medium | Chart (not built) | Gauge and budget chart; decision tree for what pages a human |
-| `incident-management` | Incident Management and Blameless Postmortems | iso 2 | 9 | Needs visual migration | P3 | Medium | SequenceView | Timeline: detect, declare, roles, mitigate, resolve, postmortem |
+| `incident-management` | Incident Management and Blameless Postmortems | arch 2 | 9 | Already compliant | Done | Medium | Architecture (ArchViz) | Phase 4E P3: six-stage timeline strip with checklist and roles tables; blame versus blameless cards |
 | `infrastructure-as-code` | Infrastructure as Code with Terraform | arch 3 | 11 | Already compliant | Done | Medium | done | Done in 4E: PipelineView, declarative versus script, drift plan table |
 
 ## dsa (100)
@@ -205,7 +205,7 @@ Reference look: the flat architecture view (`scene.arch`, drawn by `ArchViz.tsx`
 | Lesson | Title | Scene views | Steps | Class | Priority | Complexity | Fits view | Recommended |
 |---|---|---|---|---|---|---|---|---|
 | `react-rendering` | React: Rendering, State Snapshots, Keys and Effects | arch 3 | 12 | Already compliant | Done | Medium | Architecture (ArchViz) | Phase 4E P3: trigger, render, commit strip; update-queue table; keys as two table cards |
-| `web-performance-a11y` | Web Performance and Accessibility | iso 2 | 9 | Needs visual migration | P3 | Medium | SequenceView | Keep; add a timeline for the vitals |
+| `web-performance-a11y` | Web Performance and Accessibility | arch 2 | 9 | Already compliant | Done | Medium | Architecture (ArchViz) | Phase 4E P3: vitals as table cards with before and after rows; keyboard and semantics tables |
 | `ui-coding-components` | UI Coding Round: Autocomplete, Modal, Tabs | iso 1 | 9 | Needs visual migration | P3 | Medium | Keep or step strip | Step-card strip |
 | `css-layout-responsive` | CSS Layout: Box Model, Flexbox, Grid, Responsive | iso 1 | 10 | Needs visual migration | P3 | Medium | Unchanged (decision) | Left unchanged by decision (Phase 4E): cubes stay; no one-off box-model component |
 | `js-utility-functions` | JavaScript Utility Functions: Debounce, Throttle, Promises | seq 1 | 8 | Already compliant | Done | Low | done | Done in 4E: SequenceView (keystrokes, timer, API call) |
@@ -235,7 +235,7 @@ Reference look: the flat architecture view (`scene.arch`, drawn by `ArchViz.tsx`
 | `ml-fundamentals` | ML Fundamentals: Splits, Overfitting, Leakage and Metrics | chart 1, arch 2 | 12 | Already compliant | Done | Medium | ChartView + Architecture | Phase 4E: curves chart, confusion-matrix table card, leakage pipeline |
 | `ml-generalization-regularization` | Generalization, Cross-Validation and Regularization | chart 1 | 9 | Already compliant | Done | Medium | ChartView | Phase 4E: ChartView (train/validation curves, folds, ridge and lasso) with pipeline strip |
 | `ml-metrics-experimentation` | ML Metrics and A/B Testing | chart 1 | 10 | Already compliant | Done | Medium | ChartView | Phase 4E: ChartView (score densities, ROC, p-value path, peeking) with pipeline strip |
-| `ml-system-design` | ML System Design Interviews | iso 2 | 9 | Needs visual migration | P3 | Medium | SequenceView | Process timeline: train, validate, test split; threshold from costs |
+| `ml-system-design` | ML System Design Interviews | arch 2 | 9 | Already compliant | Done | Medium | Architecture (ArchViz) | Phase 4E P3: five-stage strip with one detail table per stage; threshold table per setting |
 | `ml-production` | ML in Production: Skew, Drift, Monitoring and Rollback | arch 3 | 12 | Already compliant | Done | Medium | done | Done in 4D: ArchViz (3 scenes: skew, drift with monitor table, rollout) |
 | `llm-system-design` | Design an LLM Application (RAG, Evals, Cost) | arch 1 | 10 | Already compliant | Done | Medium | done | Done in 4D: ArchViz + chunk index table (RAG, guardrails, evals) |
 | `recommender-system-design` | Design a Recommender System | arch 1 | 9 | Already compliant | Done | Medium | done | Done in 4D: ArchViz (three-stage funnel and feedback loop) |
