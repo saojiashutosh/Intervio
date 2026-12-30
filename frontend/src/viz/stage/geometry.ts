@@ -6,9 +6,9 @@ export const UY = 32
 export const iso = (x: number, y: number, z = 0) => ({ x: (x - y) * UX, y: (x + y) * UY - z })
 
 /** Height (px) of each node shape above the floor. */
-export const HEIGHT: Record<NodeKind, number> = { cube: 52, db: 46, crowd: 12, device: 30, dot: 12, zone: 0, ring: 0 }
+export const HEIGHT: Record<NodeKind, number> = { cube: 52, db: 46, crowd: 12, device: 30, dot: 12, zone: 0, ring: 0, table: 46, class: 46 }
 /** How far a link stops short of the node centre so arrowheads stay visible. */
-export const RADIUS: Record<NodeKind, number> = { cube: 60, db: 50, crowd: 58, device: 48, dot: 13, zone: 0, ring: 0 }
+export const RADIUS: Record<NodeKind, number> = { cube: 60, db: 50, crowd: 58, device: 48, dot: 13, zone: 0, ring: 0, table: 50, class: 50 }
 /** Cube nodes can take another shape through their icon: a flat array cell, a stack plate or a round tree/graph node. */
 export const SHAPES: Record<string, { h: number; radius: number; ext: { l: number; r: number; t: number; b: number } }> = {
   cell: { h: 18, radius: 46, ext: { l: 50, r: 50, t: 18 + 24 + 16, b: 30 } },
