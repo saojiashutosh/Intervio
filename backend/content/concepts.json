@@ -47924,84 +47924,141 @@
           {
             "id": "html",
             "kind": "cube",
-            "x": -2.991,
-            "y": 4.866,
-            "label": "HTML",
+            "x": 1.3,
+            "y": 3.2,
+            "label": "HTML\nthe page",
             "icon": "file",
-            "tone": "blue"
+            "tone": "blue",
+            "w": 190
           },
           {
             "id": "img",
             "kind": "cube",
-            "x": -2.946,
-            "y": 0.446,
-            "label": "hero image",
+            "x": 4.7,
+            "y": 1.3,
+            "label": "Hero image\nthe largest element",
             "icon": "cloud",
-            "tone": "orange"
+            "tone": "orange",
+            "from": 1,
+            "w": 230
           },
           {
             "id": "js",
             "kind": "cube",
-            "x": 1.429,
-            "y": 4.821,
-            "label": "JavaScript",
+            "x": 4.7,
+            "y": 5.1,
+            "label": "JavaScript\nclick handlers",
             "icon": "gear",
-            "tone": "blue"
+            "tone": "purple",
+            "from": 3,
+            "w": 220
           },
           {
             "id": "lcp",
-            "kind": "cube",
-            "x": -0.089,
-            "y": -2.411,
-            "label": "LCP\n(loading)",
+            "kind": "table",
+            "x": 8.4,
+            "y": 1.3,
+            "label": "LCP\nloading",
             "icon": "gauge",
-            "tone": "teal"
-          },
-          {
-            "id": "inp",
-            "kind": "cube",
-            "x": 4.286,
-            "y": 1.964,
-            "label": "INP\n(interaction)",
-            "icon": "gauge",
-            "tone": "teal"
+            "tone": "blue",
+            "table": {
+              "cols": [
+                "",
+                "value"
+              ],
+              "rows": [
+                {
+                  "id": "t",
+                  "cells": [
+                    "good target",
+                    "within 2.5 s"
+                  ]
+                }
+              ]
+            },
+            "w": 290
           },
           {
             "id": "cls",
-            "kind": "cube",
-            "x": 4.509,
-            "y": -2.634,
-            "label": "CLS\n(stability)",
+            "kind": "table",
+            "x": 8.4,
+            "y": 3.2,
+            "label": "CLS\nstability",
             "icon": "gauge",
-            "tone": "teal"
+            "tone": "blue",
+            "table": {
+              "cols": [
+                "",
+                "value"
+              ],
+              "rows": [
+                {
+                  "id": "t",
+                  "cells": [
+                    "good target",
+                    "0.1 or less"
+                  ]
+                }
+              ]
+            },
+            "w": 290
+          },
+          {
+            "id": "inp",
+            "kind": "table",
+            "x": 8.4,
+            "y": 5.1,
+            "label": "INP\ninteraction",
+            "icon": "gauge",
+            "tone": "blue",
+            "table": {
+              "cols": [
+                "",
+                "value"
+              ],
+              "rows": [
+                {
+                  "id": "t",
+                  "cells": [
+                    "good target",
+                    "200 ms or less"
+                  ]
+                }
+              ]
+            },
+            "w": 290
           }
         ],
         "links": [
           {
             "a": "html",
             "b": "img",
-            "dir": "to"
+            "dir": "to",
+            "from": 1
           },
           {
             "a": "html",
             "b": "js",
-            "dir": "to"
+            "dir": "to",
+            "from": 3
           },
           {
             "a": "img",
             "b": "lcp",
-            "dir": "to"
+            "dir": "to",
+            "from": 1
           },
           {
             "a": "js",
             "b": "inp",
-            "dir": "to"
+            "dir": "to",
+            "from": 3
           },
           {
-            "a": "html",
+            "a": "img",
             "b": "cls",
             "dir": "to",
-            "dash": true
+            "from": 4
           }
         ],
         "steps": [
@@ -48039,26 +48096,57 @@
               "why": "LCP measures loading performance: how soon the largest content element appears. web.dev's good target is within 2.5 seconds."
             },
             "set": {
-              "lcp": {
-                "pill": {
-                  "text": "how fast is it loaded?",
-                  "tone": "teal",
-                  "icon": "clock"
-                }
+              "html": {
+                "status": "ok",
+                "pill": null
               },
-              "inp": {
+              "lcp": {
+                "status": "live",
                 "pill": {
-                  "text": "how fast does it react?",
-                  "tone": "teal",
-                  "icon": "bolt"
-                }
+                  "text": "how fast",
+                  "tone": "blue"
+                },
+                "rows": [
+                  {
+                    "id": "t",
+                    "cells": [
+                      "good target",
+                      "within 2.5 s"
+                    ]
+                  }
+                ]
               },
               "cls": {
+                "status": "live",
                 "pill": {
-                  "text": "does it stay still?",
-                  "tone": "teal",
-                  "icon": "lock"
-                }
+                  "text": "does it jump",
+                  "tone": "blue"
+                },
+                "rows": [
+                  {
+                    "id": "t",
+                    "cells": [
+                      "good target",
+                      "0.1 or less"
+                    ]
+                  }
+                ]
+              },
+              "inp": {
+                "status": "live",
+                "pill": {
+                  "text": "how responsive",
+                  "tone": "blue"
+                },
+                "rows": [
+                  {
+                    "id": "t",
+                    "cells": [
+                      "good target",
+                      "200 ms or less"
+                    ]
+                  }
+                ]
               }
             },
             "hud": [
@@ -48066,6 +48154,12 @@
                 "k": "three questions",
                 "v": "loading, interaction, stability"
               }
+            ],
+            "flows": [],
+            "look": [
+              "Each metric answers one question about the experience.",
+              "Loading, interaction and stability.",
+              "A page passes only if it meets all three at the 75th percentile."
             ]
           },
           {
@@ -48085,17 +48179,53 @@
               ]
             },
             "set": {
+              "html": {
+                "status": "ok",
+                "pill": null
+              },
               "img": {
                 "status": "hot",
                 "pill": {
-                  "text": "a 3 MB hero image is the LCP",
+                  "text": "2.2 MB, loads late",
                   "tone": "red",
                   "icon": "alert"
                 }
               },
               "lcp": {
-                "load": 85,
-                "status": "hot"
+                "status": "hot",
+                "pill": {
+                  "text": "too slow",
+                  "tone": "red",
+                  "icon": "alert"
+                },
+                "rows": [
+                  {
+                    "id": "t",
+                    "cells": [
+                      "good target",
+                      "within 2.5 s"
+                    ]
+                  },
+                  {
+                    "id": "n",
+                    "cells": [
+                      "now",
+                      "4.1 s"
+                    ],
+                    "op": "update",
+                    "hot": [
+                      1
+                    ]
+                  }
+                ]
+              },
+              "cls": {
+                "status": "dim",
+                "pill": null
+              },
+              "inp": {
+                "status": "dim",
+                "pill": null
               }
             },
             "flows": [
@@ -48106,7 +48236,7 @@
                   "lcp"
                 ],
                 "kind": "request",
-                "n": 3
+                "n": 1
               }
             ],
             "hud": [
@@ -48115,6 +48245,11 @@
                 "v": "find the cause first",
                 "tone": "warn"
               }
+            ],
+            "look": [
+              "A 2.2 MB hero image is the largest element and it loads late.",
+              "Find the cause before changing anything.",
+              "LCP is 4.1 s against a 2.5 s target."
             ]
           },
           {
@@ -48139,17 +48274,50 @@
               ]
             },
             "set": {
-              "img": {
+              "html": {
                 "status": "ok",
+                "pill": null
+              },
+              "img": {
+                "status": "live",
                 "pill": {
-                  "text": "compressed + preloaded",
+                  "text": "180 KB, right size",
                   "tone": "green",
                   "icon": "check"
                 }
               },
               "lcp": {
-                "load": 30,
-                "status": "ok"
+                "status": "ok",
+                "pill": {
+                  "text": "1.9 s",
+                  "tone": "green",
+                  "icon": "check"
+                },
+                "rows": [
+                  {
+                    "id": "t",
+                    "cells": [
+                      "good target",
+                      "within 2.5 s"
+                    ]
+                  },
+                  {
+                    "id": "n",
+                    "cells": [
+                      "now",
+                      "1.9 s"
+                    ],
+                    "op": "update"
+                  }
+                ]
+              },
+              "cls": {
+                "status": "dim",
+                "pill": null
+              },
+              "inp": {
+                "status": "dim",
+                "pill": null
               }
             },
             "hud": [
@@ -48158,6 +48326,12 @@
                 "v": "measure again",
                 "tone": "good"
               }
+            ],
+            "flows": [],
+            "look": [
+              "Resize and compress the image, and ask for it early.",
+              "Change one thing at a time so you know what helped.",
+              "Measure again: 1.9 s."
             ]
           },
           {
@@ -48180,17 +48354,85 @@
               ]
             },
             "set": {
+              "html": {
+                "status": "ok",
+                "pill": null
+              },
+              "img": {
+                "status": "ok",
+                "pill": null
+              },
               "js": {
                 "status": "hot",
                 "pill": {
-                  "text": "long task blocks the main thread",
+                  "text": "one 400 ms loop",
                   "tone": "red",
                   "icon": "alert"
                 }
               },
+              "lcp": {
+                "status": "ok",
+                "pill": {
+                  "text": "1.9 s",
+                  "tone": "green",
+                  "icon": "check"
+                },
+                "rows": [
+                  {
+                    "id": "t",
+                    "cells": [
+                      "good target",
+                      "within 2.5 s"
+                    ]
+                  },
+                  {
+                    "id": "n",
+                    "cells": [
+                      "now",
+                      "1.9 s"
+                    ]
+                  }
+                ]
+              },
+              "cls": {
+                "status": "dim",
+                "pill": null
+              },
               "inp": {
-                "load": 80,
-                "status": "hot"
+                "status": "hot",
+                "pill": {
+                  "text": "about 420 ms",
+                  "tone": "red",
+                  "icon": "alert"
+                },
+                "rows": [
+                  {
+                    "id": "t",
+                    "cells": [
+                      "good target",
+                      "200 ms or less"
+                    ]
+                  },
+                  {
+                    "id": "a",
+                    "cells": [
+                      "one 400 ms loop",
+                      "about 420 ms"
+                    ],
+                    "op": "update",
+                    "hot": [
+                      1
+                    ]
+                  },
+                  {
+                    "id": "b",
+                    "cells": [
+                      "chunks that yield",
+                      "about 90 ms"
+                    ],
+                    "op": "insert"
+                  }
+                ]
               }
             },
             "flows": [
@@ -48200,7 +48442,7 @@
                   "inp"
                 ],
                 "kind": "fail",
-                "n": 3
+                "n": 1
               }
             ],
             "hud": [
@@ -48209,6 +48451,11 @@
                 "v": "the main thread free",
                 "tone": "warn"
               }
+            ],
+            "look": [
+              "A click handler that runs a 400 ms loop delays the next paint.",
+              "Split the work into chunks that yield.",
+              "The response drops to about 90 ms, under the target."
             ]
           },
           {
@@ -48231,20 +48478,111 @@
               ]
             },
             "set": {
-              "js": {
-                "status": null,
+              "html": {
+                "status": "ok",
                 "pill": null
               },
-              "inp": {
-                "load": 25,
-                "status": "ok"
-              },
-              "cls": {
+              "img": {
+                "status": "live",
                 "pill": {
-                  "text": "reserve space: width and height",
+                  "text": "reserve its space",
+                  "tone": "green"
+                }
+              },
+              "js": {
+                "status": "ok",
+                "pill": null
+              },
+              "lcp": {
+                "status": "ok",
+                "pill": {
+                  "text": "1.9 s",
                   "tone": "green",
                   "icon": "check"
-                }
+                },
+                "rows": [
+                  {
+                    "id": "t",
+                    "cells": [
+                      "good target",
+                      "within 2.5 s"
+                    ]
+                  },
+                  {
+                    "id": "n",
+                    "cells": [
+                      "now",
+                      "1.9 s"
+                    ]
+                  }
+                ]
+              },
+              "cls": {
+                "status": "hot",
+                "pill": {
+                  "text": "0.31, text jumps",
+                  "tone": "red",
+                  "icon": "alert"
+                },
+                "rows": [
+                  {
+                    "id": "t",
+                    "cells": [
+                      "good target",
+                      "0.1 or less"
+                    ]
+                  },
+                  {
+                    "id": "a",
+                    "cells": [
+                      "no width/height",
+                      "0.31"
+                    ],
+                    "op": "update",
+                    "hot": [
+                      1
+                    ]
+                  },
+                  {
+                    "id": "b",
+                    "cells": [
+                      "width and height set",
+                      "0.00"
+                    ],
+                    "op": "insert"
+                  }
+                ]
+              },
+              "inp": {
+                "status": "ok",
+                "pill": {
+                  "text": "90 ms",
+                  "tone": "green",
+                  "icon": "check"
+                },
+                "rows": [
+                  {
+                    "id": "t",
+                    "cells": [
+                      "good target",
+                      "200 ms or less"
+                    ]
+                  },
+                  {
+                    "id": "a",
+                    "cells": [
+                      "one 400 ms loop",
+                      "about 420 ms"
+                    ]
+                  },
+                  {
+                    "id": "b",
+                    "cells": [
+                      "chunks that yield",
+                      "about 90 ms"
+                    ]
+                  }
+                ]
               }
             },
             "hud": [
@@ -48253,9 +48591,34 @@
                 "v": "reserve space for images and ads",
                 "tone": "good"
               }
+            ],
+            "flows": [
+              {
+                "path": [
+                  "img",
+                  "cls"
+                ],
+                "kind": "request",
+                "n": 1
+              }
+            ],
+            "look": [
+              "An ad or image that loads late pushes the text down.",
+              "Setting width and height reserves the space from the start.",
+              "CLS goes from 0.31 to 0.00."
             ]
           }
-        ]
+        ],
+        "arch": {
+          "order": [
+            "html",
+            "img",
+            "js",
+            "lcp",
+            "cls",
+            "inp"
+          ]
+        }
       },
       {
         "kind": "stage",
@@ -48293,38 +48656,182 @@
           {
             "id": "n0",
             "kind": "cube",
-            "x": -2.902,
-            "y": 1.652,
+            "x": 1.3,
+            "y": 2.6,
             "label": "Search",
-            "icon": "gear",
-            "tone": "blue"
+            "icon": "search",
+            "tone": "blue",
+            "w": 170
           },
           {
             "id": "n1",
             "kind": "cube",
-            "x": -0.212,
-            "y": 1.306,
+            "x": 3.9,
+            "y": 1.3,
             "label": "Menu",
-            "icon": "gear",
-            "tone": "blue"
+            "icon": "menu",
+            "tone": "blue",
+            "w": 170
           },
           {
             "id": "n2",
             "kind": "cube",
-            "x": 0.134,
-            "y": -1.384,
+            "x": 6.5,
+            "y": 2.6,
             "label": "Save",
-            "icon": "gear",
-            "tone": "blue"
+            "icon": "file",
+            "tone": "blue",
+            "w": 190
           },
           {
             "id": "n3",
             "kind": "cube",
-            "x": 2.824,
-            "y": -1.73,
+            "x": 9.1,
+            "y": 1.3,
             "label": "Delete",
-            "icon": "gear",
-            "tone": "blue"
+            "icon": "x",
+            "tone": "blue",
+            "w": 170
+          },
+          {
+            "id": "t1",
+            "kind": "table",
+            "x": 5.2,
+            "y": 4.7,
+            "label": "<div onclick> vs <button>\nwhat each one gives you",
+            "icon": "terminal",
+            "tone": "orange",
+            "from": 1,
+            "until": 1,
+            "table": {
+              "cols": [
+                "behavior",
+                "div",
+                "button"
+              ],
+              "rows": [
+                {
+                  "id": "b1",
+                  "cells": [
+                    "Reachable with Tab",
+                    "no",
+                    "yes"
+                  ]
+                },
+                {
+                  "id": "b2",
+                  "cells": [
+                    "Enter / Space activates it",
+                    "no",
+                    "yes"
+                  ]
+                },
+                {
+                  "id": "b3",
+                  "cells": [
+                    "Announced as a button",
+                    "no",
+                    "yes"
+                  ]
+                }
+              ]
+            },
+            "w": 450
+          },
+          {
+            "id": "t2",
+            "kind": "table",
+            "x": 5.2,
+            "y": 4.7,
+            "label": "Labels and alternatives\nis it accessible?",
+            "icon": "eye",
+            "tone": "green",
+            "from": 2,
+            "until": 2,
+            "table": {
+              "cols": [
+                "element",
+                "accessible?"
+              ],
+              "rows": [
+                {
+                  "id": "e1",
+                  "cells": [
+                    "input with no label",
+                    "no"
+                  ]
+                },
+                {
+                  "id": "e2",
+                  "cells": [
+                    "label for= the input",
+                    "yes"
+                  ]
+                },
+                {
+                  "id": "e3",
+                  "cells": [
+                    "img alt=\"\" (decorative)",
+                    "yes, skipped"
+                  ]
+                },
+                {
+                  "id": "e4",
+                  "cells": [
+                    "icon button, no name",
+                    "no"
+                  ]
+                }
+              ]
+            },
+            "w": 420
+          },
+          {
+            "id": "t3",
+            "kind": "table",
+            "x": 5.2,
+            "y": 4.7,
+            "label": "The four principles\nuse as a checklist",
+            "icon": "check",
+            "tone": "purple",
+            "from": 3,
+            "table": {
+              "cols": [
+                "principle",
+                "ask"
+              ],
+              "rows": [
+                {
+                  "id": "p1",
+                  "cells": [
+                    "Perceivable",
+                    "Can everyone perceive it?"
+                  ]
+                },
+                {
+                  "id": "p2",
+                  "cells": [
+                    "Operable",
+                    "Can everyone use it?"
+                  ]
+                },
+                {
+                  "id": "p3",
+                  "cells": [
+                    "Understandable",
+                    "Is it predictable?"
+                  ]
+                },
+                {
+                  "id": "p4",
+                  "cells": [
+                    "Robust",
+                    "Works with assistive tech?"
+                  ]
+                }
+              ]
+            },
+            "w": 480
           }
         ],
         "links": [
@@ -48362,21 +48869,42 @@
             "set": {
               "n0": {
                 "status": "live",
-                "tone": "orange"
+                "pill": {
+                  "text": "focus ring visible",
+                  "tone": "green",
+                  "icon": "check"
+                }
               },
               "n1": {
-                "status": "dim",
-                "tone": "blue"
+                "status": "ok",
+                "pill": null
               },
               "n2": {
-                "status": "dim",
-                "tone": "blue"
+                "status": "ok",
+                "pill": null
               },
               "n3": {
-                "status": "dim",
-                "tone": "blue"
+                "status": "ok",
+                "pill": null
               }
-            }
+            },
+            "flows": [
+              {
+                "path": [
+                  "n0",
+                  "n1",
+                  "n2",
+                  "n3"
+                ],
+                "kind": "request",
+                "n": 1
+              }
+            ],
+            "look": [
+              "Press Tab: focus moves through every control in a sensible order.",
+              "You can always see where it is.",
+              "Try the whole page without a mouse."
+            ]
           },
           {
             "title": "A div that looks like a button",
@@ -48399,14 +48927,64 @@
               ]
             },
             "set": {
+              "n0": {
+                "status": "ok",
+                "pill": null
+              },
               "n1": {
                 "status": "hot",
-                "tone": "red",
                 "pill": {
-                  "text": "a div: no focus",
+                  "text": "div: Tab skips it",
                   "tone": "red",
                   "icon": "alert"
                 }
+              },
+              "n2": {
+                "status": "ok",
+                "pill": null
+              },
+              "n3": {
+                "status": "ok",
+                "pill": null
+              },
+              "t1": {
+                "status": "ok",
+                "pill": null,
+                "rows": [
+                  {
+                    "id": "b1",
+                    "cells": [
+                      "Reachable with Tab",
+                      "no",
+                      "yes"
+                    ],
+                    "hot": [
+                      1
+                    ]
+                  },
+                  {
+                    "id": "b2",
+                    "cells": [
+                      "Enter / Space activates it",
+                      "no",
+                      "yes"
+                    ],
+                    "hot": [
+                      1
+                    ]
+                  },
+                  {
+                    "id": "b3",
+                    "cells": [
+                      "Announced as a button",
+                      "no",
+                      "yes"
+                    ],
+                    "hot": [
+                      1
+                    ]
+                  }
+                ]
               }
             },
             "flows": [
@@ -48415,8 +48993,14 @@
                   "n0",
                   "n1"
                 ],
-                "kind": "fail"
+                "kind": "fail",
+                "n": 1
               }
+            ],
+            "look": [
+              "A div that looks like a button is not reachable with Tab.",
+              "It does not react to Enter or Space.",
+              "A screen reader does not announce it as a button."
             ]
           },
           {
@@ -48442,23 +49026,37 @@
               ]
             },
             "set": {
+              "n0": {
+                "status": "ok",
+                "pill": null
+              },
               "n1": {
                 "status": "ok",
-                "tone": "green",
-                "pill": {
-                  "text": "a real button element",
-                  "tone": "green",
-                  "icon": "check"
-                }
+                "pill": null
               },
               "n2": {
+                "status": "hot",
                 "pill": {
-                  "text": "aria-label / alt text",
-                  "tone": "green",
-                  "icon": "check"
+                  "text": "icon only: no name",
+                  "tone": "orange",
+                  "icon": "alert"
                 }
+              },
+              "n3": {
+                "status": "ok",
+                "pill": null
+              },
+              "t2": {
+                "status": "ok",
+                "pill": null
               }
-            }
+            },
+            "flows": [],
+            "look": [
+              "Every input has a label.",
+              "Every meaningful image has alt text.",
+              "Icon-only buttons need an accessible name."
+            ]
           },
           {
             "title": "The four principles",
@@ -48481,28 +49079,60 @@
             "set": {
               "n0": {
                 "status": "ok",
-                "tone": "green",
                 "pill": {
-                  "text": "perceivable, operable, understandable, robust",
+                  "text": "operable",
                   "tone": "green",
                   "icon": "check"
                 }
               },
               "n1": {
                 "status": "ok",
-                "tone": "green"
+                "pill": {
+                  "text": "operable",
+                  "tone": "green",
+                  "icon": "check"
+                }
               },
               "n2": {
                 "status": "ok",
-                "tone": "green"
+                "pill": {
+                  "text": "has a name",
+                  "tone": "green",
+                  "icon": "check"
+                }
               },
               "n3": {
                 "status": "ok",
-                "tone": "green"
+                "pill": {
+                  "text": "operable",
+                  "tone": "green",
+                  "icon": "check"
+                }
+              },
+              "t3": {
+                "status": "ok",
+                "pill": null
               }
-            }
+            },
+            "flows": [],
+            "look": [
+              "Use the four principles as a checklist when you review an interface.",
+              "Perceivable, operable, understandable, robust.",
+              "Each question catches a different kind of bug."
+            ]
           }
-        ]
+        ],
+        "arch": {
+          "order": [
+            "n0",
+            "n1",
+            "n2",
+            "n3",
+            "t1",
+            "t2",
+            "t3"
+          ]
+        }
       }
     ],
     "exercise": "Run Lighthouse (in the browser dev tools) on a page you built and write down the three Core Web Vitals-related findings. Fix the largest one and re-measure, recording before and after numbers. Then unplug your mouse and complete your app's main flow with only the keyboard, listing every control you could not reach or could not see focus on, and fix them.",
@@ -52192,56 +52822,148 @@
           {
             "id": "n0",
             "kind": "cube",
-            "x": -3.973,
-            "y": 2.723,
-            "label": "Detect",
-            "icon": "gear",
-            "tone": "blue"
+            "x": 1.3,
+            "y": 3.0,
+            "label": "Detect\nthe alert fires",
+            "icon": "bell",
+            "tone": "red",
+            "w": 200
           },
           {
             "id": "n1",
             "kind": "cube",
-            "x": -1.462,
-            "y": 2.556,
-            "label": "Declare",
-            "icon": "gear",
-            "tone": "blue"
+            "x": 4.5,
+            "y": 1.5,
+            "label": "Declare\nearly",
+            "icon": "flag",
+            "tone": "orange",
+            "w": 190
           },
           {
             "id": "n2",
             "kind": "cube",
-            "x": -1.295,
-            "y": 0.045,
-            "label": "Roles",
-            "icon": "gear",
-            "tone": "blue"
+            "x": 7.7,
+            "y": 3.0,
+            "label": "Roles\nwho does what",
+            "icon": "user",
+            "tone": "blue",
+            "w": 200
           },
           {
             "id": "n3",
             "kind": "cube",
-            "x": 1.217,
-            "y": -0.123,
-            "label": "Mitigate",
-            "icon": "gear",
-            "tone": "blue"
+            "x": 7.7,
+            "y": 5.2,
+            "label": "Mitigate\nbefore diagnosing",
+            "icon": "bolt",
+            "tone": "green",
+            "w": 220
           },
           {
             "id": "n4",
             "kind": "cube",
-            "x": 1.384,
-            "y": -2.634,
-            "label": "Resolve",
-            "icon": "gear",
-            "tone": "blue"
+            "x": 4.5,
+            "y": 5.2,
+            "label": "Resolve\nand hand over",
+            "icon": "check",
+            "tone": "teal",
+            "w": 200
           },
           {
             "id": "n5",
             "kind": "cube",
-            "x": 3.895,
-            "y": -2.801,
-            "label": "Postmortem",
-            "icon": "gear",
-            "tone": "blue"
+            "x": 1.3,
+            "y": 5.2,
+            "label": "Postmortem\nblameless",
+            "icon": "book",
+            "tone": "purple",
+            "w": 200
+          },
+          {
+            "id": "chk",
+            "kind": "table",
+            "x": 4.5,
+            "y": 3.4,
+            "label": "Is it an incident?\nany one is enough",
+            "icon": "search",
+            "tone": "orange",
+            "from": 1,
+            "until": 1,
+            "table": {
+              "cols": [
+                "question",
+                "answer"
+              ],
+              "rows": [
+                {
+                  "id": "q1",
+                  "cells": [
+                    "Need a second team?",
+                    "maybe"
+                  ]
+                },
+                {
+                  "id": "q2",
+                  "cells": [
+                    "Visible to customers?",
+                    "yes"
+                  ]
+                },
+                {
+                  "id": "q3",
+                  "cells": [
+                    "Unsolved after an hour?",
+                    "not yet"
+                  ]
+                }
+              ]
+            },
+            "w": 440
+          },
+          {
+            "id": "roles",
+            "kind": "table",
+            "x": 4.5,
+            "y": 3.4,
+            "label": "The three roles\nnobody duplicates work",
+            "icon": "user",
+            "tone": "blue",
+            "from": 2,
+            "until": 3,
+            "table": {
+              "cols": [
+                "role",
+                "who",
+                "does"
+              ],
+              "rows": [
+                {
+                  "id": "i1",
+                  "cells": [
+                    "Incident commander",
+                    "Priya",
+                    "decides, keeps the doc"
+                  ]
+                },
+                {
+                  "id": "i2",
+                  "cells": [
+                    "Operations",
+                    "Ben",
+                    "only one changing things"
+                  ]
+                },
+                {
+                  "id": "i3",
+                  "cells": [
+                    "Communications",
+                    "Mei",
+                    "updates everyone"
+                  ]
+                }
+              ]
+            },
+            "w": 460
           }
         ],
         "links": [
@@ -52289,27 +53011,31 @@
             "set": {
               "n0": {
                 "status": "live",
-                "tone": "orange"
+                "pill": {
+                  "text": "checkout errors 6%",
+                  "tone": "red",
+                  "icon": "alert"
+                }
               },
               "n1": {
-                "status": "dim",
-                "tone": "blue"
+                "status": "ok",
+                "pill": null
               },
               "n2": {
-                "status": "dim",
-                "tone": "blue"
+                "status": "ok",
+                "pill": null
               },
               "n3": {
-                "status": "dim",
-                "tone": "blue"
+                "status": "ok",
+                "pill": null
               },
               "n4": {
-                "status": "dim",
-                "tone": "blue"
+                "status": "ok",
+                "pill": null
               },
               "n5": {
-                "status": "dim",
-                "tone": "blue"
+                "status": "ok",
+                "pill": null
               }
             },
             "predict": {
@@ -52321,7 +53047,13 @@
               ],
               "answer": 0,
               "why": "The SRE book: it is better to declare an incident early and then find a simple fix and close it out. Any of its three conditions means it is an incident."
-            }
+            },
+            "flows": [],
+            "look": [
+              "An alert on a user-facing symptom fires.",
+              "It pages the on-call engineer.",
+              "Start the clock: when did it begin?"
+            ]
           },
           {
             "title": "Declare early",
@@ -52333,27 +53065,67 @@
             "set": {
               "n0": {
                 "status": "ok",
-                "tone": "green"
+                "pill": {
+                  "text": "alerted",
+                  "tone": "green",
+                  "icon": "check"
+                }
               },
               "n1": {
                 "status": "live",
-                "tone": "orange"
+                "pill": {
+                  "text": "declare now",
+                  "tone": "blue"
+                }
               },
               "n2": {
-                "status": "dim",
-                "tone": "blue"
+                "status": "ok",
+                "pill": null
               },
               "n3": {
-                "status": "dim",
-                "tone": "blue"
+                "status": "ok",
+                "pill": null
               },
               "n4": {
-                "status": "dim",
-                "tone": "blue"
+                "status": "ok",
+                "pill": null
               },
               "n5": {
-                "status": "dim",
-                "tone": "blue"
+                "status": "ok",
+                "pill": null
+              },
+              "chk": {
+                "status": "ok",
+                "pill": null,
+                "rows": [
+                  {
+                    "id": "q1",
+                    "cells": [
+                      "Need a second team?",
+                      "maybe"
+                    ],
+                    "op": "insert"
+                  },
+                  {
+                    "id": "q2",
+                    "cells": [
+                      "Visible to customers?",
+                      "yes"
+                    ],
+                    "op": "insert",
+                    "hot": [
+                      1
+                    ]
+                  },
+                  {
+                    "id": "q3",
+                    "cells": [
+                      "Unsolved after an hour?",
+                      "not yet"
+                    ],
+                    "op": "insert"
+                  }
+                ]
               }
             },
             "flows": [
@@ -52362,7 +53134,8 @@
                   "n0",
                   "n1"
                 ],
-                "kind": "request"
+                "kind": "request",
+                "n": 1
               }
             ],
             "card": {
@@ -52374,7 +53147,12 @@
                 "Visible to customers?    yes",
                 "Unsolved after an hour?  not yet"
               ]
-            }
+            },
+            "look": [
+              "Customers can see the outage, so this is an incident.",
+              "Declare it now, even if it turns out simple.",
+              "Any one \"yes\" is enough."
+            ]
           },
           {
             "title": "Assign roles",
@@ -52386,27 +53164,71 @@
             "set": {
               "n0": {
                 "status": "ok",
-                "tone": "green"
+                "pill": {
+                  "text": "alerted",
+                  "tone": "green",
+                  "icon": "check"
+                }
               },
               "n1": {
                 "status": "ok",
-                "tone": "green"
+                "pill": {
+                  "text": "declared",
+                  "tone": "green",
+                  "icon": "check"
+                }
               },
               "n2": {
                 "status": "live",
-                "tone": "orange"
+                "pill": {
+                  "text": "3 roles",
+                  "tone": "blue"
+                }
               },
               "n3": {
-                "status": "dim",
-                "tone": "blue"
+                "status": "ok",
+                "pill": null
               },
               "n4": {
-                "status": "dim",
-                "tone": "blue"
+                "status": "ok",
+                "pill": null
               },
               "n5": {
-                "status": "dim",
-                "tone": "blue"
+                "status": "ok",
+                "pill": null
+              },
+              "roles": {
+                "status": "ok",
+                "pill": null,
+                "rows": [
+                  {
+                    "id": "i1",
+                    "cells": [
+                      "Incident commander",
+                      "Priya",
+                      "decides, keeps the doc"
+                    ],
+                    "op": "insert"
+                  },
+                  {
+                    "id": "i2",
+                    "cells": [
+                      "Operations",
+                      "Ben",
+                      "only one changing things"
+                    ],
+                    "op": "insert"
+                  },
+                  {
+                    "id": "i3",
+                    "cells": [
+                      "Communications",
+                      "Mei",
+                      "updates everyone"
+                    ],
+                    "op": "insert"
+                  }
+                ]
               }
             },
             "flows": [
@@ -52415,7 +53237,8 @@
                   "n1",
                   "n2"
                 ],
-                "kind": "request"
+                "kind": "request",
+                "n": 1
               }
             ],
             "card": {
@@ -52432,7 +53255,12 @@
                 3,
                 4
               ]
-            }
+            },
+            "look": [
+              "Split the work so nobody duplicates or collides.",
+              "One commander, one person changing the system, one person talking.",
+              "Everyone else investigates and reports."
+            ]
           },
           {
             "title": "Mitigate before diagnosing",
@@ -52451,27 +53279,73 @@
             "set": {
               "n0": {
                 "status": "ok",
-                "tone": "green"
+                "pill": {
+                  "text": "alerted",
+                  "tone": "green",
+                  "icon": "check"
+                }
               },
               "n1": {
                 "status": "ok",
-                "tone": "green"
+                "pill": {
+                  "text": "declared",
+                  "tone": "green",
+                  "icon": "check"
+                }
               },
               "n2": {
                 "status": "ok",
-                "tone": "green"
+                "pill": {
+                  "text": "roles set",
+                  "tone": "green",
+                  "icon": "check"
+                }
               },
               "n3": {
                 "status": "live",
-                "tone": "orange"
+                "pill": {
+                  "text": "roll back 14:00",
+                  "tone": "green"
+                }
               },
               "n4": {
-                "status": "dim",
-                "tone": "blue"
+                "status": "ok",
+                "pill": null
               },
               "n5": {
-                "status": "dim",
-                "tone": "blue"
+                "status": "ok",
+                "pill": null
+              },
+              "roles": {
+                "status": "ok",
+                "pill": null,
+                "rows": [
+                  {
+                    "id": "i1",
+                    "cells": [
+                      "Incident commander",
+                      "Priya",
+                      "decides, keeps the doc"
+                    ]
+                  },
+                  {
+                    "id": "i2",
+                    "cells": [
+                      "Operations",
+                      "Ben",
+                      "only one changing things"
+                    ],
+                    "op": "update"
+                  },
+                  {
+                    "id": "i3",
+                    "cells": [
+                      "Communications",
+                      "Mei",
+                      "updates everyone"
+                    ]
+                  }
+                ]
               }
             },
             "flows": [
@@ -52480,8 +53354,14 @@
                   "n2",
                   "n3"
                 ],
-                "kind": "request"
+                "kind": "request",
+                "n": 1
               }
+            ],
+            "look": [
+              "Roll back the 14:00 deploy.",
+              "Customers recover first.",
+              "The deep root cause can wait."
             ]
           },
           {
@@ -52494,27 +53374,46 @@
             "set": {
               "n0": {
                 "status": "ok",
-                "tone": "green"
+                "pill": {
+                  "text": "alerted",
+                  "tone": "green",
+                  "icon": "check"
+                }
               },
               "n1": {
                 "status": "ok",
-                "tone": "green"
+                "pill": {
+                  "text": "declared",
+                  "tone": "green",
+                  "icon": "check"
+                }
               },
               "n2": {
                 "status": "ok",
-                "tone": "green"
+                "pill": {
+                  "text": "roles set",
+                  "tone": "green",
+                  "icon": "check"
+                }
               },
               "n3": {
                 "status": "ok",
-                "tone": "green"
+                "pill": {
+                  "text": "mitigated",
+                  "tone": "green",
+                  "icon": "check"
+                }
               },
               "n4": {
                 "status": "live",
-                "tone": "orange"
+                "pill": {
+                  "text": "metrics healthy",
+                  "tone": "green"
+                }
               },
               "n5": {
-                "status": "dim",
-                "tone": "blue"
+                "status": "ok",
+                "pill": null
               }
             },
             "flows": [
@@ -52523,8 +53422,14 @@
                   "n3",
                   "n4"
                 ],
-                "kind": "request"
+                "kind": "request",
+                "n": 1
               }
+            ],
+            "look": [
+              "Confirm the metrics are healthy.",
+              "Close the incident.",
+              "Record the timeline from the living document."
             ]
           },
           {
@@ -52537,27 +53442,50 @@
             "set": {
               "n0": {
                 "status": "ok",
-                "tone": "green"
+                "pill": {
+                  "text": "alerted",
+                  "tone": "green",
+                  "icon": "check"
+                }
               },
               "n1": {
                 "status": "ok",
-                "tone": "green"
+                "pill": {
+                  "text": "declared",
+                  "tone": "green",
+                  "icon": "check"
+                }
               },
               "n2": {
                 "status": "ok",
-                "tone": "green"
+                "pill": {
+                  "text": "roles set",
+                  "tone": "green",
+                  "icon": "check"
+                }
               },
               "n3": {
                 "status": "ok",
-                "tone": "green"
+                "pill": {
+                  "text": "mitigated",
+                  "tone": "green",
+                  "icon": "check"
+                }
               },
               "n4": {
                 "status": "ok",
-                "tone": "green"
+                "pill": {
+                  "text": "closed",
+                  "tone": "green",
+                  "icon": "check"
+                }
               },
               "n5": {
                 "status": "live",
-                "tone": "orange"
+                "pill": {
+                  "text": "write it up",
+                  "tone": "blue"
+                }
               }
             },
             "flows": [
@@ -52566,11 +53494,39 @@
                   "n4",
                   "n5"
                 ],
-                "kind": "request"
+                "kind": "request",
+                "n": 1
               }
+            ],
+            "look": [
+              "Within days, write up causes and actions.",
+              "Focus on what the system allowed, not who typed the command.",
+              "Share it widely."
             ]
           }
-        ]
+        ],
+        "arch": {
+          "order": [
+            "n0",
+            "n1",
+            "chk",
+            "n2",
+            "roles",
+            "n3",
+            "n4",
+            "n5"
+          ]
+        },
+        "pipe": {
+          "stages": [
+            "n0",
+            "n1",
+            "n2",
+            "n3",
+            "n4",
+            "n5"
+          ]
+        }
       },
       {
         "kind": "stage",
@@ -52600,39 +53556,68 @@
           {
             "id": "inc",
             "kind": "cube",
-            "x": -2.991,
-            "y": 4.866,
-            "label": "incident:\nbad deploy",
+            "x": 1.3,
+            "y": 3.0,
+            "label": "Incident\nbad deploy",
             "icon": "alert",
-            "tone": "red"
+            "tone": "orange",
+            "w": 190
           },
           {
             "id": "blame",
             "kind": "cube",
-            "x": -2.143,
-            "y": -0.357,
-            "label": "'Dev X broke prod'",
+            "x": 5.0,
+            "y": 1.6,
+            "label": "'Dev X broke prod'\nblame wording",
             "icon": "user",
-            "tone": "orange"
+            "tone": "red",
+            "w": 250
           },
           {
             "id": "sys",
             "kind": "cube",
-            "x": 2.232,
-            "y": 4.018,
-            "label": "'No canary, no rollback'",
+            "x": 5.0,
+            "y": 4.4,
+            "label": "'No canary, no rollback'\nsystem wording",
             "icon": "gear",
-            "tone": "teal"
+            "tone": "green",
+            "w": 270
           },
           {
             "id": "fix",
-            "kind": "cube",
-            "x": 5.625,
-            "y": 0.625,
-            "label": "system fixes",
+            "kind": "table",
+            "x": 9.0,
+            "y": 4.4,
+            "label": "Action items\nchange the system",
             "icon": "check",
             "tone": "green",
-            "from": 2
+            "from": 2,
+            "table": {
+              "cols": [
+                "action",
+                "owner",
+                "due"
+              ],
+              "rows": [
+                {
+                  "id": "a1",
+                  "cells": [
+                    "Block untested deploys",
+                    "Ben",
+                    "03-18"
+                  ]
+                },
+                {
+                  "id": "a2",
+                  "cells": [
+                    "Load-test the endpoint",
+                    "Priya",
+                    "03-25"
+                  ]
+                }
+              ]
+            },
+            "w": 400
           }
         ],
         "links": [
@@ -52674,18 +53659,25 @@
               ]
             },
             "set": {
-              "blame": {
+              "inc": {
+                "status": "live",
                 "pill": {
-                  "text": "wording A",
-                  "tone": "orange",
-                  "icon": "chat"
+                  "text": "checkout broke",
+                  "tone": "orange"
+                }
+              },
+              "blame": {
+                "status": "ok",
+                "pill": {
+                  "text": "names a person",
+                  "tone": "red"
                 }
               },
               "sys": {
+                "status": "ok",
                 "pill": {
-                  "text": "wording B",
-                  "tone": "teal",
-                  "icon": "chat"
+                  "text": "names a gap",
+                  "tone": "green"
                 }
               }
             },
@@ -52694,6 +53686,12 @@
                 "k": "same failure",
                 "v": "two ways to write it"
               }
+            ],
+            "flows": [],
+            "look": [
+              "A deploy without a passing test broke checkout.",
+              "Written one way it names a person.",
+              "Written the other way it names what the system allowed."
             ]
           },
           {
@@ -52716,16 +53714,22 @@
               ]
             },
             "set": {
+              "inc": {
+                "status": "ok",
+                "pill": null
+              },
               "blame": {
+                "status": "hot",
                 "pill": {
-                  "text": "people hide mistakes",
+                  "text": "silence",
                   "tone": "red",
                   "icon": "alert"
                 }
               },
               "sys": {
+                "status": "live",
                 "pill": {
-                  "text": "people share what happened",
+                  "text": "learning",
                   "tone": "green",
                   "icon": "check"
                 }
@@ -52742,6 +53746,12 @@
                 "v": "learning",
                 "tone": "good"
               }
+            ],
+            "flows": [],
+            "look": [
+              "People hide mistakes when they fear punishment.",
+              "Systems get fixed when causes are described as system gaps.",
+              "So you learn less from the blaming version."
             ]
           },
           {
@@ -52766,18 +53776,48 @@
               ]
             },
             "set": {
-              "blame": {
-                "status": "dim"
+              "inc": {
+                "status": "ok",
+                "pill": null
               },
-              "fix": {
+              "blame": {
+                "status": "dim",
+                "pill": null
+              },
+              "sys": {
+                "status": "ok",
                 "pill": {
-                  "text": "canary, auto-rollback, alert",
+                  "text": "cause found",
                   "tone": "green",
                   "icon": "check"
                 }
               },
-              "sys": {
-                "pill": null
+              "fix": {
+                "status": "live",
+                "pill": {
+                  "text": "owner and date",
+                  "tone": "green"
+                },
+                "rows": [
+                  {
+                    "id": "a1",
+                    "cells": [
+                      "Block untested deploys",
+                      "Ben",
+                      "03-18"
+                    ],
+                    "op": "insert"
+                  },
+                  {
+                    "id": "a2",
+                    "cells": [
+                      "Load-test the endpoint",
+                      "Priya",
+                      "03-25"
+                    ],
+                    "op": "insert"
+                  }
+                ]
               }
             },
             "flows": [
@@ -52786,7 +53826,8 @@
                   "sys",
                   "fix"
                 ],
-                "kind": "response"
+                "kind": "response",
+                "n": 1
               }
             ],
             "hud": [
@@ -52795,9 +53836,22 @@
                 "v": "fix the system",
                 "tone": "good"
               }
+            ],
+            "look": [
+              "Good action items change the system.",
+              "Each one has an owner and a date.",
+              "Writing a postmortem is not punishment."
             ]
           }
-        ]
+        ],
+        "arch": {
+          "order": [
+            "inc",
+            "blame",
+            "sys",
+            "fix"
+          ]
+        }
       }
     ],
     "exercise": "Pick a real outage you have seen (or simulate one by breaking your own app on purpose) and write a blameless postmortem with the template above: timeline, numeric impact, at least three contributing system causes, what went well and badly, and three action items with owners and dates. Then rewrite any sentence that names a person as the cause so it names the system gap instead. Role-play the incident with two friends using the four roles.",
@@ -58877,42 +59931,293 @@
         ],
         "nodes": [
           {
-            "id": "n0",
+            "id": "s0",
             "kind": "cube",
-            "x": -2.143,
-            "y": 0.893,
-            "label": "Train: Jan to Aug",
-            "icon": "gear",
-            "tone": "blue"
+            "x": 1.2,
+            "y": 2.7,
+            "label": "Frame\nthe decision",
+            "icon": "flag",
+            "tone": "blue",
+            "w": 170
           },
           {
-            "id": "n1",
+            "id": "s1",
             "kind": "cube",
-            "x": 0.547,
-            "y": 0.547,
-            "label": "Validate: Sep",
-            "icon": "gear",
-            "tone": "blue"
+            "x": 3.1,
+            "y": 1.3,
+            "label": "Baseline\nrules first",
+            "icon": "shield",
+            "tone": "orange",
+            "w": 170
           },
           {
-            "id": "n2",
+            "id": "s2",
             "kind": "cube",
-            "x": 0.893,
-            "y": -2.143,
-            "label": "Test: Oct",
-            "icon": "box",
-            "tone": "blue"
+            "x": 5.0,
+            "y": 2.7,
+            "label": "Data\nlabels, features",
+            "icon": "db",
+            "tone": "teal",
+            "w": 180
+          },
+          {
+            "id": "s3",
+            "kind": "cube",
+            "x": 6.9,
+            "y": 1.3,
+            "label": "Evaluate\nsplit by time",
+            "icon": "gauge",
+            "tone": "purple",
+            "w": 170
+          },
+          {
+            "id": "s4",
+            "kind": "cube",
+            "x": 8.8,
+            "y": 2.7,
+            "label": "Serve\nand monitor",
+            "icon": "server",
+            "tone": "green",
+            "w": 170
+          },
+          {
+            "id": "fr",
+            "kind": "table",
+            "x": 5.0,
+            "y": 4.9,
+            "label": "Framing\nwhat is decided, what it costs",
+            "icon": "flag",
+            "tone": "blue",
+            "from": 0,
+            "until": 0,
+            "table": {
+              "cols": [
+                "question",
+                "answer"
+              ],
+              "rows": [
+                {
+                  "id": "f1",
+                  "cells": [
+                    "Decision",
+                    "approve, review or block"
+                  ]
+                },
+                {
+                  "id": "f2",
+                  "cells": [
+                    "False positive",
+                    "lost sale, angry customer"
+                  ]
+                },
+                {
+                  "id": "f3",
+                  "cells": [
+                    "False negative",
+                    "money lost to fraud"
+                  ]
+                },
+                {
+                  "id": "f4",
+                  "cells": [
+                    "Latency",
+                    "under 100 ms"
+                  ]
+                }
+              ]
+            },
+            "w": 460
+          },
+          {
+            "id": "bl",
+            "kind": "table",
+            "x": 5.0,
+            "y": 4.9,
+            "label": "Baseline rules\na number to beat",
+            "icon": "shield",
+            "tone": "orange",
+            "from": 1,
+            "until": 1,
+            "table": {
+              "cols": [
+                "rule",
+                "catches"
+              ],
+              "rows": [
+                {
+                  "id": "r1",
+                  "cells": [
+                    "more than 5 tries a minute",
+                    "card testing"
+                  ]
+                },
+                {
+                  "id": "r2",
+                  "cells": [
+                    "countries differ, big amount",
+                    "stolen cards"
+                  ]
+                }
+              ]
+            },
+            "w": 460
+          },
+          {
+            "id": "dt",
+            "kind": "table",
+            "x": 5.0,
+            "y": 4.9,
+            "label": "Data\nlabels arrive late",
+            "icon": "db",
+            "tone": "teal",
+            "from": 2,
+            "until": 2,
+            "table": {
+              "cols": [
+                "item",
+                "detail"
+              ],
+              "rows": [
+                {
+                  "id": "d1",
+                  "cells": [
+                    "Label source",
+                    "chargebacks, about 30 days late"
+                  ]
+                },
+                {
+                  "id": "d2",
+                  "cells": [
+                    "Class balance",
+                    "0.3% fraud, so not accuracy"
+                  ]
+                },
+                {
+                  "id": "d3",
+                  "cells": [
+                    "Allowed features",
+                    "amount, merchant, device, attempts"
+                  ]
+                },
+                {
+                  "id": "d4",
+                  "cells": [
+                    "Forbidden feature",
+                    "\"was refunded later\": a leak"
+                  ]
+                }
+              ]
+            },
+            "w": 480
+          },
+          {
+            "id": "sp",
+            "kind": "table",
+            "x": 5.0,
+            "y": 4.9,
+            "label": "Split by time\npast to train, future to test",
+            "icon": "calendar",
+            "tone": "purple",
+            "from": 3,
+            "until": 3,
+            "table": {
+              "cols": [
+                "set",
+                "months"
+              ],
+              "rows": [
+                {
+                  "id": "s1",
+                  "cells": [
+                    "Train",
+                    "Jan to Aug"
+                  ]
+                },
+                {
+                  "id": "s2",
+                  "cells": [
+                    "Validate",
+                    "Sep"
+                  ]
+                },
+                {
+                  "id": "s3",
+                  "cells": [
+                    "Test",
+                    "Oct"
+                  ]
+                }
+              ]
+            },
+            "w": 380
+          },
+          {
+            "id": "op",
+            "kind": "table",
+            "x": 5.0,
+            "y": 4.9,
+            "label": "Operations\nfast, safe, watched",
+            "icon": "server",
+            "tone": "green",
+            "from": 4,
+            "table": {
+              "cols": [
+                "concern",
+                "plan"
+              ],
+              "rows": [
+                {
+                  "id": "o1",
+                  "cells": [
+                    "Latency",
+                    "under 100 ms, shared features"
+                  ]
+                },
+                {
+                  "id": "o2",
+                  "cells": [
+                    "Model timeout",
+                    "fall back to the rules"
+                  ]
+                },
+                {
+                  "id": "o3",
+                  "cells": [
+                    "Drift",
+                    "watch inputs and scores"
+                  ]
+                },
+                {
+                  "id": "o4",
+                  "cells": [
+                    "Bad model",
+                    "one-click rollback"
+                  ]
+                }
+              ]
+            },
+            "w": 460
           }
         ],
         "links": [
           {
-            "a": "n0",
-            "b": "n1",
+            "a": "s0",
+            "b": "s1",
             "dir": "to"
           },
           {
-            "a": "n1",
-            "b": "n2",
+            "a": "s1",
+            "b": "s2",
+            "dir": "to"
+          },
+          {
+            "a": "s2",
+            "b": "s3",
+            "dir": "to"
+          },
+          {
+            "a": "s3",
+            "b": "s4",
             "dir": "to"
           }
         ],
@@ -58936,14 +60241,40 @@
               ]
             },
             "set": {
-              "n0": {
+              "s0": {
+                "status": "live",
                 "pill": {
-                  "text": "decision: block or allow?",
-                  "tone": "blue",
-                  "icon": "flag"
+                  "text": "approve, review, block",
+                  "tone": "blue"
                 }
+              },
+              "s1": {
+                "status": "ok",
+                "pill": null
+              },
+              "s2": {
+                "status": "ok",
+                "pill": null
+              },
+              "s3": {
+                "status": "ok",
+                "pill": null
+              },
+              "s4": {
+                "status": "ok",
+                "pill": null
+              },
+              "fr": {
+                "status": "ok",
+                "pill": null
               }
-            }
+            },
+            "flows": [],
+            "look": [
+              "Say what the model decides.",
+              "Say what each kind of mistake costs.",
+              "Fix the latency budget before choosing a model."
+            ]
           },
           {
             "title": "Baseline first",
@@ -58978,14 +60309,53 @@
               ]
             },
             "set": {
-              "n0": {
+              "s0": {
+                "status": "ok",
                 "pill": {
-                  "text": "baseline: a simple rule",
-                  "tone": "blue",
-                  "icon": "gauge"
+                  "text": "decision set",
+                  "tone": "green",
+                  "icon": "check"
                 }
+              },
+              "s1": {
+                "status": "live",
+                "pill": {
+                  "text": "a number to beat",
+                  "tone": "orange"
+                }
+              },
+              "s2": {
+                "status": "ok",
+                "pill": null
+              },
+              "s3": {
+                "status": "ok",
+                "pill": null
+              },
+              "s4": {
+                "status": "ok",
+                "pill": null
+              },
+              "bl": {
+                "status": "ok",
+                "pill": null
               }
-            }
+            },
+            "flows": [
+              {
+                "path": [
+                  "s0",
+                  "s1"
+                ],
+                "kind": "request",
+                "n": 1
+              }
+            ],
+            "look": [
+              "Rules give you a number to beat.",
+              "They ship value immediately.",
+              "The model must be clearly better than these."
+            ]
           },
           {
             "title": "Labels and features",
@@ -59009,14 +60379,57 @@
               ]
             },
             "set": {
-              "n0": {
+              "s0": {
+                "status": "ok",
                 "pill": {
-                  "text": "only features known at prediction time",
-                  "tone": "blue",
+                  "text": "decision set",
+                  "tone": "green",
                   "icon": "check"
                 }
+              },
+              "s1": {
+                "status": "ok",
+                "pill": {
+                  "text": "baseline",
+                  "tone": "green",
+                  "icon": "check"
+                }
+              },
+              "s2": {
+                "status": "live",
+                "pill": {
+                  "text": "labels arrive late",
+                  "tone": "orange"
+                }
+              },
+              "s3": {
+                "status": "ok",
+                "pill": null
+              },
+              "s4": {
+                "status": "ok",
+                "pill": null
+              },
+              "dt": {
+                "status": "ok",
+                "pill": null
               }
-            }
+            },
+            "flows": [
+              {
+                "path": [
+                  "s1",
+                  "s2"
+                ],
+                "kind": "request",
+                "n": 1
+              }
+            ],
+            "look": [
+              "Labels arrive late: chargebacks take about 30 days.",
+              "Features must be available at authorization time.",
+              "A feature from the future is a leak."
+            ]
           },
           {
             "title": "Evaluate honestly",
@@ -59033,34 +60446,60 @@
               }
             ],
             "set": {
-              "n0": {
+              "s0": {
                 "status": "ok",
-                "tone": "green"
+                "pill": {
+                  "text": "decision set",
+                  "tone": "green",
+                  "icon": "check"
+                }
               },
-              "n1": {
-                "status": "live",
-                "tone": "orange"
+              "s1": {
+                "status": "ok",
+                "pill": {
+                  "text": "baseline",
+                  "tone": "green",
+                  "icon": "check"
+                }
               },
-              "n2": {
+              "s2": {
+                "status": "ok",
+                "pill": {
+                  "text": "no leaks",
+                  "tone": "green",
+                  "icon": "check"
+                }
+              },
+              "s3": {
                 "status": "live",
-                "tone": "orange"
+                "pill": {
+                  "text": "split by time",
+                  "tone": "blue"
+                }
+              },
+              "s4": {
+                "status": "ok",
+                "pill": null
+              },
+              "sp": {
+                "status": "ok",
+                "pill": null
               }
             },
             "flows": [
               {
                 "path": [
-                  "n0",
-                  "n1"
+                  "s2",
+                  "s3"
                 ],
-                "kind": "request"
-              },
-              {
-                "path": [
-                  "n1",
-                  "n2"
-                ],
-                "kind": "request"
+                "kind": "request",
+                "n": 1
               }
+            ],
+            "look": [
+              "Training uses the past and testing uses the future, as in deployment.",
+              "A random split would leak the future into training.",
+              "Report recall at the chosen threshold, against the baseline."
             ]
           },
           {
@@ -59088,25 +60527,90 @@
               ]
             },
             "set": {
-              "n2": {
+              "s0": {
+                "status": "ok",
                 "pill": {
-                  "text": "serve, then monitor drift",
+                  "text": "decision set",
                   "tone": "green",
-                  "icon": "gauge"
+                  "icon": "check"
                 }
+              },
+              "s1": {
+                "status": "ok",
+                "pill": {
+                  "text": "baseline",
+                  "tone": "green",
+                  "icon": "check"
+                }
+              },
+              "s2": {
+                "status": "ok",
+                "pill": {
+                  "text": "no leaks",
+                  "tone": "green",
+                  "icon": "check"
+                }
+              },
+              "s3": {
+                "status": "ok",
+                "pill": {
+                  "text": "honest score",
+                  "tone": "green",
+                  "icon": "check"
+                }
+              },
+              "s4": {
+                "status": "live",
+                "pill": {
+                  "text": "watch and roll back",
+                  "tone": "green"
+                }
+              },
+              "op": {
+                "status": "ok",
+                "pill": null
               }
             },
             "flows": [
               {
                 "path": [
-                  "n1",
-                  "n2"
+                  "s3",
+                  "s4"
                 ],
-                "kind": "request"
+                "kind": "request",
+                "n": 1
               }
+            ],
+            "look": [
+              "Fast features, a fallback and a rollback.",
+              "Monitors for drift and for delayed performance.",
+              "Labels arrive late, so watch the inputs meanwhile."
             ]
           }
-        ]
+        ],
+        "arch": {
+          "order": [
+            "s0",
+            "s1",
+            "s2",
+            "s3",
+            "s4",
+            "fr",
+            "bl",
+            "dt",
+            "sp",
+            "op"
+          ]
+        },
+        "pipe": {
+          "stages": [
+            "s0",
+            "s1",
+            "s2",
+            "s3",
+            "s4"
+          ]
+        }
       },
       {
         "kind": "stage",
@@ -59144,41 +60648,216 @@
           {
             "id": "n0",
             "kind": "cube",
-            "x": -2.143,
-            "y": 0.893,
-            "label": "Score 0.92",
-            "icon": "gear",
-            "tone": "blue"
+            "x": 1.5,
+            "y": 3.0,
+            "label": "Payment A\nscore 0.92",
+            "icon": "chat",
+            "tone": "red",
+            "w": 200
           },
           {
             "id": "n1",
             "kind": "cube",
-            "x": 0.547,
-            "y": 0.547,
-            "label": "Score 0.55",
-            "icon": "gear",
-            "tone": "blue"
+            "x": 1.5,
+            "y": 4.3,
+            "label": "Payment B\nscore 0.55",
+            "icon": "chat",
+            "tone": "orange",
+            "w": 200
           },
           {
             "id": "n2",
             "kind": "cube",
-            "x": 0.893,
-            "y": -2.143,
-            "label": "Score 0.10",
-            "icon": "gear",
-            "tone": "blue"
+            "x": 1.5,
+            "y": 5.6,
+            "label": "Payment C\nscore 0.10",
+            "icon": "chat",
+            "tone": "green",
+            "w": 200
+          },
+          {
+            "id": "th",
+            "kind": "table",
+            "x": 6.4,
+            "y": 4.3,
+            "label": "Strict threshold 0.9\nblock only above it",
+            "icon": "gauge",
+            "tone": "blue",
+            "from": 1,
+            "until": 1,
+            "table": {
+              "cols": [
+                "measure",
+                "value"
+              ],
+              "rows": [
+                {
+                  "id": "m1",
+                  "cells": [
+                    "Precision",
+                    "0.95"
+                  ]
+                },
+                {
+                  "id": "m2",
+                  "cells": [
+                    "Recall",
+                    "0.50"
+                  ]
+                },
+                {
+                  "id": "m3",
+                  "cells": [
+                    "Missed fraud",
+                    "high"
+                  ]
+                }
+              ]
+            },
+            "w": 340
+          },
+          {
+            "id": "tl",
+            "kind": "table",
+            "x": 6.4,
+            "y": 4.3,
+            "label": "Loose threshold 0.3\nblock above it",
+            "icon": "gauge",
+            "tone": "orange",
+            "from": 2,
+            "until": 2,
+            "table": {
+              "cols": [
+                "measure",
+                "value"
+              ],
+              "rows": [
+                {
+                  "id": "m1",
+                  "cells": [
+                    "Precision",
+                    "0.55"
+                  ]
+                },
+                {
+                  "id": "m2",
+                  "cells": [
+                    "Recall",
+                    "0.88"
+                  ]
+                },
+                {
+                  "id": "m3",
+                  "cells": [
+                    "Good customers blocked",
+                    "high"
+                  ]
+                }
+              ]
+            },
+            "w": 400
+          },
+          {
+            "id": "tb",
+            "kind": "table",
+            "x": 6.4,
+            "y": 4.3,
+            "label": "Three zones\nhuman review in the middle",
+            "icon": "user",
+            "tone": "purple",
+            "from": 3,
+            "table": {
+              "cols": [
+                "score",
+                "decision"
+              ],
+              "rows": [
+                {
+                  "id": "z1",
+                  "cells": [
+                    "below 0.3",
+                    "approve"
+                  ]
+                },
+                {
+                  "id": "z2",
+                  "cells": [
+                    "0.3 to 0.9",
+                    "send to manual review"
+                  ]
+                },
+                {
+                  "id": "z3",
+                  "cells": [
+                    "above 0.9",
+                    "block"
+                  ]
+                }
+              ]
+            },
+            "w": 440
           }
         ],
         "links": [
           {
             "a": "n0",
-            "b": "n1",
-            "dir": "to"
+            "b": "th",
+            "dir": "to",
+            "from": 1,
+            "until": 1
           },
           {
             "a": "n1",
-            "b": "n2",
-            "dir": "to"
+            "b": "th",
+            "dir": "to",
+            "from": 1,
+            "until": 1
+          },
+          {
+            "a": "n2",
+            "b": "th",
+            "dir": "to",
+            "from": 1,
+            "until": 1
+          },
+          {
+            "a": "n0",
+            "b": "tl",
+            "dir": "to",
+            "from": 2,
+            "until": 2
+          },
+          {
+            "a": "n1",
+            "b": "tl",
+            "dir": "to",
+            "from": 2,
+            "until": 2
+          },
+          {
+            "a": "n2",
+            "b": "tl",
+            "dir": "to",
+            "from": 2,
+            "until": 2
+          },
+          {
+            "a": "n0",
+            "b": "tb",
+            "dir": "to",
+            "from": 3
+          },
+          {
+            "a": "n1",
+            "b": "tb",
+            "dir": "to",
+            "from": 3
+          },
+          {
+            "a": "n2",
+            "b": "tb",
+            "dir": "to",
+            "from": 3
           }
         ],
         "steps": [
@@ -59191,16 +60870,25 @@
             ],
             "set": {
               "n0": {
-                "status": "hot",
-                "tone": "red"
+                "status": "live",
+                "pill": {
+                  "text": "a fraud score",
+                  "tone": "blue"
+                }
               },
               "n1": {
-                "status": "dim",
-                "tone": "blue"
+                "status": "live",
+                "pill": {
+                  "text": "a fraud score",
+                  "tone": "blue"
+                }
               },
               "n2": {
-                "status": "ok",
-                "tone": "green"
+                "status": "live",
+                "pill": {
+                  "text": "a fraud score",
+                  "tone": "blue"
+                }
               }
             },
             "predict": {
@@ -59212,7 +60900,13 @@
               ],
               "answer": 0,
               "why": "Lowering the threshold raises recall (more fraud caught) at the price of precision. Choose it from the relative cost of each kind of mistake."
-            }
+            },
+            "flows": [],
+            "look": [
+              "Each payment gets a fraud score between 0 and 1.",
+              "A threshold turns the score into a decision.",
+              "Where you put it is a business choice."
+            ]
           },
           {
             "title": "A strict threshold",
@@ -59238,15 +60932,39 @@
               "n0": {
                 "status": "hot",
                 "pill": {
-                  "text": "strict: only 0.92 is flagged",
+                  "text": "block",
                   "tone": "red",
                   "icon": "alert"
                 }
               },
               "n1": {
-                "status": "dim"
+                "status": "ok",
+                "pill": {
+                  "text": "approve",
+                  "tone": "green"
+                }
+              },
+              "n2": {
+                "status": "ok",
+                "pill": {
+                  "text": "approve",
+                  "tone": "green"
+                }
+              },
+              "th": {
+                "status": "live",
+                "pill": {
+                  "text": "few false alarms",
+                  "tone": "blue"
+                }
               }
-            }
+            },
+            "flows": [],
+            "look": [
+              "Block only above 0.9.",
+              "Few false alarms, but a lot of fraud gets through.",
+              "Precision 0.95, recall only 0.50."
+            ]
           },
           {
             "title": "A loose threshold",
@@ -59270,19 +60988,42 @@
             },
             "set": {
               "n0": {
-                "status": null,
-                "pill": null
-              },
-              "n1": {
-                "status": "live",
-                "tone": "orange",
+                "status": "hot",
                 "pill": {
-                  "text": "loose: 0.55 flagged too",
-                  "tone": "orange",
+                  "text": "block",
+                  "tone": "red",
                   "icon": "alert"
                 }
+              },
+              "n1": {
+                "status": "hot",
+                "pill": {
+                  "text": "block",
+                  "tone": "red",
+                  "icon": "alert"
+                }
+              },
+              "n2": {
+                "status": "ok",
+                "pill": {
+                  "text": "approve",
+                  "tone": "green"
+                }
+              },
+              "tl": {
+                "status": "live",
+                "pill": {
+                  "text": "most fraud caught",
+                  "tone": "orange"
+                }
               }
-            }
+            },
+            "flows": [],
+            "look": [
+              "Block above 0.3.",
+              "Most fraud is caught, but many good customers are blocked.",
+              "Precision 0.55, recall 0.88."
+            ]
           },
           {
             "title": "Three zones with human review",
@@ -59307,31 +61048,53 @@
             },
             "set": {
               "n0": {
+                "status": "hot",
                 "pill": {
-                  "text": "auto-block",
+                  "text": "block",
                   "tone": "red",
-                  "icon": "shield"
+                  "icon": "alert"
                 }
               },
               "n1": {
-                "status": null,
-                "tone": "blue",
+                "status": "live",
                 "pill": {
-                  "text": "human review",
-                  "tone": "orange",
-                  "icon": "user"
+                  "text": "manual review",
+                  "tone": "purple"
                 }
               },
               "n2": {
+                "status": "ok",
                 "pill": {
-                  "text": "allow",
-                  "tone": "green",
-                  "icon": "check"
+                  "text": "approve",
+                  "tone": "green"
+                }
+              },
+              "tb": {
+                "status": "live",
+                "pill": {
+                  "text": "trade review cost",
+                  "tone": "purple"
                 }
               }
-            }
+            },
+            "flows": [],
+            "look": [
+              "Auto-approve low scores and auto-block very high ones.",
+              "Send the middle band to people.",
+              "You trade review cost against both kinds of mistake."
+            ]
           }
-        ]
+        ],
+        "arch": {
+          "order": [
+            "n0",
+            "n1",
+            "n2",
+            "th",
+            "tl",
+            "tb"
+          ]
+        }
       }
     ],
     "exercise": "Pick a different product (recommend videos, rank search results, predict delivery times) and write the seven-step outline for it in one page. For each step note one thing that could go wrong (label delay, leakage, skew, a feedback loop). Then present it aloud in 15 minutes without notes, and have someone interrupt with 'what if the model is down?' and 'how do you know it is still good in three months?'.",
